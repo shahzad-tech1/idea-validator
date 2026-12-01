@@ -1,0 +1,56 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+credentials*.json
+*secret*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+
+# ML / Model Weights & Large Artifacts (never commit weights)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.ckpt
+*.onnx
+models/weights/
+checkpoints/
+
+# Data / Local DB / Logs
+*.sqlite
+*.db
+*.log
+logs/
+pgdata/
+redis_data/
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

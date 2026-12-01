@@ -1,0 +1,18 @@
+# Code Owners for shahzad-tech1/idea-validator
+# Note: Replace <muhammad-ali-github-handle> with Muhammad Ali's verified GitHub username.
+
+# Default fallback
+* @shahzad-tech1
+
+# Infrastructure, Frontend, Database & KB (Shahzad Ahmad)
+/k8s/ @shahzad-tech1
+/docker-compose.yml @shahzad-tech1
+/docs/database/ @shahzad-tech1
+/docs/deployment/ @shahzad-tech1
+
+# Architecture, Harness, CI/CD & Reports (Shared / Ali lead — add @<muhammad-ali-github-handle> once verified)
+/CLAUDE.md @shahzad-tech1
+/PROJECT_PLAN.md @shahzad-tech1
+/.github/ @shahzad-tech1
+/docs/architecture/ @shahzad-tech1
+/docs/decisions/ @shahzad-tech1
