@@ -1,19 +1,24 @@
 ---
 name: github-ci-cd
-description: Configure GitHub Actions PR validation, Jenkins delivery & nightly evaluation pipelines, and branch protection evidence.
+description: GitHub Actions PR validation, Jenkins delivery & nightly AgenticOps evaluation, branch protection, and screenshot evidence workflow.
 ---
 
 # GitHub CI/CD Skill
 
-## GitHub Actions (`.github/workflows/`)
-- Trigger on `pull_request` to `dev` and `main`.
-- Jobs: Python lint (`ruff`), type check (`mypy`), unit & contract tests (`pytest`), frontend lint/component tests, secret scan, Docker image build check.
-- **Evidence needed (Sec. 6):** Screenshot of protected `main` + PR with required checks, green GH Actions run, failing GH Actions run, and resolved merge-conflict PR.
+## 1. GitHub Actions (`.github/workflows/ci.yml`)
+- Trigger: `pull_request` to `dev` and `main`.
+- Jobs:
+  1. `hygiene-and-configs`: Reject tracked `.env`/weights (`*.safetensors`, `*.bin`, `*.pt`, `*.gguf`), validate JSON/YAML.
+  2. `python-checks`: `ruff check .`, `mypy`, `pytest tests/unit tests/contract tests/security`.
+  3. `frontend-checks`: `npm ci`, lint, component tests.
+  4. `docker-build-check` (Day 4): `docker compose build` or matrix image builds.
 
-## Jenkins (`Jenkinsfile`)
-- Stages: Checkout -> Build Docker images -> Unit/Integration tests -> Deploy to K8s -> Smoke/Health check -> Rollback verification.
-- Nightly schedule trigger for AgenticOps replay evaluation & drift check (M13).
-- **Evidence needed (Sec. 6):** Screenshot of green Jenkins run and failing Jenkins run.
+## 2. Jenkins Delivery & Nightly Evaluation (`Jenkinsfile`)
+- **Delivery Pipeline:** Checkout -> Build module images -> Run unit/contract/integration suite -> Deploy to K8s (`kubectl apply -f k8s/`) -> Wait for `kubectl rollout status` -> Smoke test `/healthz` & `/readyz` (auto-rollback `kubectl rollout undo` on failure).
+- **Nightly Cron (`H 2 * * *`):** Run M13 AgenticOps replay evaluation harness + drift report and archive artifacts.
 
-## Security
-- Never hardcode or echo tokens/credentials in workflow YAML or `Jenkinsfile`; use CI secret stores.
+## 3. Required Submission Evidence (Description Sec. 6)
+- Screenshot 1: Protected `main` branch settings + PR showing required checks.
+- Screenshot 2: Intentional merge-conflict PR resolved cleanly in task branch.
+- Screenshot 3: Green GitHub Actions PR run + failing GitHub Actions PR run.
+- Screenshot 4: Green Jenkins build + failing Jenkins build.

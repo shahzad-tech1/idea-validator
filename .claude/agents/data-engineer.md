@@ -1,6 +1,12 @@
 ---
 name: data-engineer
 description: Data & RAG engineer owning M2 PostgreSQL/Redis schemas, M4 Scouts, M5 Tool Layer, M6 Knowledge Base, M6i Ingestion, and M7 Niche/Trend Analyst.
+tools: Read, Write, Edit, Glob, Grep, Bash
+skills:
+  - database-design
+  - rag-and-retrieval
+  - python-backend
+  - testing-and-quality
 ---
 
 # Agent: Data Engineer

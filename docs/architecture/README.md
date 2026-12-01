@@ -32,7 +32,11 @@ Every module runs in its own container on Kubernetes (minimum 6 distinct service
 ### Validate Workflow (`M1 -> M3 -> M6/M4/M5 -> M9+M10 -> M6/M7 -> M11 -> M8/M12 -> M11 -> M13`)
 1. **Intake (M1, M3):** Idea + profile; ask clarifying questions only if they can change the verdict.
 2. **Evidence (M6, M4, M5):** Retrieve idea cards; scout on demand via M5 if budget allows.
-3. **Scorers (M9 + M10):** 4 scorers run in parallel with distinct rubrics, schemas, and evidence citations (abstain if missing evidence).
+3. **Scorers (M9 + M10):** 4 parallel scorers run with distinct rubrics, schemas, and evidence citations (abstain if missing evidence), producing all 6 verdict dimensions:
+   - Scorer 1: **Demand and pain**
+   - Scorer 2: **Competition** + **Differentiation**
+   - Scorer 3: **Feasibility** + **Learning and portfolio value** (profile-fit: hours, skills, compute, CV/learning goals)
+   - Scorer 4: **Risk** *(Note: `[TBD: Guide]` verify whether Learning & portfolio value is scored in Scorer 3 or computed deterministically from profile skills/goal.)*
 4. **Features (M6, M7):** Compute numeric features from KB.
 5. **Verdict (M11):** Deterministic gates -> weighted score -> confidence check -> thresholds (`GO` / `PIVOT` / `NO-GO` / `INSUFFICIENT EVIDENCE`).
 6. **Challenge (M8, M12):** Skeptic objects; Critic verifies against evidence (-0.5 per accepted objection, max -1.0; -0.1 confidence).

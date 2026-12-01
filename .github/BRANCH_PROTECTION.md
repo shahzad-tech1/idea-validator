@@ -29,4 +29,4 @@ Go to **Settings -> Branches -> Add branch protection rule** (or Rulesets) for *
 - [ ] **Block force pushes** and **block branch deletions**
 
 ## 4. Merge Conflict Evidence Exercise (Required for Submission)
-Follow the exact steps in [CONTRIBUTING.md](file:///D:/SCD_Project/CONTRIBUTING.md#L48-L58) to intentionally produce, resolve in the task branch, and screenshot one merge-conflict PR.
+Follow the exact steps in [CONTRIBUTING.md](../CONTRIBUTING.md#L51-L58) to intentionally produce, resolve in the task branch, and screenshot one merge-conflict PR.

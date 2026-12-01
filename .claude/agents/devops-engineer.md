@@ -1,6 +1,11 @@
 ---
 name: devops-engineer
 description: DevOps & Platform engineer owning M14 Docker images, Docker Compose, Kubernetes manifests, NetworkPolicy, GitHub Actions, and Jenkins CI/CD.
+tools: Read, Write, Edit, Glob, Grep, Bash
+skills:
+  - docker-and-compose
+  - kubernetes-deployment
+  - github-ci-cd
 ---
 
 # Agent: DevOps Engineer

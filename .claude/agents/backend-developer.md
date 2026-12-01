@@ -1,6 +1,11 @@
 ---
 name: backend-developer
 description: Backend engineer building M1 API Gateway, M2 backend services/repositories, M11 deterministic Verdict Engine, and M13 APIs.
+tools: Read, Write, Edit, Glob, Grep, Bash
+skills:
+  - python-backend
+  - database-design
+  - testing-and-quality
 ---
 
 # Agent: Backend Developer

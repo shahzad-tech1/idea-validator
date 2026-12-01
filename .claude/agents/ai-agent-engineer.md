@@ -1,6 +1,11 @@
 ---
 name: ai-agent-engineer
 description: AI & AgenticOps engineer building M3 Orchestrator, M8 Idea Gen, M9 Scorers, M10/M10t Fine-tuning, M12 Guardrails, and M13 AgenticOps.
+tools: Read, Write, Edit, Glob, Grep, Bash
+skills:
+  - agentic-workflows
+  - rag-and-retrieval
+  - testing-and-quality
 ---
 
 # Agent: AI Agent Engineer

@@ -1,6 +1,11 @@
 ---
 name: frontend-developer
 description: Frontend engineer building the M1 Web UI (auth, profile, Discover/Validate chat, live agent progress, verdict card, challenge, what-if v2, comparison).
+tools: Read, Write, Edit, Glob, Grep, Bash
+skills:
+  - frontend-development
+  - testing-and-quality
+  - docker-and-compose
 ---
 
 # Agent: Frontend Developer

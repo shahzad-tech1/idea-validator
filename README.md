@@ -28,8 +28,8 @@
 - `.github/` — PR/issue templates, `CODEOWNERS`, branch protection checklist, workflow docs
 
 ## Quick Links
-- [Task Index](file:///D:/SCD_Project/tasks/00-index.md)
-- [5-Day Project Plan](file:///D:/SCD_Project/PROJECT_PLAN.md)
-- [Requirements Traceability](file:///D:/SCD_Project/docs/REQUIREMENTS_TRACEABILITY.md)
-- [Architecture Overview](file:///D:/SCD_Project/docs/architecture/README.md)
-- [Contributing & Git Rules](file:///D:/SCD_Project/CONTRIBUTING.md)
+- [Task Index](tasks/00-index.md)
+- [5-Day Project Plan](PROJECT_PLAN.md)
+- [Requirements Traceability](docs/REQUIREMENTS_TRACEABILITY.md)
+- [Architecture Overview](docs/architecture/README.md)
+- [Contributing & Git Rules](CONTRIBUTING.md)

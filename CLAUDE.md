@@ -3,10 +3,10 @@
 Project workspace for **FAST-NUCES CS4032 Software Construction and Development**.
 - **Team:** Muhammad Ali (`24i-3158`, Project Lead / Backend / Architecture / Integration) & Shahzad Ahmad (`24i-3090`, Frontend / Data / DB / Infra)
 - **Repo:** `https://github.com/shahzad-tech1/idea-validator.git`
-- **Timeline:** 5 days (see [PROJECT_PLAN.md](file:///D:/SCD_Project/PROJECT_PLAN.md) and [tasks/00-index.md](file:///D:/SCD_Project/tasks/00-index.md))
+- **Timeline:** 5 days (see [PROJECT_PLAN.md](PROJECT_PLAN.md) and [tasks/00-index.md](tasks/00-index.md))
 
 ## 1. Source of Truth & Open Gaps
-- **Primary requirements:** `Semester_Project_Description.pdf` -> traced in [docs/REQUIREMENTS_TRACEABILITY.md](file:///D:/SCD_Project/docs/REQUIREMENTS_TRACEABILITY.md).
+- **Primary requirements:** `Semester_Project_Description.pdf` -> traced in [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md).
 - **Missing companion guide:** `Semester_Project_Guide.pdf` is not yet in the repo. Items marked `[TBD: Guide]` (Sections 2–3 exact endpoints/schemas, Section 10 tuning protocol, Section 11 templates) must not be invented without approval or Guide verification.
 
 ## 2. Core Architectural Invariants (Non-Negotiable)
@@ -21,7 +21,7 @@ Project workspace for **FAST-NUCES CS4032 Software Construction and Development*
 - **Branching:** Always branch from latest `dev` (`feat/<feature>`, `fix/<bug>`, `test/<feature>`, `docs/<doc>`, `chore/<task>`). *(Exception: initial `chore/initial-harness` targets `main`, after which `dev` is created from `main`.)*
 - **PRs:** One issue per task -> PR into `dev` -> CI must pass -> approval from the other student -> squash merge preferred. Release PRs go `dev -> main`.
 - **Commits:** Conventional Commits (`feat(scope): ...`, `fix(scope): ...`, `test(scope): ...`, `docs(scope): ...`, `chore(scope): ...`).
-- **Logs:** Update [docs/AI_USAGE_LOG.md](file:///D:/SCD_Project/docs/AI_USAGE_LOG.md) and [docs/CONTRIBUTIONS.md](file:///D:/SCD_Project/docs/CONTRIBUTIONS.md) as work progresses.
+- **Logs:** Update [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) and [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) as work progresses.
 
 ## 4. Harness Navigation
 - **Rules:** `.claude/rules/` (`coding-standards.md`, `git-workflow.md`, `testing-rules.md`, `security-rules.md`, `documentation-rules.md`)

@@ -1,6 +1,11 @@
 ---
 name: qa-engineer
 description: QA & Evaluation engineer owning unit, integration, contract, security/injection, replayable agent evaluation, and end-to-end verification.
+tools: Read, Write, Edit, Glob, Grep, Bash
+skills:
+  - testing-and-quality
+  - agentic-workflows
+  - rag-and-retrieval
 ---
 
 # Agent: QA Engineer
