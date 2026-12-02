@@ -31,14 +31,14 @@ This is the canonical execution checklist. The project description defines what 
 
 ## T02 — Architecture and shared schemas
 
-- [ ] Six Pydantic inter-module contract groups are defined and validated.
-- [ ] Reusable service factory and `/health` plus `/ready` probes are implemented.
+- [x] Six Pydantic inter-module contract groups are defined and validated.
+- [x] Reusable service factory and `/health` plus `/ready` probes are implemented.
 - [ ] M1–M13 service skeletons expose the required probes.
-- [ ] `services/m11_verdict/engine.py` contains the deterministic, zero-LLM verdict engine.
-- [ ] Verdict configuration is externalized through YAML/ConfigMap-compatible configuration.
-- [ ] M11 unit tests pass, including gates, thresholds, confidence, sensitivity, and what-if behavior.
-- [ ] At least three ADRs follow Guide Section 11.1.
-- [ ] Architecture diagram is current.
+- [x] `services/m11_verdict/engine.py` contains the deterministic, zero-LLM verdict engine.
+- [x] Verdict configuration is externalized through YAML/ConfigMap-compatible configuration.
+- [x] M11 unit tests pass, including gates, thresholds, confidence, sensitivity, and what-if behavior.
+- [x] At least three ADRs follow Guide Section 11.1.
+- [x] Architecture diagram is current.
 
 ## T03 — Database and migrations
 
