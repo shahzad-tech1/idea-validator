@@ -1,6 +1,8 @@
 # GitHub Branch Protection & Manual Setup Instructions
 
-> **Important:** Branch protection on GitHub has **NOT** been verified or enabled automatically by the agent. The repository owner (`shahzad-tech1`) must apply these settings in GitHub Repository Settings and verify them manually.
+> **Current verification:** `WrittenByAli` is connected and has `write` permission on `shahzad-tech1/idea-validator`. Repository administration is not available to this account, so branch-protection writes cannot be performed.
+>
+> The GitHub API reports an active `protect-main` ruleset: pull requests are required, deletion and non-fast-forward updates are blocked, but required approvals are currently 0 and no required status checks are configured. This does not yet satisfy the project’s target of one review from the other student and required CI checks. A repository administrator must update it before release; `dev` has no readable protection configuration.
 
 ## 1. Required Collaborator Setup
 1. Go to **GitHub -> Settings -> Collaborators** on `shahzad-tech1/idea-validator`.
@@ -18,12 +20,20 @@ git push -u origin dev
 
 ## 3. Configure Branch Protection Rules (`main` and `dev`)
 Go to **Settings -> Branches -> Add branch protection rule** (or Rulesets) for **both `main` and `dev`**:
-- [ ] **Require a pull request before merging**
+- [ ] **Require a pull request before merging** on `main` (Guide requirement) and on `dev` (team integration policy)
   - [ ] Require approvals: **1**
   - [ ] Dismiss stale pull request approvals when new commits are pushed
 - [ ] **Require status checks to pass before merging**
   - [ ] Require branches to be up to date before merging
-  - [ ] Select required GitHub Actions checks (once `.github/workflows/ci.yml` runs in Task 13)
+  - [ ] Select these exact checks after the workflow has run successfully:
+    - `CI / secret-scan`
+    - `CI / lint`
+    - `CI / typecheck`
+    - `CI / unit-tests`
+    - `CI / contract-tests`
+    - `CI / retrieval-quality`
+    - `CI / docker-build-scan`
+    - `CI / manifest-validation`
 - [ ] **Require conversation resolution before merging**
 - [ ] **Do not allow bypassing the above settings** (include administrators if applicable, or ensure neither student pushes directly)
 - [ ] **Block force pushes** and **block branch deletions**

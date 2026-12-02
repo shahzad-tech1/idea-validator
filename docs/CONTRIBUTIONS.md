@@ -2,7 +2,7 @@
 
 > **Course:** CS4032 – Software Construction and Development
 > **Requirement (Description Sec. 6):** Contribution table signed by both members; **must match `git log` history**.
-> **Note:** `[TBD: Align exact template layout with Semester_Project_Guide.pdf Section 11 once provided.]`
+> **Note:** The contribution table follows the Guide Section 11.2 template and must match git history.
 
 ## Team Members
 1. **Muhammad Ali** (`24i-3158`) — Project Lead / Backend / Architecture / Integration

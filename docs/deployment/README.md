@@ -5,7 +5,7 @@
 ## 1. Container Strategy
 - One Docker image per module (`>= 6` distinct service images required; target full M1–M13 separation + M6i CronJob).
 - Local development orchestrated via `docker-compose.yml` (Task 10).
-- Every HTTP service exposes `/healthz` (liveness) and `/readyz` (readiness).
+- Every HTTP service exposes `/health` (liveness) and `/ready` (readiness).
 
 ## 2. Kubernetes (`k8s/`)
 - **ConfigMaps & Secrets:** M11 verdict rules (`T_go`, `T_no`, `floor`, weights) stored in a Kubernetes `ConfigMap`; runtime API URL injected into M1; secrets never committed to Git.
