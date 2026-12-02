@@ -42,6 +42,8 @@ def test_each_application_image_has_healthcheck_and_non_root_user() -> None:
     for service in EXPECTED_IMAGES:
         dockerfile = ROOT / "docker" / f"{service}.Dockerfile"
         text = dockerfile.read_text(encoding="utf-8")
+        assert "AS builder" in text
+        assert "COPY --from=builder /opt/venv /opt/venv" in text
         assert "USER appuser" in text
         assert "PYTHONPATH=/app:/app/services" in text
         assert "HEALTHCHECK" in text
