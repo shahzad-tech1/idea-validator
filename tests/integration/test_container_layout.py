@@ -43,6 +43,7 @@ def test_each_application_image_has_healthcheck_and_non_root_user() -> None:
         dockerfile = ROOT / "docker" / f"{service}.Dockerfile"
         text = dockerfile.read_text(encoding="utf-8")
         assert "USER appuser" in text
+        assert "PYTHONPATH=/app:/app/services" in text
         assert "HEALTHCHECK" in text
         assert "/health" in text
         assert f"EXPOSE {EXPECTED_PORTS[service]}" in text
