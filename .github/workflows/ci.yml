@@ -121,7 +121,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        service: [m1-gateway, m2-backend, m3-orchestrator, m4-scouts, m5-tool-layer, m6-knowledge-base, m7-analyst, m8-idea-gen, m9-scorers, m10-scorer, m11-verdict, m12-guardrails, m13-agenticops]
+        service: [m1-gateway, m2-backend, m3-orchestrator, m4-scouts, m5-tool-layer, m6-knowledge-base, m6i-ingestion, m7-analyst, m8-idea-gen, m9-scorers, m10-scorer, m11-verdict, m12-guardrails, m13-agenticops, frontend]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -143,6 +143,14 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+
+  compose-config:
+    name: CI / compose-config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose topology
+        run: docker compose -f docker-compose.yml config --quiet
 
   manifest-validation:
     name: CI / manifest-validation
