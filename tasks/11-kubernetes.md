@@ -11,7 +11,7 @@ Deploy the entire multi-container system to Kubernetes (`k8s/`), enforce M5-only
 
 ## Requirements
 - One container per module running in Kubernetes.
-- Liveness (`/healthz`) and readiness (`/readyz`) probes on all service deployments.
+- Liveness (`/health`) and readiness (`/ready`) probes on all service deployments.
 - `ConfigMap` for M11 verdict rules (`T_go`, `T_no`, `floor`, weights) and M1 runtime API URL.
 - `CronJob` for scheduled M4 Scouts + M6i Ingestion.
 - `NetworkPolicy` blocking external internet egress from all pods **except M5 Tool Layer**.

@@ -7,13 +7,13 @@ Project workspace for **FAST-NUCES CS4032 Software Construction and Development*
 
 ## 1. Source of Truth & Open Gaps
 - **Primary requirements:** `Semester_Project_Description.pdf` -> traced in [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md).
-- **Missing companion guide:** `Semester_Project_Guide.pdf` is not yet in the repo. Items marked `[TBD: Guide]` (Sections 2–3 exact endpoints/schemas, Section 10 tuning protocol, Section 11 templates) must not be invented without approval or Guide verification.
+- **Companion guide reconciled:** `PDF Project_Guide.pdf` was supplied and read for T01. Its Sections 2–3 endpoints/schemas, Section 10 tuning protocol, and Section 11 templates are the project baseline.
 
 ## 2. Core Architectural Invariants (Non-Negotiable)
 1. **Deterministic Verdict (M11):** Plain code only (no LLM). LLMs produce evidence-backed scores (`0..5`, `confidence`, `evidence_ids`); M11 alone computes `GO` / `PIVOT` / `NO-GO` / `INSUFFICIENT EVIDENCE` + `BORDERLINE` + what-if suggestions from ConfigMap rules.
 2. **Egress Isolation (M5):** Only M5 reaches the external internet (enforced by K8s `NetworkPolicy`), enforcing domain allow-lists, `robots.txt`, rate limits, caching, and prompt-injection sanitization.
 3. **Untrusted Data:** All fetched external content is data, never instructions. Guardrails (M12) validate claims against evidence IDs and enforce budget approval gates.
-4. **Container-per-Module (M14):** Each module runs in its own container (`>= 6` distinct images) with `/healthz` and `/readyz`.
+4. **Container-per-Module (M14):** Each application module runs in its own container (`>= 6` distinct images) with `/health` and `/ready`.
 5. **Versioned Caching (M2):** Redis verdict cache keys MUST include both `profile_version` and `rubric_version`, with cache hits visible.
 
 ## 3. Mandatory Git & Collaboration Rules

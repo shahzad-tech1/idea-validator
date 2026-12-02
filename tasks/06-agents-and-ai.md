@@ -21,7 +21,7 @@ Implement M3 Orchestrator state machines, M8 Idea Generator debate agents, M9 pa
 - [ ] Implement M8 debate agents + M12 Critic claim check, input rail, and injection filter.
 - [ ] Implement M9 4 parallel scorers with versioned rubrics & abstention guard.
 - [ ] Build M10t offline dataset (`>= 300` examples, `>= 60` human-verified), LoRA/QLoRA training script, and eval comparison script (base vs. fine-tuned vs. hosted).
-- [ ] Build M10 inference service container with automatic hosted-model fallback + `/healthz`/`/readyz`.
+- [ ] Build M10 inference service container with automatic hosted-model fallback + `/health`/`/ready`.
 
 ## Acceptance Criteria
 - Discover drops ideas defeated by Skeptic with evidence and stops within 3 rounds.

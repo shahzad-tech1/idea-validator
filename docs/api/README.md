@@ -1,21 +1,76 @@
-# API & Inter-Module Contracts
+# API and Inter-Module Contracts
 
-> **Notice:** Exact endpoint paths and payload field definitions from `Semester_Project_Guide.pdf` (Sections 2 and 3) are **`[TBD: Guide Missing]`**. Do not invent fixed external contract names until verified or finalized in Task 02 / Task 04.
+This document is the T02 contract baseline. Every request and response is JSON validated by the shared Pydantic models in services/shared/schemas.py. Every service exposes GET /health and GET /ready.
 
-## 1. Planned External Endpoints (M1 Gateway)
-- **Health:** `GET /healthz` (liveness), `GET /readyz` (readiness) on every service container.
-- **Auth & Profile (U1):** Sign up, log in, get/update student profile (`skills`, `hours`, `team_size`, `compute`, `goal`).
-- **Discover (U2, U3):** Start Discover session, stream live agent progress/tool calls/spend, retrieve ranked idea cards.
-- **Validate (U5, U6):** Submit idea, answer targeted clarifying questions, retrieve verdict card.
-- **Interactive Actions (U4, U7, U8, U9):**
-  - Approve/decline over-budget deep search (U4)
-  - Ask & apply "what would make this GO?" -> Version 2 (U7)
-  - Challenge a claim -> Critic re-evaluation (U8)
-  - List history & compare two ideas across 6 dimensions (U9)
+## Public M1 gateway
 
-## 2. Internal Service Contracts (Pydantic / JSON Schema)
-- `StudentProfile` (`skills`, `available_hours`, `team_size`, `compute`, `goal`)
-- `IdeaCard` (M6i -> M6: `card_id`, `source`, `url`, `published_at`, `niche`, `problem`, `features`, `complaints`, `content_hash`)
-- `DimensionScore` (M9/M10 -> M11: `dimension`, `score` [0..5], `confidence` [0..1], `evidence_ids`, `rationale`, `rubric_version`)
-- `VerdictInput` / `VerdictOutput` (M11: hard gate results, weighted score, `verdict`, `borderline`, `sensitivity_flips`, `what_if_suggestions`)
-- `AgentTraceEvent` (All -> M13: `run_id`, `module`, `agent`, `tool`, `cost_usd`, `latency_ms`, `rubric_version`, `timestamp`)
+| Method | Path | Request | Response |
+|---|---|---|---|
+| POST | /auth/register | email, password | user_id, token |
+| POST | /auth/login | email, password | user_id, token |
+| GET | /profile | bearer token | StudentProfile |
+| PUT | /profile | StudentProfile fields | StudentProfile |
+| POST | /discover | profile, niche_wish | run_id |
+| POST | /validate | idea, profile | run_id |
+| GET | /runs/{id} | none | run status/result |
+| GET | /runs/{id}/events | none | SSE progress events |
+| POST | /runs/{id}/answer | answer | run status |
+| POST | /runs/{id}/approve | decision | run status |
+| POST | /ideas/{id}/challenge | claim, evidence_ids | new run/version |
+| POST | /ideas/{id}/whatif | proposed change | versioned VerdictOutput |
+| GET | /ideas | filters | idea list |
+| GET | /ideas/{id}/versions | none | version list |
+| GET | /compare | idea IDs | six-dimension comparison |
+| GET | /metrics | none | Prometheus-style metrics or JSON |
+
+SSE events use JSON data with event type, run_id, step_id, agent, status, cost_usd, and message fields.
+
+## Internal service endpoints
+
+| Module | Method | Path | Contract |
+|---|---|---|---|
+| M5 | POST | /fetch | FetchRequest -> FetchResponse |
+| M6 | POST | /search | SearchRequest -> SearchResponse |
+| M10 | POST | /score | scoring input -> one or more DimensionScore |
+| M11 | POST | /verdict | VerdictInput -> VerdictOutput |
+| M11 | POST | /whatif | VerdictInput -> VerdictOutput |
+| M12 | POST | /check | GuardrailRequest -> GuardrailResponse |
+| M13 | POST | /trace | TraceRecord -> trace acknowledgement |
+| M13 | GET | /runs/{id}/trace | none | trace records |
+
+## Core schemas
+
+### StudentProfile
+
+Required fields: user_id, skills, hours_per_week, weeks_available, team_size, compute, goal, profile_version. Optional field: interests.
+
+### IdeaCard
+
+Required fields: id, name, summary, problem, customer, source, url, text. Optional fields: niche_tags, stage, funding_usd, published_at, fetched_at.
+
+### EvidenceItem
+
+Required fields: evidence_id, card_id, quote, source, url, retrieved_at.
+
+### DimensionScore
+
+Required fields: dimension, score (0–5), confidence (0–1), evidence_ids, reason, rubric_version. Optional fields: computed features and model. Dimensions are demand_pain, competition, differentiation, feasibility, risk, and learning.
+
+### VerdictInput and VerdictOutput
+
+VerdictInput contains idea_id, version, run_id, profile, all six DimensionScore objects, rubric_version, and profile_version.
+
+VerdictOutput contains verdict, stability, score, confidence, gates, weights, thresholds, scores, weakest_dimension, what_would_make_go, sensitivity, versions, and gate details.
+
+### TraceRecord
+
+TraceRecord contains run_id, step_id, parent_step, agent, kind, tool, input, output, token counts, cost, latency, retries, model, cache_hit, error, and timestamp.
+
+## Contract rules
+
+- Unknown JSON fields are rejected.
+- Scores and confidence values are range-validated.
+- A VerdictInput must contain each of the six dimensions exactly once.
+- Evidence IDs are mandatory for evidence-backed scores; scorers abstain when evidence is unavailable.
+- M11 is deterministic and contains no LLM call path.
+

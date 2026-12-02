@@ -1,70 +1,173 @@
-name: PR Validation CI
+name: CI
 
 on:
   pull_request:
-    branches:
-      - dev
-      - main
+    branches: [dev, main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
 
 jobs:
-  hygiene-and-configs:
-    name: Hygiene, Secrets & Config Validation
+  secret-scan:
+    name: CI / secret-scan
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check no .env or model weights committed
+      - uses: actions/checkout@v4
+      - name: Reject secrets and model artifacts
+        shell: bash
         run: |
-          if git ls-files | grep -E '(^\.env$|\.env\.local$|\.(safetensors|bin|pt|pth|gguf|ckpt)$)'; then
-            echo "Forbidden env or model weight file tracked in Git!"
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)(\.env($|\.)|.*\.(pem|key|p12|safetensors|bin|pt|pth|gguf|ckpt)$)'; then
+            echo 'Forbidden secret or model artifact is tracked.'
             exit 1
           fi
+      - name: Validate checked-in settings
+        run: python -c "import json; json.load(open('.claude/settings.json'))"
 
-      - name: Validate .claude/settings.json
-        run: python3 -c "import json; json.load(open('.claude/settings.json'))"
-
-  python-checks:
-    name: Python Lint & Tests (when present)
+  lint:
+    name: CI / lint
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r requirements.txt ruff==0.8.4
+      - run: ruff check .
 
-      - name: Run Python checks if codebase exists
-        run: |
-          if [ -f pyproject.toml ] || [ -f requirements.txt ]; then
-            python -m pip install --upgrade pip
-            if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-            if [ -f pyproject.toml ]; then pip install -e ".[dev]" || true; fi
-            if command -v ruff >/dev/null 2>&1; then ruff check .; fi
-            if [ -d tests ]; then pytest -q; fi
-          else
-            echo "Python codebase not initialized yet; skipping until Day 1 implementation."
-          fi
-
-  frontend-checks:
-    name: Frontend Lint & Component Tests (when present)
+  typecheck:
+    name: CI / typecheck
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r requirements.txt mypy==1.13.0
+      - run: mypy services
 
-      - name: Run Frontend checks if package.json exists
+  unit-tests:
+    name: CI / unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: pytest -q tests/unit
+
+  contract-tests:
+    name: CI / contract-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: pytest -q tests/contract
+
+  retrieval-quality:
+    name: CI / retrieval-quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Run the versioned retrieval benchmark
         run: |
-          FRONTEND_DIR=""
-          if [ -f frontend/package.json ]; then FRONTEND_DIR="frontend"; fi
-          if [ -f services/m1-ui/package.json ]; then FRONTEND_DIR="services/m1-ui"; fi
-          if [ -n "$FRONTEND_DIR" ]; then
-            cd "$FRONTEND_DIR"
-            npm ci
-            npm run lint --if-present
-            npm test -- --watchAll=false || npm test
-          else
-            echo "Frontend not initialized yet; skipping until Day 2 implementation."
-          fi
+          test -f eval/retrieval_gate.py
+          test -f eval/retrieval_cases.jsonl
+          python eval/retrieval_gate.py \
+            --cases eval/retrieval_cases.jsonl \
+            --min-recall-at-k 0.80 \
+            --min-citation-rate 0.95
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retrieval-quality-result
+          path: eval/results/retrieval.json
+          if-no-files-found: error
+
+  docker-build-scan:
+    name: CI / docker-build-scan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        service: [m1-gateway, m2-backend, m3-orchestrator, m4-scouts, m5-tool-layer, m6-knowledge-base, m7-analyst, m8-idea-gen, m9-scorers, m10-scorer, m11-verdict, m12-guardrails, m13-agenticops]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image tagged with commit SHA
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/${{ matrix.service }}.Dockerfile
+          tags: idea-validator/${{ matrix.service }}:${{ github.sha }}
+          load: true
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Scan image for high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: idea-validator/${{ matrix.service }}:${{ github.sha }}
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  manifest-validation:
+    name: CI / manifest-validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: v1.30.0
+      - name: Install pinned kubeconform
+        run: |
+          curl -fsSL -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar -xzf kubeconform.tar.gz kubeconform
+          sudo install kubeconform /usr/local/bin/kubeconform
+      - name: Require and validate manifests
+        run: |
+          shopt -s nullglob
+          manifests=(k8s/*.yaml k8s/*.yml)
+          test "${#manifests[@]}" -gt 0
+          kubeconform -strict -summary "${manifests[@]}"
+          kubectl apply --dry-run=client --validate=strict -f k8s/
+
+  frontend:
+    name: CI / frontend
+    if: ${{ hashFiles('frontend/package.json', 'services/m1-ui/package.json') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Run frontend checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -f frontend/package.json; then dir=frontend; else dir=services/m1-ui; fi
+          cd "$dir"
+          npm ci
+          npm run lint --if-present
+          npm test -- --watchAll=false

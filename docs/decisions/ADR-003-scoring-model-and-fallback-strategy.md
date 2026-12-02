@@ -1,15 +1,33 @@
-# ADR-003: Fine-Tuned Small Scoring Model (M10) with Hosted Fallback
+# ADR-003: Fine-tuned Scoring Model with Hosted Fallback
 
-- **Status:** Proposed (Draft — to be finalized in Task 02 / Task 06)
-- **Date:** 2026-12-01
-- **Owner:** Muhammad Ali (24i-3158)
+Title: Small rubric-following scorer with a controlled fallback
+Status: Accepted
+Date: 2026-12-02
+Owner: Muhammad Ali (24i-3158)
 
 ## Context
-M9 Validation agents must score rubrics consistently across hundreds of runs (including nightly AgenticOps evaluations and Discover candidate filtering) without incurring prohibitive latency/API costs, while remaining resilient if local GPU/CPU inference is overloaded or unavailable.
+
+M10 must apply versioned rubrics consistently and cheaply, but local model availability may vary during development, CI, or a demo. All outputs must remain schema-valid and evidence-backed.
+
+## Options
+
+1. Use only a hosted model.
+2. Use only a locally fine-tuned model.
+3. Serve a fine-tuned 1B–3B model locally and fall back to a hosted model after one schema-validation retry.
 
 ## Decision
-Serve a fine-tuned 1B–3B LoRA/QLoRA model inside M10 (`>= 300` training examples, `>= 60` human-verified) using versioned rubrics, paired with a configurable fallback to a hosted LLM API when M10 is unavailable or exceeds latency/timeout thresholds. Benchmark base vs. fine-tuned vs. hosted models in M10t/M13.
 
-## Consequences
-- **Positive:** Low marginal cost for scoring, demonstrable fine-tuning lift in final report, resilient availability during demos/CI.
-- **Negative:** Must maintain schema parity between local M10 and hosted fallback outputs, and track active model version in AgenticOps traces and M2 cache keys.
+Choose option 3. M10 serves the fine-tuned LoRA/QLoRA artifact behind POST /score, /health, and /ready. Invalid JSON is retried once, then the hosted fallback is used and the fallback is traced. M10t records training settings and compares base, fine-tuned, and hosted models.
+
+## Why
+
+The local model gives predictable cost and latency while the fallback protects availability. Versioned rubrics, model identifiers, and evidence IDs keep outputs auditable.
+
+## Cost
+
+The project must maintain two inference paths, evaluation data, and fallback secrets. Large model weights stay outside Git.
+
+## AI use
+
+AI helped draft the comparison and fallback options. The team checked the 300-example, 60-human-check, schema-validation, and evaluation requirements against the supplied Guide.
+
