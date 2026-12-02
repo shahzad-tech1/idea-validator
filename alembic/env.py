@@ -1,11 +1,11 @@
 """Alembic environment for the M2 database schema."""
 
-from logging.config import fileConfig
 import os
+from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from alembic import context
 from services.m2_backend.models import Base
 
 config = context.config
