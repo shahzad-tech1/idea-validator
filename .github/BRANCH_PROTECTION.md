@@ -25,7 +25,15 @@ Go to **Settings -> Branches -> Add branch protection rule** (or Rulesets) for *
   - [ ] Dismiss stale pull request approvals when new commits are pushed
 - [ ] **Require status checks to pass before merging**
   - [ ] Require branches to be up to date before merging
-  - [ ] Select required GitHub Actions checks (once `.github/workflows/ci.yml` runs in Task 13)
+  - [ ] Select these exact checks after the workflow has run successfully:
+    - `CI / secret-scan`
+    - `CI / lint`
+    - `CI / typecheck`
+    - `CI / unit-tests`
+    - `CI / contract-tests`
+    - `CI / retrieval-quality`
+    - `CI / docker-build-scan`
+    - `CI / manifest-validation`
 - [ ] **Require conversation resolution before merging**
 - [ ] **Do not allow bypassing the above settings** (include administrators if applicable, or ensure neither student pushes directly)
 - [ ] **Block force pushes** and **block branch deletions**
