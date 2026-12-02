@@ -1,10 +1,7 @@
 """M1 API Gateway: the sole public HTTP entry point."""
 
-from fastapi import FastAPI
-
 from services.m1_gateway.routes import router
-from services.shared.health import router as health_router
+from services.shared.app_factory import create_app
 
-app = FastAPI(title="M1 API Gateway", version="0.2.0")
-app.include_router(health_router)
+app = create_app("M1 API Gateway", version="0.2.0")
 app.include_router(router)
