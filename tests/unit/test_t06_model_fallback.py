@@ -7,7 +7,7 @@ def score() -> list[DimensionScore]:
 
 
 def test_local_provider_is_preferred() -> None:
-    result = infer_with_fallback(score, lambda: [])
+    result = infer_with_fallback(score, list)
     assert result.provider == "local"
     assert result.fallback_used is False
 
