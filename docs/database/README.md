@@ -4,7 +4,7 @@
 
 ## 1. PostgreSQL Entities (M2)
 1. **`users`**: authentication credentials (hashed passwords), account metadata.
-2. **`student_profiles`**: `user_id`, `skills`, `available_hours`, `team_size`, `compute`, `goal` (`startup` | `portfolio` | `course_project`), `profile_version`, `updated_at`.
+2. **`student_profiles`**: `user_id`, `skills`, `hours_per_week`, `weeks_available`, `team_size`, `compute`, `goal` (`startup` | `portfolio` | `course_project`), `profile_version`, `updated_at`.
 3. **`ideas`**: submitted or discovered ideas, linked to `user_id` and `niche`.
 4. **`idea_versions`**: immutable snapshots per version (`v1`, `v2` from what-if, challenge updates), storing `profile_version`, `rubric_version`, 6 scores, evidence IDs, gate outcomes, and M11 verdict.
 5. **`workflow_runs`**: `run_id`, `workflow_type` (`discover` | `validate`), status, budget state, cost, trace summary.

@@ -14,10 +14,10 @@ from pydantic import BaseModel
 class WeightPreset(BaseModel):
     demand_pain: float
     competition: float
+    differentiation: float
     feasibility: float
-    learning: float
     risk: float
-    sustainability: float
+    learning: float
 
 
 class VerdictConfig(BaseModel):
@@ -35,17 +35,17 @@ class VerdictConfig(BaseModel):
     sensitivity_weight_pct: float = 0.20
     sensitivity_score_delta: float = 1.0
     presets: dict[str, WeightPreset] = {
-        "Startup": WeightPreset(
-            demand_pain=25, competition=20, feasibility=20,
-            learning=15, risk=15, sustainability=5
+        "startup": WeightPreset(
+            demand_pain=25, competition=20, differentiation=20, feasibility=15,
+            risk=15, learning=5
         ),
-        "Portfolio": WeightPreset(
-            demand_pain=15, competition=15, feasibility=15,
-            learning=25, risk=10, sustainability=20
+        "portfolio": WeightPreset(
+            demand_pain=15, competition=15, differentiation=15, feasibility=25,
+            risk=10, learning=20
         ),
-        "Course project": WeightPreset(
-            demand_pain=10, competition=10, feasibility=15,
-            learning=35, risk=10, sustainability=20
+        "course_project": WeightPreset(
+            demand_pain=10, competition=10, differentiation=15, feasibility=35,
+            risk=10, learning=20
         ),
     }
 

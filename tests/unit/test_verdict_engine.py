@@ -50,21 +50,21 @@ def make_profile(goal: GoalPreset = GoalPreset.PORTFOLIO) -> StudentProfile:
 def make_scores(
     demand=3.5,
     competition=2.0,
-    feasibility=3.0,
-    learning=4.0,
+    differentiation=3.0,
+    feasibility=4.0,
     risk=3.5,
-    sustainability=4.5,
+    learning=4.5,
     conf=0.8,
     n_evidence=3,
 ) -> list[DimensionScore]:
     evidence = [f"card_{i}" for i in range(n_evidence)]
     return [
-        DimensionScore(dimension="demand_pain",    score=demand,       confidence=conf, evidence_ids=evidence, rubric_version="v1"),
-        DimensionScore(dimension="competition",    score=competition,  confidence=conf, evidence_ids=evidence, rubric_version="v1"),
-        DimensionScore(dimension="feasibility",    score=feasibility,  confidence=conf, evidence_ids=evidence, rubric_version="v1"),
-        DimensionScore(dimension="learning",       score=learning,     confidence=conf, evidence_ids=evidence, rubric_version="v1"),
-        DimensionScore(dimension="risk",           score=risk,         confidence=conf, evidence_ids=evidence, rubric_version="v1"),
-        DimensionScore(dimension="sustainability", score=sustainability, confidence=conf, evidence_ids=evidence, rubric_version="v1"),
+        DimensionScore(dimension="demand_pain", score=demand, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
+        DimensionScore(dimension="competition", score=competition, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
+        DimensionScore(dimension="differentiation", score=differentiation, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
+        DimensionScore(dimension="feasibility", score=feasibility, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
+        DimensionScore(dimension="risk", score=risk, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
+        DimensionScore(dimension="learning", score=learning, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
     ]
 
 
@@ -84,8 +84,8 @@ def make_input(scores: list[DimensionScore], goal: GoalPreset = GoalPreset.PORTF
 
 class TestWorkedExample:
     """
-    Portfolio weights: Demand=15, Competition=15, Feasibility=15, Learning=25, Risk=10, Sustainability=20
-    Scores:            3.5,       2.0,            3.0,            4.0,         3.5,     4.5
+    Portfolio weights: Demand=15, Competition=15, Differentiation=15, Feasibility=25, Risk=10, Learning=20
+    Scores:            3.5,       2.0,            3.0,               4.0,         3.5,  4.5
     Expected: 70.5 -> GO
     Then -20% Feasibility weight -> 69.9 -> GO, BORDERLINE
     Then Competition 2.0 -> 3.0 -> 73.5 -> stable GO (no BORDERLINE)
@@ -93,16 +93,16 @@ class TestWorkedExample:
 
     def _portfolio_scores(self, competition: float = 2.0) -> list[DimensionScore]:
         return make_scores(
-            demand=3.5, competition=competition, feasibility=3.0,
-            learning=4.0, risk=3.5, sustainability=4.5,
+            demand=3.5, competition=competition, differentiation=3.0,
+            feasibility=4.0, risk=3.5, learning=4.5,
             conf=0.9, n_evidence=5,
         )
 
     def test_base_case_70_5_go(self):
         scores = self._portfolio_scores()
         cfg = VerdictConfig()
-        weights = {"demand_pain": 15, "competition": 15, "feasibility": 15,
-                   "learning": 25, "risk": 10, "sustainability": 20}
+        weights = {"demand_pain": 15, "competition": 15, "differentiation": 15,
+                   "feasibility": 25, "risk": 10, "learning": 20}
         ws = _weighted_score(scores, weights)
         assert abs(ws - 70.5) < 0.1, f"Expected ~70.5, got {ws}"
 
@@ -141,7 +141,7 @@ class TestHardGates:
     def test_evidence_gate_fail(self):
         scores = make_scores(n_evidence=1)
         result = compute_verdict(make_input(scores))
-        assert result.verdict == VerdictLabel.NO_GO
+        assert result.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE
         gate = next(g for g in result.hard_gate_results if g.gate == "Evidence")
         assert not gate.passed
 
@@ -164,7 +164,7 @@ class TestHardGates:
         assert not gate.passed
 
     def test_duplicate_gate_fail(self):
-        scores = make_scores(competition=0.0)
+        scores = make_scores(competition=0.0, differentiation=2.5)
         result = compute_verdict(make_input(scores))
         gate = next(g for g in result.hard_gate_results if g.gate == "Duplicate")
         assert not gate.passed
@@ -186,8 +186,8 @@ class TestThresholds:
         # Portfolio weights sum to 100; score = target_ws * 5 / 100 average
         avg = target_ws * 5 / 100
         return make_scores(
-            demand=avg, competition=avg, feasibility=avg,
-            learning=avg, risk=avg, sustainability=avg,
+            demand=avg, competition=avg, differentiation=avg,
+            feasibility=avg, risk=avg, learning=avg,
             conf=0.9, n_evidence=5,
         )
 
@@ -222,10 +222,10 @@ class TestThresholds:
         assert result.verdict == VerdictLabel.NO_GO
 
     def test_floor_breach_no_go(self):
-        """Any of first 5 dims below floor=1.5 -> NO_GO."""
+        """A floor breach produces PIVOT and identifies the weak dimension."""
         scores = make_scores(demand=1.0, n_evidence=5, conf=0.9)
         result = compute_verdict(make_input(scores))
-        assert result.verdict == VerdictLabel.NO_GO
+        assert result.verdict == VerdictLabel.PIVOT
 
 
 # ---------------------------------------------------------------------------
@@ -312,8 +312,8 @@ class TestSensitivity:
     def test_stable_go_not_borderline(self):
         """High-confidence GO far above threshold is not BORDERLINE."""
         scores = make_scores(
-            demand=4.5, competition=4.0, feasibility=4.0,
-            learning=5.0, risk=4.5, sustainability=5.0,
+            demand=4.5, competition=4.0, differentiation=4.0,
+            feasibility=5.0, risk=4.5, learning=5.0,
             conf=0.95, n_evidence=10,
         )
         result = compute_verdict(make_input(scores))
@@ -323,8 +323,8 @@ class TestSensitivity:
     def test_marginal_go_borderline(self):
         """GO very close to t_go should be BORDERLINE."""
         scores = make_scores(
-            demand=3.5, competition=2.0, feasibility=3.0,
-            learning=4.0, risk=3.5, sustainability=4.5,
+            demand=3.5, competition=2.0, differentiation=3.0,
+            feasibility=4.0, risk=3.5, learning=4.5,
             conf=0.9, n_evidence=5,
         )
         result = compute_verdict(make_input(scores))
@@ -346,8 +346,8 @@ class TestSensitivity:
 class TestWhatIfSolver:
     def test_pivot_has_suggestions(self):
         scores = make_scores(
-            demand=2.5, competition=2.5, feasibility=2.5,
-            learning=2.5, risk=2.5, sustainability=2.5,
+            demand=2.5, competition=2.5, differentiation=2.5,
+            feasibility=2.5, risk=2.5, learning=2.5,
             conf=0.8, n_evidence=5,
         )
         result = compute_verdict(make_input(scores), what_if=True)
@@ -356,8 +356,8 @@ class TestWhatIfSolver:
 
     def test_go_no_suggestions(self):
         scores = make_scores(
-            demand=4.0, competition=4.0, feasibility=4.0,
-            learning=4.5, risk=4.0, sustainability=5.0,
+            demand=4.0, competition=4.0, differentiation=4.0,
+            feasibility=4.5, risk=4.0, learning=5.0,
             conf=0.95, n_evidence=10,
         )
         result = compute_verdict(make_input(scores), what_if=True)
@@ -368,8 +368,8 @@ class TestWhatIfSolver:
         """Applying the top what-if suggestion should yield GO."""
         from copy import deepcopy
         scores = make_scores(
-            demand=2.5, competition=2.5, feasibility=2.5,
-            learning=2.5, risk=2.5, sustainability=2.5,
+            demand=2.5, competition=2.5, differentiation=2.5,
+            feasibility=2.5, risk=2.5, learning=2.5,
             conf=0.8, n_evidence=5,
         )
         result = compute_verdict(make_input(scores))

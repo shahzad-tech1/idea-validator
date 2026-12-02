@@ -5,7 +5,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from shared.app_factory import create_app
 from shared.schemas import VerdictInput, VerdictOutput
-from .engine import compute_verdict
+try:
+    from .engine import compute_verdict
+except ImportError:  # Supports uvicorn main:app from the service directory.
+    from engine import compute_verdict
 
 app = create_app("M11 Verdict Engine", version="0.1.0")
 

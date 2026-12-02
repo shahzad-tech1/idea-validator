@@ -13,7 +13,7 @@ app = create_app("M12 Guardrails", version="0.1.0")
 async def check(request: GuardrailRequest):
     """Validate claim against evidence IDs and strip injection patterns."""
     # TODO: implement claim-to-evidence verification + injection sanitizer
-    return GuardrailResponse(approved=False, reason="Not yet implemented")
+    return GuardrailResponse(supported=False, reason="Not yet implemented")
 
 
 @app.get("/")

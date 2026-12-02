@@ -5,5 +5,5 @@
 
 | Date | Student | Tool / Model | Module / File(s) | What AI Generated | What Student Changed & Why |
 |---|---|---|---|---|---|
-| 2026-12-01 | Muhammad Ali / Shahzad Ahmad | Claude Code / Antigravity | Project Harness (`CLAUDE.md`, `.claude/`, `tasks/`, `docs/`) | Initial project harness, traceability matrix, agent/skill/rule definitions, task plan | Reviewed against `Semester_Project_Description.pdf`; flagged missing `Semester_Project_Guide.pdf` items as TBD |
+| 2026-12-01 | Muhammad Ali / Shahzad Ahmad | Claude Code / Antigravity | Project Harness (`CLAUDE.md`, `.claude/`, `tasks/`, `docs/`) | Initial project harness, traceability matrix, agent/skill/rule definitions, task plan | Reviewed against both supplied PDFs; Guide requirements were reconciled in T01 |
 | 2026-12-02 | Muhammad Ali | Claude Code / Sonnet 4.6 | `services/shared/schemas.py`, `services/m11_verdict/engine.py`, `services/m11_verdict/config.py`, `tests/unit/test_verdict_engine.py` | Full shared Pydantic schema package; deterministic M11 verdict engine with hard gates, confidence formula, sensitivity/BORDERLINE, what-if solver; 29-test exhaustive unit suite including Sec 5.4 worked example | Verified all 29 tests pass; confidence formula updated to count unique evidence IDs per spec |

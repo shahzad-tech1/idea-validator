@@ -3,6 +3,53 @@
 > **Status:** Initial baseline from `Semester_Project_Description.pdf` (Sections 3–5).
 > **Guide baseline:** Sections 2–3 data formats and endpoints are defined by `PDF Project_Guide.pdf`; exact runtime/stack choices remain a T02 implementation decision.
 
+## 0. Module-boundary diagram
+
+```mermaid
+flowchart LR
+  UI[M1 UI/API Gateway] --> M2[M2 Profile/Session/Cache]
+  UI --> ORCH[M3 Orchestrator]
+  ORCH --> SCOUT[M4 Scouts]
+  SCOUT --> TOOLS[M5 Tool Layer]
+  TOOLS --> KB[M6 Knowledge Base]
+  ING[M6i Ingestion] --> KB
+  KB --> ANALYST[M7 Niche/Trend Analyst]
+  ORCH --> IDEAS[M8 Idea Generator]
+  IDEAS --> SCORERS[M9 Validation Scorers]
+  SCORERS --> MODEL[M10 Scoring Model]
+  SCORERS --> VERDICT[M11 Verdict Engine]
+  IDEAS --> GUARD[M12 Guardrails/Critic]
+  GUARD --> VERDICT
+  ORCH --> OPS[M13 AgenticOps]
+  MODEL --> OPS
+  VERDICT --> OPS
+  TOOLS -. internet only .-> NET[(Public APIs)]
+  TRAIN[M10t Fine-tuning Job] -. model artifact .-> MODEL
+  PLATFORM[M14 Platform] -. deploys .-> UI
+```
+
+## 0.1 Service ports and Kubernetes DNS
+
+| Module | Local service name | Port | Boundary |
+|---|---|---:|---|
+| M1 | m1-gateway | 8000 | Only public HTTP entry point |
+| M2 | m2-backend | 8001 | Internal |
+| M3 | m3-orchestrator | 8002 | Internal |
+| M4 | m4-scouts | 8003 | Internal; no direct internet |
+| M5 | m5-tool-layer | 8004 | Internal; only public egress |
+| M6 | m6-knowledge-base | 8005 | Internal |
+| M6i | m6i-ingestion | 8006 | Internal/job endpoint |
+| M7 | m7-analyst | 8007 | Internal |
+| M8 | m8-idea-gen | 8008 | Internal |
+| M9 | m9-scorers | 8009 | Internal |
+| M10 | m10-scorer | 8010 | Internal |
+| M11 | m11-verdict | 8011 | Internal |
+| M12 | m12-guardrails | 8012 | Internal |
+| M13 | m13-agenticops | 8013 | Internal |
+| M10t/M14 | Kubernetes Job/pipeline | n/a | Offline training and delivery automation |
+
+Services address one another by these names in Compose and by the corresponding Kubernetes Service DNS names in the cluster. Ports are configuration defaults, not hardcoded client assumptions.
+
 ## 1. System Topology (M1–M14)
 
 Every module runs in its own container on Kubernetes (minimum 6 distinct service images; target 1 container per module).

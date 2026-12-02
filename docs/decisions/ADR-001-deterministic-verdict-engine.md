@@ -1,18 +1,33 @@
-# ADR-001: Deterministic Verdict Engine (M11) Separate from LLM Scorers
+# ADR-001: Deterministic Verdict Engine
 
-- **Status:** Proposed (Draft — to be finalized in Task 02 / Task 08)
-- **Date:** 2026-12-01
-- **Owner:** Muhammad Ali (24i-3158)
+Title: Deterministic Verdict Engine (M11)
+Status: Accepted
+Date: 2026-12-02
+Owner: Muhammad Ali (24i-3158)
 
 ## Context
-LLM judges exhibit score drift, struggle with strict arithmetic thresholds, and cannot provide repeatable, auditable guarantees when evaluating student project ideas across hard constraints (hours, legal/safety blockers, evidence minimum).
+
+Language models can drift, perform arithmetic inconsistently, and should not own the final GO/NO-GO decision. The project requires repeatable verdicts with hard gates, thresholds, confidence, and sensitivity reporting.
+
+## Options
+
+1. Let an LLM produce the final verdict.
+2. Put scoring and verdict rules in one opaque model prompt.
+3. Use evidence-backed model scores as input to a plain deterministic M11 engine.
 
 ## Decision
-Separate scoring (M9/M10: evidence-backed 0–5 dimension scores + confidence + evidence IDs) from verdict computation (M11: plain deterministic code with no LLM calls). M11 reads weights, `T_go`, `T_no`, and `floor` from an externalized Kubernetes `ConfigMap` and runs:
-1. Four hard gates (Evidence, Feasibility, Risk, Duplicate).
-2. Weighted score (0–100) and confidence check (`< 0.5` -> `INSUFFICIENT EVIDENCE`).
-3. Threshold classification (`GO` / `PIVOT` / `NO-GO`) + `BORDERLINE` sensitivity perturbation + minimal-change "what-would-make-GO" solver.
 
-## Consequences
-- **Positive:** 100% repeatable verdicts for identical inputs, trivial to unit-test every edge case and confusion matrix tuning iteration, zero LLM token cost for verdict/sensitivity sweeps.
-- **Negative:** Requires strict schema contracts between M9/M10 and M11; rubric changes must bump rubric version in M2 Redis cache keys.
+Choose option 3. M9/M10 produce six evidence-backed 0–5 scores. M11 alone applies the four hard gates, weighted score, confidence threshold, floor, sensitivity analysis, and what-if calculation. Rules are loaded from configuration and the engine has no LLM dependency.
+
+## Why
+
+The same input must produce the same verdict, every rule must be unit-testable, and the final decision must be explainable from stored scores and evidence.
+
+## Cost
+
+The team must maintain explicit schemas, versioned rules, and deterministic test cases. The engine itself has no model-token cost.
+
+## AI use
+
+AI helped draft the options and wording. The team checked the six dimensions, gate order, thresholds, and worked example against the supplied PDFs.
+

@@ -11,7 +11,7 @@ Rule: No task may be marked DONE without satisfying every acceptance criterion a
 | ID | Task file | Day | Modules | Owner | Dependencies | Status |
 |---|---|---|---|---|---|---|
 | T01 | 01-project-analysis.md | Day 1 | All | Muhammad Ali accountable; Shahzad reviewer | None | IN PROGRESS; local baseline complete, remote GitHub blocked |
-| T02 | 02-architecture.md | Day 1 | M1-M14 | Muhammad Ali | T01 | NOT STARTED in task tracker; existing branch work is pre-existing |
+| T02 | 02-architecture.md | Day 1 | M1-M14 | Muhammad Ali | T01 | COMPLETE locally; remote PR review required |
 | T03 | 03-database-and-schemas.md | Day 1 | M2, M6, contracts | Shahzad Ahmad | T02 | NOT STARTED |
 | T04 | 04-backend-and-api.md | Day 1-2 | M1, M2 | Muhammad Ali | T02, T03 | NOT STARTED |
 | T05 | 05-frontend.md | Day 2 | M1 UI | Shahzad Ahmad | T02, T04 | NOT STARTED |
