@@ -19,7 +19,12 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from uuid import uuid4
-from services.m11_verdict.engine import compute_verdict, _weighted_score, _confidence  # noqa: F401
+from services.m11_verdict.engine import (
+    _confidence,
+    _perturb_weights,
+    _weighted_score,
+    compute_verdict,
+)
 from services.m11_verdict.config import VerdictConfig, get_config  # noqa: F401
 from services.shared.schemas import (
     DimensionScore,
@@ -123,6 +128,19 @@ class TestWorkedExample:
         # Base case is GO and BORDERLINE (score ~70.5 is near t_go=70)
         assert result.verdict == VerdictLabel.GO
         assert result.borderline is True  # sensitivity analysis finds flip
+
+    def test_minus20_feasibility_weight_scores_69_9(self):
+        scores = self._portfolio_scores()
+        weights = {
+            "demand_pain": 15,
+            "competition": 15,
+            "differentiation": 15,
+            "feasibility": 25,
+            "risk": 10,
+            "learning": 20,
+        }
+        adjusted = _perturb_weights(weights, "feasibility", -0.20)
+        assert round(_weighted_score(scores, adjusted), 1) == 69.9
 
     def test_competition_3_0_stable_go(self):
         """Competition 2.0 -> 3.0 should give ~73.5, stable GO (no BORDERLINE)."""
