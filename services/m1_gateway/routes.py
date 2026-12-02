@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
@@ -120,7 +121,7 @@ async def run_events(run_id: str, user_id: str = Depends(current_user)) -> Strea
 
     async def stream() -> AsyncIterator[str]:
         for event in service.repository.events.get(run_id, []):
-            yield f"event: {event['event']}\ndata: {event}\n\n"
+            yield f"event: {event['event']}\ndata: {json.dumps(event)}\n\n"
             await asyncio.sleep(0)
 
     return StreamingResponse(stream(), media_type="text/event-stream")
