@@ -12,6 +12,7 @@ counted in that limit.
 - [T11 Kubernetes](T11_KUBERNETES_REPORT.md)
 - [T12 AgenticOps](T12_AGENTICOPS_REPORT.md)
 - [T13 CI/CD](T13_CICD_REPORT.md)
+- [T15 final integration](T15_FINAL_INTEGRATION.md)
 
 Evidence labels: **LOCAL VERIFIED** is reproduced in this checkout;
 **FIXTURE-BASED** uses deterministic synthetic data; **PENDING EXTERNAL EVIDENCE**

@@ -77,5 +77,6 @@ claiming local tests prove them.
 - [T11 Kubernetes report](docs/reports/T11_KUBERNETES_REPORT.md)
 - [T12 AgenticOps report](docs/reports/T12_AGENTICOPS_REPORT.md)
 - [T13 CI/CD report](docs/reports/T13_CICD_REPORT.md)
+- [T15 final integration report](docs/reports/T15_FINAL_INTEGRATION.md)
 - [Contribution table](docs/CONTRIBUTIONS.md)
 - [AI usage log](docs/AI_USAGE_LOG.md)
