@@ -53,10 +53,10 @@ Create exactly one issue per task, using title format T## — <task name>. Each 
 
 ## Remote creation checklist
 
-- [ ] Authenticate GitHub connector as writtenByali.
-- [ ] Confirm write access to shahzad-tech1/idea-validator.
-- [ ] Create T01-T15 issues from this table.
-- [ ] Link each implementation PR to its issue.
-- [ ] Add the second student as reviewer where required.
-- [ ] Record issue URLs in this file and in the task tracker.
+- [x] Authenticate GitHub CLI as writtenByali.
+- [x] Confirm write access to shahzad-tech1/idea-validator.
+- [x] Create T01-T15 issues from this table.
+- [ ] Link each implementation PR to its issue when the implementation PR is opened.
+- [ ] Add the second student as reviewer when each implementation PR is opened.
+- [x] Record issue URLs in this file and in the task tracker.
 
