@@ -76,11 +76,21 @@ def test_workflow_rejects_forged_or_stale_profile(gateway: TestClient) -> None:
     headers = _auth(gateway)
     payload = _workflow_payload(headers)
     payload["profile"]["user_id"] = "someone-else"
-    assert gateway.post("/discover", headers=headers, json=payload).status_code == 403
+    response = gateway.post("/discover", headers=headers, json=payload)
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "profile_not_owned"
 
     fresh = _workflow_payload(headers)
     fresh["profile"]["profile_version"] = 99
-    assert gateway.post("/discover", headers=headers, json=fresh).status_code == 409
+    response = gateway.post("/validate", headers=headers, json=fresh)
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "profile_stale"
+
+    canonical = _workflow_payload(headers)
+    canonical["profile"]["hours_per_week"] = 99
+    run = gateway.post("/validate", headers=headers, json=canonical)
+    assert run.status_code == 202
+    assert run.json()["profile_version"] == 1
 
 
 def test_unimplemented_version_routes_are_explicit_boundaries(gateway: TestClient) -> None:
