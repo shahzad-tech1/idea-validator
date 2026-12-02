@@ -21,7 +21,10 @@ pipeline {
         stage('Checkout exact commit') {
             steps {
                 checkout scm
-                script { currentBuild.description = "commit ${env.GIT_COMMIT}" }
+                script {
+                    env.IMAGE_TAG = env.GIT_COMMIT
+                    currentBuild.description = "commit ${env.GIT_COMMIT}"
+                }
             }
         }
 
