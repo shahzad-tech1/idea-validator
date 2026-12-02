@@ -5,6 +5,8 @@ from fastapi.testclient import TestClient
 
 
 def _client() -> TestClient:
+    import os
+    os.environ["M13_TRACE_DB_PATH"] = ":memory:"
     path = Path("services/m13-agenticops/main.py")
     spec = importlib.util.spec_from_file_location("m13_main", path)
     module = importlib.util.module_from_spec(spec)

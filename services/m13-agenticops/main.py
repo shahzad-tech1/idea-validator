@@ -15,11 +15,11 @@ from shared.app_factory import create_app
 from shared.schemas import TraceRecord
 
 try:
-    from agentic.ops import PromptVersion, TraceStore, check_budget, drift_report
+    from agentic.ops import PromptVersion, SQLiteTraceStore, check_budget, drift_report
 except ModuleNotFoundError:
     from services.agentic.ops import (
         PromptVersion,
-        TraceStore,
+        SQLiteTraceStore,
         check_budget,
         drift_report,
     )
@@ -45,7 +45,7 @@ class DriftRequest(BaseModel):
 
 
 app: FastAPI = create_app("M13 AgenticOps", version="0.2.0")
-store = TraceStore()
+store = SQLiteTraceStore(os.getenv("M13_TRACE_DB_PATH", "/tmp/m13-agenticops.sqlite3"))
 prompts: dict[tuple[str, str], PromptVersion] = {}
 latest_drift: dict[str, Any] = {}
 

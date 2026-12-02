@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import sqlite3
 from collections import defaultdict
 from dataclasses import dataclass
 from statistics import mean
@@ -63,6 +65,50 @@ class TraceStore:
     def all_events(self) -> list[AgentTraceEvent]:
         with self._lock:
             return [event for events in self._events.values() for event in events]
+
+
+class SQLiteTraceStore:
+    """Durable local trace store; production deployments can point it at a PVC."""
+
+    def __init__(self, path: str) -> None:
+        self.path = path
+        self._uri = path == ":memory:"
+        self._db_path = "file:m13-agenticops?mode=memory&cache=shared" if self._uri else path
+        self._lock = RLock()
+        self._keeper = self._connect() if self._uri else None
+        with self._connect() as connection:
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS trace_events "
+                "(run_id TEXT NOT NULL, step_id INTEGER NOT NULL, ts TEXT NOT NULL, "
+                "event_json TEXT NOT NULL, PRIMARY KEY (run_id, step_id, ts))"
+            )
+
+    def _connect(self) -> sqlite3.Connection:
+        return sqlite3.connect(self._db_path, uri=self._uri)
+
+    def record(self, event: AgentTraceEvent) -> AgentTraceEvent:
+        payload = json.dumps(event.model_dump(mode="json"), sort_keys=True)
+        with self._lock, self._connect() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO trace_events (run_id, step_id, ts, event_json) VALUES (?, ?, ?, ?)",
+                (event.run_id, event.step_id, event.ts.isoformat(), payload),
+            )
+        return event
+
+    def get(self, run_id: str) -> list[AgentTraceEvent]:
+        with self._lock, self._connect() as connection:
+            rows = connection.execute(
+                "SELECT event_json FROM trace_events WHERE run_id = ? ORDER BY step_id, ts", (run_id,)
+            ).fetchall()
+        return [AgentTraceEvent.model_validate(json.loads(row[0])) for row in rows]
+
+    def summary(self, run_id: str) -> dict[str, Any]:
+        return summarize_events(self.get(run_id))
+
+    def all_events(self) -> list[AgentTraceEvent]:
+        with self._lock, self._connect() as connection:
+            rows = connection.execute("SELECT event_json FROM trace_events ORDER BY run_id, step_id, ts").fetchall()
+        return [AgentTraceEvent.model_validate(json.loads(row[0])) for row in rows]
 
 
 def summarize_events(events: list[AgentTraceEvent]) -> dict[str, Any]:
