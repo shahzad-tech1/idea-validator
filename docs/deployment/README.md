@@ -36,6 +36,21 @@ internal Compose network; M5 is the designated external-fetch boundary.
 - **Resource Requests & Limits:** Measured under load and documented in the final report (Task 11 / Task 14).
 - **Rollout & Rollback:** Verified via `kubectl rollout status` and `kubectl rollout undo` with captured screenshots.
 
+T11 provides flat manifests that can be validated and applied with:
+
+```bash
+kubeconform -strict -summary k8s/*.yaml
+kubectl apply --dry-run=client --validate=strict -f k8s/
+kubectl apply -f k8s/
+kubectl rollout status deployment/m1-gateway -n idea-validator
+kubectl rollout undo deployment/m1-gateway -n idea-validator
+```
+
+The `m5-tool-layer-external-egress` policy is the only public egress policy;
+all other pods are restricted to same-namespace traffic and cluster DNS.
+Resource values are initial estimates and must be recalibrated using
+`kubectl top pods -n idea-validator` under representative workload.
+
 ## 3. CI/CD
 - **GitHub Actions:** Runs on every PR to `dev` or `main` (lint, unit/contract tests, secret scan, Docker build validation).
 - **Jenkins:** Delivery pipeline (build images, run integration/eval checks, deploy to K8s, nightly AgenticOps evaluation).
