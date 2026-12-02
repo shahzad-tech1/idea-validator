@@ -1,9 +1,9 @@
 # API & Inter-Module Contracts
 
-> **Notice:** Exact endpoint paths and payload field definitions from `Semester_Project_Guide.pdf` (Sections 2 and 3) are **`[TBD: Guide Missing]`**. Do not invent fixed external contract names until verified or finalized in Task 02 / Task 04.
+> **Baseline:** Endpoint paths and payload field definitions follow `PDF Project_Guide.pdf` Sections 2 and 3. Implementation may document equivalent names only when the required capability remains present.
 
 ## 1. Planned External Endpoints (M1 Gateway)
-- **Health:** `GET /healthz` (liveness), `GET /readyz` (readiness) on every service container.
+- **Health:** `GET /health` (liveness), `GET /ready` (readiness) on every service container.
 - **Auth & Profile (U1):** Sign up, log in, get/update student profile (`skills`, `hours`, `team_size`, `compute`, `goal`).
 - **Discover (U2, U3):** Start Discover session, stream live agent progress/tool calls/spend, retrieve ranked idea cards.
 - **Validate (U5, U6):** Submit idea, answer targeted clarifying questions, retrieve verdict card.

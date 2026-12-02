@@ -1,7 +1,7 @@
 # Design Decision Records (ADRs)
 
 Project requirement (Description Sec. 6): **At least 3 short Design Decision Records**.
-> `[TBD: Verify exact ADR template formatting against Semester_Project_Guide.pdf Section 11 once available.]`
+> ADRs follow the Guide Section 11.1 template: Title, Status, Context, Options, Decision, Why, Cost, and AI use.
 
 | ID | Title | Status | Owner |
 |---|---|---|---|

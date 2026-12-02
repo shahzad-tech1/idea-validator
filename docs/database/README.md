@@ -1,6 +1,6 @@
 # Database & Caching Design
 
-> **Pending:** Alignment with Assignment 1 layered backend patterns (`routes`, `services`, `repositories`) and any `Semester_Project_Guide.pdf` schema specs (`[TBD: Guide]`).
+> **Baseline:** Use the Assignment 1 layered pattern (`routes`, `services`, `repositories`) and the schema specifications reconciled from `PDF Project_Guide.pdf` Sections 2–3.
 
 ## 1. PostgreSQL Entities (M2)
 1. **`users`**: authentication credentials (hashed passwords), account metadata.

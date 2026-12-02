@@ -1,6 +1,8 @@
 # GitHub Branch Protection & Manual Setup Instructions
 
-> **Important:** Branch protection on GitHub has **NOT** been verified or enabled automatically by the agent. The repository owner (`shahzad-tech1`) must apply these settings in GitHub Repository Settings and verify them manually.
+> **Current verification:** The connected GitHub account is `Abdullah-SE-bit` with read-only access. The repository is `shahzad-tech1/idea-validator`; the `writtenByali` identity is not connected. Remote writes and direct protection API inspection are therefore unavailable.
+>
+> The GitHub connector reported an active `protect-main` ruleset: pull requests are required, deletion and non-fast-forward updates are blocked, but required approvals are currently 0 and no required status checks are configured. This does not yet satisfy the project’s target of one review from the other student and required CI checks. Verify and update it under `writtenByali` before release.
 
 ## 1. Required Collaborator Setup
 1. Go to **GitHub -> Settings -> Collaborators** on `shahzad-tech1/idea-validator`.
@@ -18,7 +20,7 @@ git push -u origin dev
 
 ## 3. Configure Branch Protection Rules (`main` and `dev`)
 Go to **Settings -> Branches -> Add branch protection rule** (or Rulesets) for **both `main` and `dev`**:
-- [ ] **Require a pull request before merging**
+- [ ] **Require a pull request before merging** on `main` (Guide requirement) and on `dev` (team integration policy)
   - [ ] Require approvals: **1**
   - [ ] Dismiss stale pull request approvals when new commits are pushed
 - [ ] **Require status checks to pass before merging**

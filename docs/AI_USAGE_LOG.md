@@ -1,7 +1,7 @@
 # AI Usage Log
 
 > **Requirement (Description Sec. 1.3 & Sec. 6):** Keep an AI-usage log of what AI wrote, what you changed, and why.
-> **Note:** `[TBD: Align exact column format with Semester_Project_Guide.pdf Section 11 once provided.]`
+> **Note:** The columns follow the Guide Section 11.2 AI-usage log template.
 
 | Date | Student | Tool / Model | Module / File(s) | What AI Generated | What Student Changed & Why |
 |---|---|---|---|---|---|

@@ -9,7 +9,7 @@
   - `T01` Project analysis & missing Guide gap resolution (Shared)
   - `T02` Architecture, module boundaries & ADR-001..003 finalized (Muhammad Ali)
   - `T03` PostgreSQL migrations, Redis cache key design & Pydantic/JSON schemas (Shahzad Ahmad)
-  - Local dev environment & thin skeleton services with `/healthz` & `/readyz` (`T04` / `T10` early setup)
+  - Local dev environment & thin skeleton services with `/health` & `/ready` (`T04` / `T10` early setup)
 - **Exit Gate:** All schemas validated, DB migrations run cleanly, skeleton services boot locally.
 
 ## Day 2 — Core Vertical Slice (E2E Thin Flow)
