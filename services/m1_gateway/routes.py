@@ -1,0 +1,162 @@
+"""Public M1 routes; all business work is delegated to BackendService."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from collections import defaultdict, deque
+from collections.abc import AsyncIterator
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
+
+from services.m2_backend.services.backend import BackendService
+from services.shared.schemas import (
+    AuthCredentials,
+    AuthResponse,
+    ProfileUpdate,
+    RunAnswer,
+    RunDecision,
+    RunResponse,
+    StudentProfile,
+    WorkflowRequest,
+)
+
+
+class RateLimiter:
+    def __init__(self, limit: int = 60, window_seconds: int = 60) -> None:
+        self.limit = limit
+        self.window_seconds = window_seconds
+        self._requests: dict[str, deque[float]] = defaultdict(deque)
+
+    def allow(self, identity: str) -> bool:
+        now = time.monotonic()
+        requests = self._requests[identity]
+        while requests and now - requests[0] >= self.window_seconds:
+            requests.popleft()
+        if len(requests) >= self.limit:
+            return False
+        requests.append(now)
+        return True
+
+
+service = BackendService()
+limiter = RateLimiter()
+router = APIRouter()
+
+
+def _error(code: str, message: str, http_status: int = status.HTTP_400_BAD_REQUEST) -> HTTPException:
+    return HTTPException(status_code=http_status, detail={"code": code, "message": message})
+
+
+async def rate_limit(request: Request) -> None:
+    identity = request.client.host if request.client else "unknown"
+    if not limiter.allow(identity):
+        raise _error("rate_limit_exceeded", "too many requests", status.HTTP_429_TOO_MANY_REQUESTS)
+
+
+def current_user(authorization: str | None = Header(default=None)) -> str:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise _error("authentication_required", "Bearer token required", status.HTTP_401_UNAUTHORIZED)
+    try:
+        return service.authenticate(authorization[7:])
+    except ValueError as exc:
+        raise _error("invalid_token", str(exc), status.HTTP_401_UNAUTHORIZED) from exc
+
+
+@router.post("/auth/register", response_model=AuthResponse, dependencies=[Depends(rate_limit)], status_code=201)
+async def register(credentials: AuthCredentials) -> AuthResponse:
+    try:
+        return service.register(credentials.email, credentials.password)
+    except ValueError as exc:
+        raise _error("registration_failed", str(exc), status.HTTP_409_CONFLICT) from exc
+
+
+@router.post("/auth/login", response_model=AuthResponse, dependencies=[Depends(rate_limit)])
+async def login(credentials: AuthCredentials) -> AuthResponse:
+    try:
+        return service.login(credentials.email, credentials.password)
+    except ValueError as exc:
+        raise _error("authentication_failed", str(exc), status.HTTP_401_UNAUTHORIZED) from exc
+
+
+@router.get("/profile", response_model=StudentProfile)
+async def get_profile(user_id: str = Depends(current_user)) -> StudentProfile:
+    return service.profile(user_id)
+
+
+@router.put("/profile", response_model=StudentProfile)
+async def update_profile(update: ProfileUpdate, user_id: str = Depends(current_user)) -> StudentProfile:
+    return service.update_profile(user_id, update)
+
+
+@router.post("/discover", response_model=RunResponse, status_code=202)
+async def discover(request: WorkflowRequest, user_id: str = Depends(current_user)) -> RunResponse:
+    return service.start_run(user_id, "discover", request)
+
+
+@router.post("/validate", response_model=RunResponse, status_code=202)
+async def validate(request: WorkflowRequest, user_id: str = Depends(current_user)) -> RunResponse:
+    return service.start_run(user_id, "validate", request)
+
+
+def _owned_run(run_id: str, user_id: str) -> RunResponse:
+    run = service.repository.runs.get(run_id)
+    if not run:
+        raise _error("run_not_found", "run does not exist", status.HTTP_404_NOT_FOUND)
+    if run.profile_version != service.profile(user_id).profile_version:
+        raise _error("run_stale", "run belongs to an older profile version", status.HTTP_409_CONFLICT)
+    return run
+
+
+@router.get("/runs/{run_id}", response_model=RunResponse)
+async def get_run(run_id: str, user_id: str = Depends(current_user)) -> RunResponse:
+    return _owned_run(run_id, user_id)
+
+
+@router.get("/runs/{run_id}/events")
+async def run_events(run_id: str, user_id: str = Depends(current_user)) -> StreamingResponse:
+    _owned_run(run_id, user_id)
+
+    async def stream() -> AsyncIterator[str]:
+        for event in service.repository.events.get(run_id, []):
+            yield f"event: {event['event']}\ndata: {event}\n\n"
+            await asyncio.sleep(0)
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
+
+
+@router.post("/runs/{run_id}/answer", response_model=RunResponse)
+async def answer(run_id: str, payload: RunAnswer, user_id: str = Depends(current_user)) -> RunResponse:
+    run = _owned_run(run_id, user_id)
+    service.repository.event(run_id, {"event": "answer", "run_id": run_id, "step_id": 1, "agent": "gateway", "status": run.status, "cost_usd": 0.0, "message": payload.answer})
+    return run
+
+
+@router.post("/runs/{run_id}/approve", response_model=RunResponse)
+async def approve(run_id: str, payload: RunDecision, user_id: str = Depends(current_user)) -> RunResponse:
+    run = _owned_run(run_id, user_id)
+    run.status = "running" if payload.decision == "approve" else "declined"
+    service.repository.event(run_id, {"event": "approval", "run_id": run_id, "step_id": 1, "agent": "gateway", "status": run.status, "cost_usd": 0.0, "message": payload.decision})
+    return run
+
+
+@router.get("/ideas")
+async def ideas(user_id: str = Depends(current_user)) -> dict[str, object]:
+    return {"items": [], "total": 0}
+
+
+@router.get("/ideas/{idea_id}/versions")
+async def idea_versions(idea_id: str, user_id: str = Depends(current_user)) -> dict[str, object]:
+    return {"idea_id": idea_id, "versions": []}
+
+
+@router.get("/compare")
+async def compare(user_id: str = Depends(current_user), idea_ids: str = "") -> dict[str, object]:
+    ids = [item for item in idea_ids.split(",") if item]
+    return {"idea_ids": ids, "dimensions": []}
+
+
+@router.get("/metrics")
+async def metrics() -> dict[str, int]:
+    return {"registered_users": len(service.repository.accounts), "active_runs": len(service.repository.runs)}

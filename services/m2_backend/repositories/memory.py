@@ -7,7 +7,6 @@ keeps API tests independent from a running PostgreSQL instance.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from uuid import uuid4
 
 from services.shared.schemas import ProfileUpdate, RunResponse, StudentProfile

@@ -8,8 +8,14 @@ import hmac
 import os
 from uuid import uuid4
 
-from services.m2_backend.repositories.memory import Account, MemoryRepository
-from services.shared.schemas import AuthResponse, ProfileUpdate, RunResponse, StudentProfile, WorkflowRequest
+from services.m2_backend.repositories.memory import MemoryRepository
+from services.shared.schemas import (
+    AuthResponse,
+    ProfileUpdate,
+    RunResponse,
+    StudentProfile,
+    WorkflowRequest,
+)
 
 
 def _password(password: str, salt: bytes | None = None) -> str:
