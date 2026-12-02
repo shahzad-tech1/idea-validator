@@ -217,6 +217,7 @@ class AgentTraceEvent(Contract):
     model: str | None = None
     cache_hit: bool = False
     error: str | None = None
+    rubric_version: str = "unknown"
     ts: datetime = Field(default_factory=datetime.utcnow)
 
 
