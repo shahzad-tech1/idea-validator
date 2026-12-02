@@ -2,7 +2,12 @@ from datetime import date
 
 from services.knowledge.analyst import analyze
 from services.knowledge.cards import RawRecord, to_card
-from services.knowledge.scouts import GitHubScout, HackerNewsScout, YCScout, collect_sources
+from services.knowledge.scouts import (
+    GitHubScout,
+    HackerNewsScout,
+    YCScout,
+    collect_sources,
+)
 
 
 def test_three_scouts_route_through_injected_m5_fetcher() -> None:

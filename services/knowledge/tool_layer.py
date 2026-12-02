@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from collections import defaultdict, deque
 from collections.abc import Callable
@@ -31,7 +32,15 @@ class ToolLayer:
         parsed = urlparse(url)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
             raise ValueError("only absolute HTTP(S) URLs are allowed")
-        return parsed.hostname.lower()
+        domain = parsed.hostname.lower()
+        if domain in {"localhost", "localhost.localdomain"}:
+            raise PermissionError("private and local hosts are not allowed")
+        try:
+            if ipaddress.ip_address(domain).is_private or ipaddress.ip_address(domain).is_loopback:
+                raise PermissionError("private and local hosts are not allowed")
+        except ValueError:
+            pass
+        return domain
 
     def _allow_rate(self, domain: str) -> bool:
         now = monotonic(); requests = self._requests[domain]
