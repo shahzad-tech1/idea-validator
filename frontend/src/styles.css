@@ -20,7 +20,12 @@ input, select { border: 1px solid #ccd6ce; border-radius: 9px; color: #17211f; f
 .link-button { background: transparent; color: #146b5b; padding: .3rem; }
 .error { color: #a93636; }.success { color: #146b5b; }
 .workspace { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; }
+.main-column { display: grid; gap: 1rem; }
 .nav-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; }
 .nav-card button { background: transparent; color: #52605b; text-align: left; }
 .nav-card button:hover, .nav-card .nav-active { background: #e3f0e9; color: #146b5b; }
 @media (max-width: 700px) { .topbar, .workspace { display: block; } .api-status { display: inline-block; margin-top: 1rem; } .nav-card { margin-bottom: 1rem; } }
+.tabs { display: flex; gap: .5rem; margin-bottom: 1.25rem; }.tabs button { background: #e3e8df; color: #52605b; }.tabs .tab-active { background: #146b5b; color: white; }
+textarea { border: 1px solid #ccd6ce; border-radius: 9px; font: inherit; min-height: 90px; padding: .7rem; resize: vertical; }
+.progress-panel { border-top: 1px solid #e3e8df; margin-top: 2rem; padding-top: 1.5rem; }.progress-header { align-items: start; display: flex; justify-content: space-between; }.warning { color: #b45d3c; }
+.timeline { list-style: none; margin: 1rem 0; padding: 0; }.timeline li { display: flex; gap: .8rem; padding: .75rem 0; }.timeline-dot { background: #72a996; border-radius: 50%; flex: 0 0 10px; height: 10px; margin-top: .35rem; }.timeline p { margin: .3rem 0; }.event-meta, .timeline small { color: #66716e; font-size: .8rem; }.budget-card { background: #fff5e8; border: 1px solid #f0cf9e; border-radius: 12px; padding: 1rem; }.budget-card .secondary { background: transparent; color: #a45a36; margin-left: .5rem; }
