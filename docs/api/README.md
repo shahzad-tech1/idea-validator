@@ -74,3 +74,24 @@ TraceRecord contains run_id, step_id, parent_step, agent, kind, tool, input, out
 - Evidence IDs are mandatory for evidence-backed scores; scorers abstain when evidence is unavailable.
 - M11 is deterministic and contains no LLM call path.
 
+## T04 gateway behavior
+
+The runnable gateway is `services/m1_gateway/main.py`; it is the public entry
+point and includes the shared `/health` and `/ready` probes. M2 business logic
+is delegated through the `services/m2_backend` service and repository layers.
+
+Authentication uses `Authorization: Bearer <token>`. Passwords are stored as
+PBKDF2-SHA256 hashes and tokens are HMAC-signed for the local gateway adapter;
+production deployments must set `API_TOKEN_SECRET` to a managed secret.
+
+`PUT /profile` is a full replacement request. A successful update increments
+`profile_version`, so callers must use the returned profile before starting a
+new run. Versioned verdict cache keys from T03 prevent old profile/rubric
+results from being reused. Invalid JSON is returned as FastAPI structured 422
+validation errors; authentication and business errors use `{code, message}`
+details. Requests over the gateway limiter receive HTTP 429.
+
+Discover and Validate currently create queued run records and SSE events. The
+Challenge and What-If routes intentionally return 501 until the T06/T08
+workflow services are implemented; they do not claim a false successful result.
+

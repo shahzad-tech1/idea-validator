@@ -151,6 +151,16 @@ async def idea_versions(idea_id: str, user_id: str = Depends(current_user)) -> d
     return {"idea_id": idea_id, "versions": []}
 
 
+@router.post("/ideas/{idea_id}/challenge", status_code=501)
+async def challenge(idea_id: str, user_id: str = Depends(current_user)) -> dict[str, str]:
+    raise _error("workflow_not_available", "challenge dispatch is provided by T06/T08", status.HTTP_501_NOT_IMPLEMENTED)
+
+
+@router.post("/ideas/{idea_id}/whatif", status_code=501)
+async def what_if(idea_id: str, user_id: str = Depends(current_user)) -> dict[str, str]:
+    raise _error("workflow_not_available", "what-if dispatch is provided by T06/T08", status.HTTP_501_NOT_IMPLEMENTED)
+
+
 @router.get("/compare")
 async def compare(user_id: str = Depends(current_user), idea_ids: str = "") -> dict[str, object]:
     ids = [item for item in idea_ids.split(",") if item]

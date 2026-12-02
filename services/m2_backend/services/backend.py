@@ -6,6 +6,7 @@ import base64
 import hashlib
 import hmac
 import os
+from typing import Literal
 from uuid import uuid4
 
 from services.m2_backend.repositories.memory import MemoryRepository
@@ -32,7 +33,8 @@ def _verify(password: str, stored: str) -> bool:
 class BackendService:
     def __init__(self, repository: MemoryRepository | None = None, secret: str | None = None) -> None:
         self.repository = repository or MemoryRepository()
-        self.secret = (secret or os.getenv("API_TOKEN_SECRET", "local-development-only")).encode()
+        secret_value = secret or os.getenv("API_TOKEN_SECRET") or "local-development-only"
+        self.secret = secret_value.encode()
 
     def _token(self, user_id: str) -> str:
         signature = hmac.new(self.secret, user_id.encode(), hashlib.sha256).hexdigest()
@@ -63,6 +65,6 @@ class BackendService:
     def update_profile(self, user_id: str, update: ProfileUpdate) -> StudentProfile:
         return self.repository.update_profile(user_id, update)
 
-    def start_run(self, user_id: str, workflow_type: str, request: WorkflowRequest) -> RunResponse:
+    def start_run(self, user_id: str, workflow_type: Literal["discover", "validate"], request: WorkflowRequest) -> RunResponse:
         run = RunResponse(run_id=str(uuid4()), workflow_type=workflow_type, status="queued", profile_version=self.profile(user_id).profile_version)
         return self.repository.save_run(run)
