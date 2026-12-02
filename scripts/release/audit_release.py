@@ -13,9 +13,9 @@ def main() -> None:
         "docs/reports/README.md",
         "docs/AI_USAGE_LOG.md",
         "docs/CONTRIBUTIONS.md",
-        "docs/decisions/ADR-001-deterministic-verdict.md",
-        "docs/decisions/ADR-002-service-boundaries.md",
-        "docs/decisions/ADR-003-finetuned-scorer.md",
+        "docs/decisions/ADR-001-deterministic-verdict-engine.md",
+        "docs/decisions/ADR-002-service-decomposition-and-egress-isolation.md",
+        "docs/decisions/ADR-003-scoring-model-and-fallback-strategy.md",
     ]
     missing = [path for path in required if not (ROOT / path).is_file()]
     if missing:
