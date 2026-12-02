@@ -3,8 +3,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN useradd --create-home --uid 10001 appuser
 COPY services /app/services
 COPY config /app/config
+USER appuser
 WORKDIR /app/services/m11_verdict
 EXPOSE 8012
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8012/health')"
