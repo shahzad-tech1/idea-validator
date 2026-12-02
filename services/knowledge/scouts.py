@@ -8,7 +8,6 @@ from datetime import date
 
 from .cards import RawRecord
 
-
 Fetch = Callable[[str], str]
 
 
@@ -31,7 +30,7 @@ class Scout:
             rows = self.fetch(self.endpoint).splitlines()
             records = tuple(RawRecord(self.source, f"{self.source}-{index}", row.split("|", 1)[0], row.split("|", 1)[0], row.split("|", 1)[-1], date(2026, 1, 1)) for index, row in enumerate(rows) if row.strip())
             return ScoutResult(self.source, records)
-        except Exception as error:
+        except (RuntimeError, ValueError, KeyError) as error:
             return ScoutResult(self.source, (), str(error))
 
 

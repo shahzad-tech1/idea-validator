@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import date
 
 from .cards import Card
 
@@ -34,5 +33,5 @@ def analyze(cards: list[Card]) -> tuple[NicheAnalysis, ...]:
         values = list(counts.values())
         first, last = (values[0], values[-1]) if values else (0, 0)
         trend = "rising" if last > first else "saturated" if len(group) > 100 else "flat"
-        results.append(NicheAnalysis(name, tuple(sorted(card.card_id for card in group)), dict(sorted(counts.items())), trend, round(len(group) / max(1, len(set(card.source for card in group))), 3)))
+        results.append(NicheAnalysis(name, tuple(sorted(card.card_id for card in group)), dict(sorted(counts.items())), trend, round(len(group) / max(1, len({card.source for card in group})), 3)))
     return tuple(results)
