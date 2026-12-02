@@ -5,7 +5,7 @@ import { VerdictCard } from "./components/VerdictCard";
 
 test("verdict card renders cache hit, borderline, gates, and six dimensions", () => {
   render(<VerdictCard verdict="GO" stability="BORDERLINE" score={72} confidence={0.8} cacheHit={true} gates={{ evidence: "pass", feasibility: "pass", safety: "pass", budget: "fail" }} scores={[]} />);
-  expect(screen.getByText("GO")).toBeInTheDocument(); expect(screen.getByText("Cache hit")).toBeInTheDocument(); expect(screen.getByText(/BORDERLINE/)).toBeInTheDocument(); expect(screen.getByText(/demand pain/)).toBeInTheDocument(); expect(screen.getByText(/budget: fail/)).toBeInTheDocument();
+  expect(screen.getByText("GO")).toBeInTheDocument(); expect(screen.getByText("Cache hit")).toBeInTheDocument(); expect(screen.getAllByText(/BORDERLINE/)).toHaveLength(2); expect(screen.getByText(/demand pain/)).toBeInTheDocument(); expect(screen.getByText(/budget: fail/)).toBeInTheDocument();
 });
 
 test("comparison view has an honest empty state", () => { render(<ComparisonView ideas={[]} />); expect(screen.getByText("No saved ideas yet.")).toBeInTheDocument(); });
