@@ -15,8 +15,8 @@ skills:
 Data Engineer responsible for storage schemas (Postgres + Redis), controlled web data acquisition (M4 + M5), Knowledge Base RAG (M6 + M6i), and Niche/Trend analysis (M7).
 
 ## Responsibilities
-- Design and migrate PostgreSQL tables (`users`, `student_profiles`, `ideas`, `idea_versions`, `workflow_runs`, `idea_cards`, `niches`) and Redis versioned cache structures (M2).
-- Implement M5 Tool Layer: domain allow-list, `robots.txt` check, per-domain rate limits, HTTP cache, prompt-injection sanitizer, and `/healthz` + `/readyz`.
+- Design and migrate PostgreSQL tables (`users`, `profiles`, `ideas`, `idea_versions`, `verdicts`, `dimension_scores`, `approvals`, `traces_index`, `conversations`, `cards`, `card_sources`, `niches`, `niche_stats`, `ingestion_runs`) and Redis versioned cache structures (M2).
+- Implement M5 Tool Layer: domain allow-list, `robots.txt` check, per-domain rate limits, HTTP cache, prompt-injection sanitizer, and `/health` + `/ready`.
 - Implement M4 Scouts (`>= 3` sources: YC, HN, GitHub, Product Hunt, Reddit) routing **100% of external calls through M5**.
 - Implement M6i repeatable deduplicating ingestion (`>= 1,500` idea cards from `>= 3` sources) and M6 hybrid search + reranking with date/source/niche filters, card IDs, freshness/coverage tracking.
 - Implement M7 Niche & Trend Analyst (clusters -> named niches, monthly time series, rising/flat/saturated classification, gaps + computed features for M8/M9).

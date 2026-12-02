@@ -1,7 +1,6 @@
 # Architecture Overview
 
-> **Status:** Initial baseline from `Semester_Project_Description.pdf` (Sections 3–5).
-> **Pending:** `Semester_Project_Guide.pdf` (Sections 2–3 data formats & endpoints; exact runtime/stack choices to be finalized in Task 02).
+> **Status:** Baseline from `Semester_Project_Description.pdf` (Sections 3–5) and `Semester_Project_Guide.pdf` (Sections 2–3). Exact runtime/stack choices finalized in Task 02.
 
 ## 1. System Topology (M1–M14)
 
@@ -36,7 +35,7 @@ Every module runs in its own container on Kubernetes (minimum 6 distinct service
    - Scorer 1: **Demand and pain**
    - Scorer 2: **Competition** + **Differentiation**
    - Scorer 3: **Feasibility** + **Learning and portfolio value** (profile-fit: hours, skills, compute, CV/learning goals)
-   - Scorer 4: **Risk** *(Note: `[TBD: Guide]` verify whether Learning & portfolio value is scored in Scorer 3 or computed deterministically from profile skills/goal.)*
+   - Scorer 4: **Risk** *(Learning & portfolio value is scored by Scorer 3 alongside Feasibility — both use profile skills/hours/goal as inputs per Guide Sec. 2.2)*
 4. **Features (M6, M7):** Compute numeric features from KB.
 5. **Verdict (M11):** Deterministic gates -> weighted score -> confidence check -> thresholds (`GO` / `PIVOT` / `NO-GO` / `INSUFFICIENT EVIDENCE`).
 6. **Challenge (M8, M12):** Skeptic objects; Critic verifies against evidence (-0.5 per accepted objection, max -1.0; -0.1 confidence).
@@ -47,4 +46,5 @@ Every module runs in its own container on Kubernetes (minimum 6 distinct service
 - **Deterministic Verdict:** LLMs never decide or override `GO` / `PIVOT` / `NO-GO` / `INSUFFICIENT EVIDENCE`. M11 owns all verdict logic using rules loaded from a Kubernetes `ConfigMap`.
 - **Network Isolation:** Only **M5 (Tool Layer)** may access the external internet, enforced by Kubernetes `NetworkPolicy`.
 - **Untrusted External Content:** All scraped/fetched pages are treated strictly as data and sanitized in M5 + M12 before entering agent prompts.
-- **Inter-Service Schemas:** Validated with Pydantic / JSON Schema (`[TBD: exact contracts from Guide Sections 2–3]`).
+- **Inter-Service Schemas:** Validated with Pydantic / JSON Schema (see `docs/api/README.md` and `docs/database/README.md` for all schemas from Guide Sections 2–3).
+- **Health Probes:** Every service exposes `GET /health` (liveness) and `GET /ready` (readiness) on its container port.

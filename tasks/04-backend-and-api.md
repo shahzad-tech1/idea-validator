@@ -10,12 +10,12 @@
 Build the M1 API Gateway (sole entrance) and M2 layered backend (`routes -> services -> repositories`) supporting auth, profile CRUD, Discover/Validate dispatch, live progress streaming, budget approval, Challenge, What-If v2, and history/comparison.
 
 ## Requirements
-- M1 Gateway: login/signup, rate limiting, Pydantic input validation, live progress streaming (SSE/WebSocket), `/healthz` and `/readyz`.
+- M1 Gateway: login/signup, rate limiting, Pydantic input validation, live progress streaming (SSE/WebSocket), `/health` and `/ready`.
 - M2 Layered Backend: strict `routes -> services -> repositories` architecture (Assignment 1 pattern).
-- Support U1, U2, U3, U4, U5, U7, U8, U9 API endpoints (`[TBD: exact Guide Sec. 2-3 paths]`).
+- Endpoints (Guide Sec. 3): `POST /auth/register`, `POST /auth/login`, `GET/PUT /profile`, `POST /discover`, `POST /validate`, `GET /runs/{id}`, `GET /runs/{id}/events`, `POST /runs/{id}/answer`, `POST /approve`, `POST /ideas/{id}/challenge`, `POST /ideas/{id}/whatif`, `GET /ideas`, `GET /ideas/{id}/versions`, `GET /compare`, `GET /metrics`.
 
 ## Implementation Checklist
-- [ ] Scaffold M1 API Gateway & M2 backend service with `/healthz` and `/readyz`.
+- [ ] Scaffold M1 API Gateway & M2 backend service with `/health` and `/ready`.
 - [ ] Implement auth (hashed passwords + JWT/session) and profile CRUD (bumping `profile_version` on edit).
 - [ ] Implement rate limiter & strict request validation on M1 Gateway.
 - [ ] Implement Discover/Validate trigger, SSE/WS progress stream, budget approval endpoint, Challenge, What-If v2, and Idea Comparison endpoints.

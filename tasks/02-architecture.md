@@ -12,7 +12,7 @@ Finalize module boundaries (M1–M14), service ports/URLs, Pydantic/JSON schemas
 ## Requirements
 - Preserve M11 deterministic verdict ownership (no LLM in M11).
 - Preserve M5-only internet egress architecture.
-- Define strict JSON/Pydantic schemas for `StudentProfile`, `IdeaCard`, `DimensionScore`, `VerdictInput`/`VerdictOutput`, and `AgentTraceEvent` (`[TBD: Guide Sec. 2-3]`).
+- Define strict JSON/Pydantic schemas for `StudentProfile`, `IdeaCard`, `EvidenceItem`, `DimensionScore`, `VerdictOutput`, and `AgentTraceEvent` (schemas resolved from Guide Sec. 2–3; see `docs/api/README.md` and `docs/database/README.md`).
 - Define skeleton repository layout for services, `k8s/`, `docker/`, `tests/`, and `fine_tuning/`.
 
 ## Implementation Checklist

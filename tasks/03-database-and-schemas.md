@@ -10,7 +10,8 @@
 Implement M2 PostgreSQL schema, Alembic migrations, and versioned Redis caching design for profiles, ideas, versions, workflow runs, and knowledge-base metadata.
 
 ## Requirements
-- PostgreSQL tables for `users`, `student_profiles`, `ideas`, `idea_versions`, `workflow_runs`, `idea_cards`, `niches`.
+- PostgreSQL application tables (M2): `users`, `profiles`, `ideas`, `idea_versions`, `verdicts`, `dimension_scores`, `approvals`, `traces_index`, `conversations`.
+- PostgreSQL KB tables (M6/M7): `cards`, `card_sources`, `niches`, `niche_stats`, `ingestion_runs`. Vector store: `chunk_id`, `card_id`, `embedding`, `date`.
 - Repeatable forward/backward migrations.
 - Redis cache keys MUST include `profile_version` and `rubric_version` (`verdict:{idea_hash}:profile_v{pv}:rubric_v{rv}`), and cache hits MUST be observable.
 

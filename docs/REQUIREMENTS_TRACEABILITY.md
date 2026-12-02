@@ -2,7 +2,7 @@
 
 **Project:** Idea Generator with Go / No-Go (CS4032 Software Construction and Development)
 **Primary Source:** `Semester_Project_Description.pdf` (Pages 1–6)
-**Secondary Source:** `Semester_Project_Guide.pdf` — **MISSING** (Sections 2, 3, 10, 11 marked `[TBD: Guide]`)
+**Secondary Source:** `Semester_Project_Guide.pdf` — available. All sections resolved.
 
 > Every requirement below is extracted strictly from `Semester_Project_Description.pdf`. No unverified Guide specifications have been invented.
 
@@ -54,11 +54,11 @@
 |---|---|---|---|---|
 | NFR-01 | Deterministic Verdict Ownership | LLM never outputs or overrides `GO` / `PIVOT` / `NO-GO` / `INSUFFICIENT EVIDENCE`; M11 owns verdict | T02, T08 | Code inspection + M11 unit tests |
 | NFR-02 | Worked Example Parity | Portfolio weights (15/15/15/25/10/20) + scores (3.5/2.0/3.0/4.0/3.5/4.5) => 70.5 `GO`; -20% Feasibility weight => 69.9 `GO, BORDERLINE`; Competition 2.0->3.0 => 73.5 stable `GO` | T08 | Exact unit test matching Sec. 5.4 |
-| NFR-03 | Inter-Module Contracts | JSON schemas validated via Pydantic / JSON Schema; `[TBD: Guide Sections 2-3]` | T02, T03, T04 | Schema contract tests in CI |
+| NFR-03 | Inter-Module Contracts | JSON schemas validated via Pydantic / JSON Schema (see `docs/api/README.md` and `docs/database/README.md` — Guide Sections 2–3 fully resolved) | T02, T03, T04 | Schema contract tests in CI |
 | NFR-04 | Egress & Legal Scraping | Official APIs / allowed pages only, `robots.txt` respected, rate-limited, NetworkPolicy egress restricted to M5 | T07, T11 | M5 tests + K8s NetworkPolicy test |
 | NFR-05 | Security & Secrets | No committed secrets, passwords, API keys, private data, or model weights | T01–T15 | Secret scanning in GitHub Actions + `.gitignore` |
 | NFR-06 | Containerization & K8s Health | One container per module (>= 6 distinct service images), liveness & readiness probes, resource requests & limits measured | T10, T11, T15 | `docker compose` build + `kubectl` pod/probe verification |
-| NFR-07 | API & Schema Details | Exact endpoints, payload schemas, threshold tuning rules (Guide Sec. 10), log/ADR/contribution templates (Guide Sec. 11) | T01, T03, T04, T14 | **BLOCKED / PENDING `Semester_Project_Guide.pdf`** |
+| NFR-07 | API & Schema Details | Exact endpoints and payload schemas: `docs/api/README.md`. Threshold tuning protocol: Guide Sec. 10 (build labelled set, confusion matrix, tune T_go/T_no/floor/weights). ADR/log/contribution templates: Guide Sec. 11 (applied in `docs/decisions/`, `docs/AI_USAGE_LOG.md`, `docs/CONTRIBUTIONS.md`) | T01, T03, T04, T14 | Schema contract tests in CI; tuning confusion matrix in T08 |
 
 ---
 

@@ -25,4 +25,4 @@ Never hardcode `localhost:8000` at build time. Use an `entrypoint.sh` generating
 ## Commands & Checklist
 - `docker compose build` | `docker compose up -d` | `docker compose ps` | `docker compose logs -f <svc>`
 - [ ] Non-root user in Dockerfiles, slim base images, no `.env` or model weights copied into build context
-- [ ] Every HTTP service defines `HEALTHCHECK` hitting `/healthz` or `/readyz`
+- [ ] Every HTTP service defines `HEALTHCHECK` hitting `/health` or `/ready`

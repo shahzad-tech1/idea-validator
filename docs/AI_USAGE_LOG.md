@@ -1,8 +1,9 @@
 # AI Usage Log
 
-> **Requirement (Description Sec. 1.3 & Sec. 6):** Keep an AI-usage log of what AI wrote, what you changed, and why.
-> **Note:** `[TBD: Align exact column format with Semester_Project_Guide.pdf Section 11 once provided.]`
+> **Requirement (Description Sec. 1.3 & Guide Sec. 11.2):** Keep a log of what AI wrote, what you changed, and why.
+> Template columns: Date | Tool | What you asked for | What you changed | Why
 
-| Date | Student | Tool / Model | Module / File(s) | What AI Generated | What Student Changed & Why |
-|---|---|---|---|---|---|
-| 2026-12-01 | Muhammad Ali / Shahzad Ahmad | Claude Code / Antigravity | Project Harness (`CLAUDE.md`, `.claude/`, `tasks/`, `docs/`) | Initial project harness, traceability matrix, agent/skill/rule definitions, task plan | Reviewed against `Semester_Project_Description.pdf`; flagged missing `Semester_Project_Guide.pdf` items as TBD |
+| Date | Tool | What you asked for | What you changed | Why |
+|---|---|---|---|---|
+| 2026-12-01 | Claude Code (Sonnet 4.6) | Generate initial project harness — CLAUDE.md, .claude/ agents/skills/rules, tasks/, docs/ skeleton | Reviewed every file against Semester_Project_Description.pdf; flagged Guide PDF items as TBD | Establish a consistent, enforced project structure before coding begins |
+| 2026-12-02 | Claude Code (Sonnet 4.6) | Reconcile harness against Semester_Project_Guide.pdf — fix health endpoints, DB schema, API contracts, ADR format, AI log format | Corrected /healthz→/health, /readyz→/ready throughout; rewrote docs/database/README.md to match Guide Fig 1; rewrote docs/api/README.md with all Guide Sec 3 endpoints; reformatted all 3 ADRs to Guide Sec 11.1 template; updated AI log and contribution table to Guide Sec 11.2 format; resolved all [TBD: Guide] markers | Guide PDF provided; all spec gaps now closed |

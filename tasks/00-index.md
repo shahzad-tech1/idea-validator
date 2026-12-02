@@ -1,7 +1,7 @@
 # Task Index & Progress Tracker
 
 **Project:** Idea Generator with Go / No-Go (CS4032 SCD)
-**Schedule:** 5 Days (`PROJECT_PLAN.md`)
+**Schedule:** 48 Hours — fully autonomous (`PROJECT_PLAN.md`)
 **Critical Path:** `T01 -> T02 -> T03 -> T04 -> T06 -> T08 -> T10 -> T11 -> T15`
 
 > **Rule:** No task may be marked `DONE` without satisfying every acceptance criterion and recording passing test evidence.

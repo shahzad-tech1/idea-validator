@@ -15,4 +15,4 @@ description: Maintain consistent architecture docs, ADRs, AI-usage log, contribu
 
 ## Rules
 - Never document unimplemented behavior as complete.
-- Mark missing `Semester_Project_Guide.pdf` specs as `[TBD: Guide]` until verified.
+- `Semester_Project_Guide.pdf` is available in the repo. Consult it directly; do not add `[TBD: Guide]` markers.

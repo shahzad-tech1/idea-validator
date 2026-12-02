@@ -10,7 +10,7 @@ description: K8s manifests (ConfigMaps, CronJobs, NetworkPolicy M5-only egress, 
 - `01-configmaps.yaml` (M11 `verdict_rules.yaml` ConfigMap + M1 `M1_API_BASE_URL` runtime ConfigMap)
 - `02-secrets.example.yaml` (template only — never commit real secrets)
 - `03-postgres-redis.yaml` (StatefulSet/Deployments + PVCs + Services)
-- `04-services/*.yaml` (Deployments + Services for M1–M13, all with `livenessProbe: /healthz`, `readinessProbe: /readyz`, measured `resources.requests` & `resources.limits`)
+- `04-services/*.yaml` (Deployments + Services for M1–M13, all with `livenessProbe: /health`, `readinessProbe: /ready`, measured `resources.requests` & `resources.limits`)
 - `05-cronjobs.yaml` (M4 Scout + M6i Ingestion scheduled CronJob)
 - `06-networkpolicy.yaml` (Default egress isolation; only `app: m5-tool-layer` allowed external internet)
 

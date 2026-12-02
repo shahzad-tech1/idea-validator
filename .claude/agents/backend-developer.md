@@ -17,7 +17,7 @@ Backend Developer implementing API Gateway (M1 backend), layered backend service
 - Implement M1 API Gateway (auth/login, rate limiting, input validation, SSE/WebSocket progress stream, history/comparison endpoints).
 - Implement M2 layered backend (`routes -> services -> repositories`) with Redis caching (`profile_version` + `rubric_version` keys, visible cache hits).
 - Implement M11 Verdict Engine in plain deterministic code reading rules from config/`ConfigMap` (hard gates, weighted scoring, confidence gate, challenge penalties, +/-20% sensitivity `BORDERLINE`, what-if v2).
-- Expose `/healthz` and `/readyz` on every backend service.
+- Expose `/health` (liveness) and `/ready` (readiness) on every backend service.
 
 ## Allowed Activities
 - Write/edit backend Python code, API schemas, service configs, and unit/integration tests.

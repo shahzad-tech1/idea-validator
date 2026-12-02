@@ -10,7 +10,7 @@
 Implement M5 Tool Layer (sole internet exit), M4 Scouts (`>= 3` sources), M6i repeatable ingestion (`>= 1,500` cards), M6 Hybrid RAG, and M7 Niche & Trend Analyst.
 
 ## Requirements
-- **M5:** Connectors, domain allow-list, per-domain rate limits, `robots.txt` enforcement, response cache, sanitizer stripping model-directed instructions, `/healthz` & `/readyz`.
+- **M5:** Connectors (`POST /fetch`), domain allow-list, per-domain rate limits, `robots.txt` enforcement, response cache, sanitizer stripping model-directed instructions, `/health` & `/ready`.
 - **M4:** Scheduled & on-demand scouts for `>= 3` public sources (e.g., Hacker News, GitHub, YC directory / Product Hunt / Reddit), internet access **strictly via M5**, per-source failure handling.
 - **M6i:** Deduplicate, chunk, embed, index; repeatable without duplicates; **`>= 1,500` idea cards from `>= 3` sources**.
 - **M6:** Hybrid search + reranking, filters (`date`, `source`, `niche`), stable `card_id` citations, freshness & coverage tracking, retrieval quality measured on **`>= 20` hand-written queries**.

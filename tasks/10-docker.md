@@ -11,7 +11,7 @@ Containerize every module with its own Dockerfile (`>= 6` distinct service image
 
 ## Requirements
 - One Docker image per module (`>= 6` distinct images minimum; target M1 UI, M1 Gateway, M2/Backend, M3 Orchestrator, M4 Scouts, M5 Tool Layer, M6 RAG, M6i Ingestion, M7 Analyst, M8/M9/M12 Agents, M10 Scorer, M11 Verdict Engine, M13 AgenticOps).
-- Every service exposes `/healthz` and `/readyz` and defines a container healthcheck.
+- Every service exposes `/health` (liveness) and `/ready` (readiness) and defines a container HEALTHCHECK.
 - No secrets, `.env`, or model weights baked into images.
 - M1 Frontend reads API URL at runtime via environment variable.
 
@@ -26,7 +26,7 @@ Containerize every module with its own Dockerfile (`>= 6` distinct service image
 - `docker compose ps` shows all services healthy and core U1–U6 flow works against Compose stack.
 
 ## Required Tests
-- Container build verification & `/healthz` + `/readyz` smoke probe across every container.
+- Container build verification & `/health` + `/ready` smoke probe across every container.
 
 ## Expected Deliverables
 - Module `Dockerfile`s

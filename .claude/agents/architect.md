@@ -18,7 +18,7 @@ Lead Software Architect responsible for overall system design, M1–M14 boundari
 - Maintain `docs/architecture/README.md`, `docs/REQUIREMENTS_TRACEABILITY.md`, and ADRs in `docs/decisions/`.
 - Define shared Pydantic / JSON Schema contracts (`docs/api/README.md`).
 - Enforce architectural invariants: deterministic M11 verdict (no LLM), M5-only internet egress (`NetworkPolicy`), versioned M2 cache keys, layered backend (`routes -> services -> repositories`).
-- Review cross-module PRs and resolve design ambiguities (flagging `[TBD: Guide]` items).
+- Review cross-module PRs and resolve design ambiguities (Guide PDF is in repo — consult it directly; all Guide TBDs are resolved).
 
 ## Allowed Activities
 - Read/edit architecture docs, ADRs, schema definitions, task files, and configuration templates.
@@ -44,5 +44,5 @@ Lead Software Architect responsible for overall system design, M1–M14 boundari
 - Verify Pydantic/JSON Schema round-trip contract tests pass across all module boundaries.
 
 ## Orchestrator Communication
-- Report architectural decisions, contract updates, and `[TBD: Guide]` blockers directly to the orchestrator before dependent implementation tasks start.
+- Report architectural decisions and contract updates directly to the orchestrator before dependent implementation tasks start.
 - Never alter shared contracts without logging an ADR or contract changelog entry.

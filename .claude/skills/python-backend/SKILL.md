@@ -12,11 +12,11 @@ services/<service>/
   services/      # Business logic, Redis versioned cache check, orchestration calls
   repositories/  # SQLAlchemy async queries & Redis read/write (no HTTP logic)
   schemas/       # Pydantic v2 request/response DTOs
-  main.py        # App factory + /healthz (liveness) + /readyz (readiness)
+  main.py        # App factory + /health (liveness) + /ready (readiness)
 ```
 
 ## Mandatory Service Contracts
-- **Health probes:** `GET /healthz` returns `{"status": "ok"}` (200); `GET /readyz` verifies Postgres/Redis/upstream connectivity and returns 200 or 503.
+- **Health probes:** `GET /health` returns `{"status": "ok"}` (200); `GET /ready` verifies Postgres/Redis/upstream connectivity and returns 200 or 503.
 - **Validation:** Reject malformed payloads with HTTP 422; enforce M1 rate limits with HTTP 429.
 - **Cache key format (M2):** `verdict:{idea_hash}:profile_v{profile_version}:rubric_v{rubric_version}` and return `cache_hit: true|false` in response metadata.
 

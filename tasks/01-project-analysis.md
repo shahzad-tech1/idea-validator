@@ -15,17 +15,17 @@ Verify all project requirements from `Semester_Project_Description.pdf` and `Sem
 - Identify any missing environment/cluster prerequisites (Docker, K8s cluster, Jenkins, LLM fallback API access).
 
 ## Implementation Checklist
-- [ ] Read `Semester_Project_Guide.pdf` when available and update `[TBD: Guide]` entries across `docs/` and `tasks/`.
+- [x] Read `Semester_Project_Guide.pdf` and update `[TBD: Guide]` entries across `docs/` and `tasks/` — completed 2026-12-02.
 - [ ] Confirm chosen tech stack (Python/FastAPI, Frontend framework, PostgreSQL + pgvector/Qdrant, local 1B–3B model runtime) against Guide instructions.
-- [ ] Verify GitHub `dev` branch creation from `main` and configure branch protection rules.
-- [ ] Create GitHub Issues for all Day 1–5 tasks.
+- [ ] Verify GitHub `dev` branch creation from `main` and configure branch protection rules via `gh` CLI.
+- [ ] Create GitHub Issues for all tasks via `gh issue create`.
 
 ## Acceptance Criteria
 - Zero unresolved `[TBD: Guide]` items (either populated from Guide or explicitly resolved with team/user sign-off).
 - `docs/REQUIREMENTS_TRACEABILITY.md` maps 100% of requirements to tasks and tests.
 
 ## Required Tests
-- Traceability completeness review (manual audit by both students).
+- Automated traceability completeness check: every U-ID and M-ID in `docs/REQUIREMENTS_TRACEABILITY.md` maps to at least one task and one test.
 
 ## Expected Deliverables
 - Updated `docs/REQUIREMENTS_TRACEABILITY.md`

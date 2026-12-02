@@ -14,7 +14,7 @@ description: GitHub Actions PR validation, Jenkins delivery & nightly AgenticOps
   4. `docker-build-check` (Day 4): `docker compose build` or matrix image builds.
 
 ## 2. Jenkins Delivery & Nightly Evaluation (`Jenkinsfile`)
-- **Delivery Pipeline:** Checkout -> Build module images -> Run unit/contract/integration suite -> Deploy to K8s (`kubectl apply -f k8s/`) -> Wait for `kubectl rollout status` -> Smoke test `/healthz` & `/readyz` (auto-rollback `kubectl rollout undo` on failure).
+- **Delivery Pipeline:** Checkout -> Build module images -> Run unit/contract/integration suite -> Deploy to K8s (`kubectl apply -f k8s/`) -> Wait for `kubectl rollout status` -> Smoke test `/health` & `/ready` (auto-rollback `kubectl rollout undo` on failure).
 - **Nightly Cron (`H 2 * * *`):** Run M13 AgenticOps replay evaluation harness + drift report and archive artifacts.
 
 ## 3. Required Submission Evidence (Description Sec. 6)

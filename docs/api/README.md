@@ -1,21 +1,43 @@
 # API & Inter-Module Contracts
 
-> **Notice:** Exact endpoint paths and payload field definitions from `Semester_Project_Guide.pdf` (Sections 2 and 3) are **`[TBD: Guide Missing]`**. Do not invent fixed external contract names until verified or finalized in Task 02 / Task 04.
+> Aligned with `Semester_Project_Guide.pdf` Section 3. Names may differ if documented, but every capability must exist.
+> Every service exposes `/health` (liveness — process alive) and `/ready` (readiness — dependencies reachable).
 
-## 1. Planned External Endpoints (M1 Gateway)
-- **Health:** `GET /healthz` (liveness), `GET /readyz` (readiness) on every service container.
-- **Auth & Profile (U1):** Sign up, log in, get/update student profile (`skills`, `hours`, `team_size`, `compute`, `goal`).
-- **Discover (U2, U3):** Start Discover session, stream live agent progress/tool calls/spend, retrieve ranked idea cards.
-- **Validate (U5, U6):** Submit idea, answer targeted clarifying questions, retrieve verdict card.
-- **Interactive Actions (U4, U7, U8, U9):**
-  - Approve/decline over-budget deep search (U4)
-  - Ask & apply "what would make this GO?" -> Version 2 (U7)
-  - Challenge a claim -> Critic re-evaluation (U8)
-  - List history & compare two ideas across 6 dimensions (U9)
+## 1. Public Endpoints (M1 Gateway)
 
-## 2. Internal Service Contracts (Pydantic / JSON Schema)
-- `StudentProfile` (`skills`, `available_hours`, `team_size`, `compute`, `goal`)
-- `IdeaCard` (M6i -> M6: `card_id`, `source`, `url`, `published_at`, `niche`, `problem`, `features`, `complaints`, `content_hash`)
-- `DimensionScore` (M9/M10 -> M11: `dimension`, `score` [0..5], `confidence` [0..1], `evidence_ids`, `rationale`, `rubric_version`)
-- `VerdictInput` / `VerdictOutput` (M11: hard gate results, weighted score, `verdict`, `borderline`, `sensitivity_flips`, `what_if_suggestions`)
-- `AgentTraceEvent` (All -> M13: `run_id`, `module`, `agent`, `tool`, `cost_usd`, `latency_ms`, `rubric_version`, `timestamp`)
+| Endpoint | Purpose |
+|---|---|
+| `POST /auth/register`, `POST /auth/login` | Create account and log in |
+| `GET /profile`, `PUT /profile` | Read and update student profile |
+| `POST /discover`, `POST /validate` | Start a run; returns a `run_id` |
+| `GET /runs/{id}`, `GET /runs/{id}/events` | Status and result; live progress stream (SSE or WebSocket) |
+| `POST /runs/{id}/answer`, `POST /approve` | Answer a clarifying question; approve or decline an expensive step |
+| `POST /ideas/{id}/challenge`, `POST /ideas/{id}/whatif` | Challenge a claim; apply a change and get a new version |
+| `GET /ideas`, `GET /ideas/{id}/versions`, `GET /compare` | History, versions, comparison across 6 dimensions |
+| `GET /metrics` | Prometheus-style metrics (or JSON) |
+
+## 2. Internal Endpoints
+
+| Module | Endpoint | Purpose |
+|---|---|---|
+| M5 | `POST /fetch` | Fetch for a scout — applies allow-list, rate limit, `robots.txt`, cache, sanitizer |
+| M6 | `POST /search` | Query with filters; returns ranked evidence items with ids |
+| M10 | `POST /score` | In: rubric, idea, evidence. Out: dimension score JSON |
+| M11 | `POST /verdict`, `POST /whatif` | In: six scores, profile, config. Out: verdict JSON |
+| M12 | `POST /check` | In: claims with evidence ids. Out: supported or not, per claim |
+| M13 | `POST /trace`, `GET /runs/{id}/trace` | Write and read trace records |
+
+## 3. Internal Service Contracts (Pydantic / JSON Schema)
+
+Defined once in `shared/schemas/` (or equivalent), validated on every input and output.
+
+| Schema | Key Fields |
+|---|---|
+| `IdeaCard` | `id`, `name`, `summary`, `problem`, `customer`, `niche_tags`, `stage`, `funding_usd`, `source`, `url`, `published_at`, `fetched_at`, `text` |
+| `StudentProfile` | `user_id`, `skills`, `hours_per_week`, `weeks_available`, `team_size`, `compute`, `goal`, `interests` |
+| `EvidenceItem` | `evidence_id`, `card_id`, `quote`, `source`, `url`, `retrieved_at` |
+| `DimensionScore` | `dimension`, `score` [0..5], `confidence` [0..1], `evidence_ids`, `features`, `reason`, `rubric_version`, `model` |
+| `VerdictOutput` | `idea_id`, `version`, `run_id`, `verdict`, `stability`, `score`, `confidence`, `gates`, `weights`, `thresholds`, `scores`, `weakest_dimension`, `what_would_make_go`, `sensitivity`, `versions` |
+| `AgentTraceEvent` | `run_id`, `step_id`, `parent_step`, `agent`, `kind`, `tool`, `input`, `output`, `tokens_in`, `tokens_out`, `cost_usd`, `latency_ms`, `retries`, `model`, `cache_hit`, `error`, `ts` |
+
+Full JSON examples are in `docs/database/README.md` Section 3.
