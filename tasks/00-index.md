@@ -23,7 +23,7 @@ Rule: No task may be marked DONE without satisfying every acceptance criterion a
 | T11 | 11-kubernetes.md | Day 4 | M1-M14 | Shahzad Ahmad | T10 | NOT STARTED |
 | T12 | 12-agenticops.md | Day 4 | M13 | Muhammad Ali | T06, T08 | NOT STARTED |
 | T13 | 13-cicd-jenkins.md | Day 4 | M14 | Muhammad Ali coordinating; Shared | T10, T11 | NOT STARTED |
-| T14 | 14-documentation.md | Day 5 | Report/logs/ADRs | Shared | T09-T13 | NOT STARTED |
+| T14 | 14-documentation.md | Day 5 | Report/logs/ADRs | Shared | T09-T13 | IN PROGRESS; local artifacts being assembled |
 | T15 | 15-final-integration.md | Day 5 | All | Shared; Muhammad Ali lead | T09-T14 | NOT STARTED |
 
 ## T01 status
