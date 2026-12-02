@@ -60,6 +60,7 @@ def test_config_network_policy_and_cronjob_invariants() -> None:
     policies = {item["metadata"]["name"]: item for item in objects if item["kind"] == "NetworkPolicy"}
     assert "default-deny-ingress-egress" in policies
     assert "m5-tool-layer-external-egress" in policies
+    assert policies["m5-tool-layer-external-egress"]["spec"]["podSelector"]["matchLabels"]["app.kubernetes.io/name"] == "m5-tool-layer"
     cronjobs = [item for item in objects if item["kind"] == "CronJob"]
     assert {job["spec"]["concurrencyPolicy"] for job in cronjobs} == {"Forbid"}
     assert all(job["spec"]["jobTemplate"]["spec"]["backoffLimit"] <= 2 for job in cronjobs)
