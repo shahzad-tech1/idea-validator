@@ -19,6 +19,11 @@
 - **M5 Tool Layer HTTP Cache:**
   Cached external fetches honoring TTL and `robots.txt` rules.
 
+- **M13 trace storage:**
+  Trace events are persisted by the SQLite adapter keyed by `run_id`,
+  `step_id`, and timestamp. Production deployments should place the database
+  file on durable storage or use a managed database adapter.
+
 ## 3. Local development
 
 Start only the database dependencies:
