@@ -34,6 +34,14 @@ pipeline {
                 stage('Retrieval quality') {
                     steps { sh 'python eval/retrieval_gate.py --cases eval/retrieval_cases.jsonl --min-recall-at-k 0.80 --min-citation-rate 0.95' }
                 }
+                stage('Behavior and AgenticOps') {
+                    steps {
+                        sh 'pytest -q tests/integration tests/security tests/eval tests/e2e'
+                        sh 'python eval/agenticops_eval.py --cases tests/eval/replay_cases.json --output eval/results/jenkins-agenticops.json'
+                    }
+                }
+                stage('Manifest invariants') { steps { sh 'pytest -q tests/integration/test_k8s_manifests.py' } }
+                stage('Compose config') { steps { sh 'docker compose -f docker-compose.yml config --quiet' } }
             }
         }
 
@@ -66,7 +74,7 @@ pipeline {
                         }
                     } catch (err) {
                         withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
-                            sh 'kubectl rollout undo deployment/idea-validator || true'
+                            sh './scripts/ci/rollback.sh'
                         }
                         throw err
                     }
