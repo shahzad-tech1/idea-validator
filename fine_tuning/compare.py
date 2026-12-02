@@ -6,8 +6,6 @@ import json
 from argparse import ArgumentParser
 from pathlib import Path
 
-
-
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("fine_tuning/results/comparison.json"))

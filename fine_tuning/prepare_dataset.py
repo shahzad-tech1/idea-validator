@@ -5,8 +5,6 @@ from pathlib import Path
 
 from fine_tuning.dataset import write_dataset
 
-
-
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("fine_tuning/data/train.jsonl"))
