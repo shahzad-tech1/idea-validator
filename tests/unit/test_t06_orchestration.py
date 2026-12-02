@@ -1,7 +1,14 @@
 import pytest
 
 from services.agentic.debate import CandidateIdea, debate
-from services.agentic.orchestrator import BudgetPaused, RunState, WorkflowContext, require_budget, run_with_retry, selective_rerun
+from services.agentic.orchestrator import (
+    BudgetPaused,
+    RunState,
+    WorkflowContext,
+    require_budget,
+    run_with_retry,
+    selective_rerun,
+)
 
 
 def test_budget_pause_and_explicit_resume() -> None:
