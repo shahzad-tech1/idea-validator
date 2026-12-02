@@ -115,7 +115,7 @@ Both supplied PDFs were read and reconciled for T01. The description defines wha
 - Human checking means human review; AI assistance cannot satisfy the 60-example requirement alone.
 - Recorded model responses are permitted for deterministic behavior tests; acceptance E2E tests use real service contracts and persisted data.
 - Existing T02 work on feat/t02-architecture-schemas is recorded as pre-existing and is not counted as T01 completion.
-- Remote GitHub issue creation and branch-protection writes are blocked until writtenByali has write/admin access. A local issue plan is maintained in docs/GITHUB_ISSUES_PLAN.md.
+- GitHub Issues T01-T15 are created by WrittenByAli; branch-protection writes remain blocked because the account has write but not admin access. The exact remote state is recorded in docs/GITHUB_ISSUES_PLAN.md.
 
 ## T01 acceptance audit
 
@@ -123,6 +123,7 @@ Both supplied PDFs were read and reconciled for T01. The description defines wha
 - [x] Every U1-U10, M1-M14, verdict rule, guide requirement, task, and verification path is mapped.
 - [x] No requirement depends on a missing guide.
 - [x] Known blockers and out-of-sequence repository state are documented.
-- [ ] GitHub Issues T01-T15 created remotely - blocked by current read-only identity.
-- [ ] Branch protection verified under writtenByali - blocked by current identity/permission.
+- [x] GitHub Issues T01-T15 created remotely by WrittenByAli.
+- [x] Existing main ruleset inspected under WrittenByAli; required one-review/CI settings are still missing.
+- [ ] Branch protection updated on main and configured on dev - requires repository administration.
 
