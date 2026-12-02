@@ -157,8 +157,23 @@ class TestHardGates:
         gate = next(g for g in result.hard_gate_results if g.gate == "Feasibility")
         assert not gate.passed
 
+    def test_feasibility_gate_uses_explicit_hours(self):
+        scores = make_scores(feasibility=5.0)
+        scores[3].features["estimated_hours"] = 241
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Feasibility")
+        assert not gate.passed
+        assert "241h" in (gate.reason or "")
+
     def test_risk_gate_fail(self):
         scores = make_scores(risk=0.0)
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
+        assert not gate.passed
+
+    def test_risk_gate_honors_explicit_blocker(self):
+        scores = make_scores(risk=5.0)
+        scores[4].features["legal_safety_blocker"] = True
         result = compute_verdict(make_input(scores))
         gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
         assert not gate.passed
@@ -174,6 +189,13 @@ class TestHardGates:
         gate_result = compute_verdict(make_input(scores))
         gate = next(g for g in gate_result.hard_gate_results if g.gate == "Duplicate")
         assert gate.passed
+
+    def test_duplicate_gate_requires_differentiation_for_explicit_duplicate(self):
+        scores = make_scores(competition=5.0, differentiation=2.9)
+        scores[1].features["duplicate_product"] = True
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Duplicate")
+        assert not gate.passed
 
 
 # ---------------------------------------------------------------------------
