@@ -1,8 +1,8 @@
 # GitHub Branch Protection & Manual Setup Instructions
 
-> **Current verification:** The connected GitHub account is `Abdullah-SE-bit` with read-only access. The repository is `shahzad-tech1/idea-validator`; the `writtenByali` identity is not connected. Remote writes and direct protection API inspection are therefore unavailable.
+> **Current verification:** `WrittenByAli` is connected and has `write` permission on `shahzad-tech1/idea-validator`. Repository administration is not available to this account, so branch-protection writes cannot be performed.
 >
-> The GitHub connector reported an active `protect-main` ruleset: pull requests are required, deletion and non-fast-forward updates are blocked, but required approvals are currently 0 and no required status checks are configured. This does not yet satisfy the project’s target of one review from the other student and required CI checks. Verify and update it under `writtenByali` before release.
+> The GitHub API reports an active `protect-main` ruleset: pull requests are required, deletion and non-fast-forward updates are blocked, but required approvals are currently 0 and no required status checks are configured. This does not yet satisfy the project’s target of one review from the other student and required CI checks. A repository administrator must update it before release; `dev` has no readable protection configuration.
 
 ## 1. Required Collaborator Setup
 1. Go to **GitHub -> Settings -> Collaborators** on `shahzad-tech1/idea-validator`.
