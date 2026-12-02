@@ -2,14 +2,13 @@
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
 
 revision = "20261202_01"
 down_revision = None
 branch_labels = None
 depends_on = None
 
-uuid = postgresql.UUID(as_uuid=True)
+uuid = sa.Uuid(as_uuid=True)
 json_data = sa.JSON()
 
 

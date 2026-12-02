@@ -6,8 +6,7 @@ from datetime import date, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, func
-from sqlalchemy.dialects.postgresql import UUID as PGUUID
+from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, Uuid, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -21,7 +20,7 @@ JsonColumn = JSON
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -32,7 +31,7 @@ class User(Base):
 class StudentProfile(Base):
     __tablename__ = "student_profiles"
 
-    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
     skills: Mapped[list[str]] = mapped_column(JsonColumn, default=list)
     hours_per_week: Mapped[int] = mapped_column(Integer)
@@ -48,7 +47,7 @@ class StudentProfile(Base):
 class Niche(Base):
     __tablename__ = "niches"
 
-    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     name: Mapped[str] = mapped_column(String(160), unique=True)
     description: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -59,7 +58,7 @@ class Niche(Base):
 class Idea(Base):
     __tablename__ = "ideas"
 
-    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     niche_id: Mapped[UUID | None] = mapped_column(ForeignKey("niches.id", ondelete="SET NULL"))
     title: Mapped[str] = mapped_column(String(255))
@@ -74,7 +73,7 @@ class IdeaVersion(Base):
     __tablename__ = "idea_versions"
     __table_args__ = (UniqueConstraint("idea_id", "version", name="uq_idea_versions_idea_version"),)
 
-    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     idea_id: Mapped[UUID] = mapped_column(ForeignKey("ideas.id", ondelete="CASCADE"))
     version: Mapped[int] = mapped_column(Integer)
     profile_version: Mapped[int] = mapped_column(Integer)
@@ -90,7 +89,7 @@ class IdeaVersion(Base):
 class WorkflowRun(Base):
     __tablename__ = "workflow_runs"
 
-    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     run_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     workflow_type: Mapped[str] = mapped_column(String(16))
@@ -104,7 +103,7 @@ class WorkflowRun(Base):
 class IdeaCard(Base):
     __tablename__ = "idea_cards"
 
-    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     niche_id: Mapped[UUID | None] = mapped_column(ForeignKey("niches.id", ondelete="SET NULL"))
     source_url: Mapped[str] = mapped_column(Text, unique=True)
     source_hash: Mapped[str] = mapped_column(String(128), unique=True, index=True)
