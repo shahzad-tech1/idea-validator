@@ -1,0 +1,70 @@
+name: PR Validation CI
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+
+jobs:
+  hygiene-and-configs:
+    name: Hygiene, Secrets & Config Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check no .env or model weights committed
+        run: |
+          if git ls-files | grep -E '(^\.env$|\.env\.local$|\.(safetensors|bin|pt|pth|gguf|ckpt)$)'; then
+            echo "Forbidden env or model weight file tracked in Git!"
+            exit 1
+          fi
+
+      - name: Validate .claude/settings.json
+        run: python3 -c "import json; json.load(open('.claude/settings.json'))"
+
+  python-checks:
+    name: Python Lint & Tests (when present)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Python checks if codebase exists
+        run: |
+          if [ -f pyproject.toml ] || [ -f requirements.txt ]; then
+            python -m pip install --upgrade pip
+            if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+            if [ -f pyproject.toml ]; then pip install -e ".[dev]" || true; fi
+            if command -v ruff >/dev/null 2>&1; then ruff check .; fi
+            if [ -d tests ]; then pytest -q; fi
+          else
+            echo "Python codebase not initialized yet; skipping until Day 1 implementation."
+          fi
+
+  frontend-checks:
+    name: Frontend Lint & Component Tests (when present)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Frontend checks if package.json exists
+        run: |
+          FRONTEND_DIR=""
+          if [ -f frontend/package.json ]; then FRONTEND_DIR="frontend"; fi
+          if [ -f services/m1-ui/package.json ]; then FRONTEND_DIR="services/m1-ui"; fi
+          if [ -n "$FRONTEND_DIR" ]; then
+            cd "$FRONTEND_DIR"
+            npm ci
+            npm run lint --if-present
+            npm test -- --watchAll=false || npm test
+          else
+            echo "Frontend not initialized yet; skipping until Day 2 implementation."
+          fi
