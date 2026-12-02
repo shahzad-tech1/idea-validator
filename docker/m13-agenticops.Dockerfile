@@ -7,6 +7,6 @@ RUN useradd --create-home --uid 10001 appuser
 COPY services /app/services
 USER appuser
 WORKDIR /app/services/m13-agenticops
-EXPOSE 8014
-HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8014/health')"
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8014"]
+EXPOSE 8013
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8013/health')"
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8013"]

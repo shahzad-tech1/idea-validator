@@ -19,8 +19,8 @@ docker compose config
 docker compose build
 docker compose up -d
 docker compose ps
-curl http://localhost:8001/health
-curl http://localhost:8080/healthz
+curl http://localhost:8000/health
+curl http://localhost:3000/healthz
 docker compose down
 ```
 

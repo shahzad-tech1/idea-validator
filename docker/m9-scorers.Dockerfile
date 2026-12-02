@@ -7,6 +7,6 @@ RUN useradd --create-home --uid 10001 appuser
 COPY services /app/services
 USER appuser
 WORKDIR /app/services/m9-scorers
-EXPOSE 8010
-HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health')"
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8010"]
+EXPOSE 8009
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8009/health')"
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8009"]
