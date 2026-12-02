@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from pathlib import Path
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -19,6 +22,21 @@ class ReplayResult:
     passed: bool
     actual_events: tuple[dict[str, Any], ...]
     mismatch_index: int | None = None
+
+
+def load_replay_cases(path: Path) -> list[ReplayCase]:
+    """Load versioned JSON replay fixtures without executing arbitrary code."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, list):
+        raise TypeError("replay fixture must contain a list")
+    return [
+        ReplayCase(
+            case_id=item["case_id"],
+            input_data=item["input"],
+            expected_events=tuple(item["expected_events"]),
+        )
+        for item in payload
+    ]
 
 
 def replay_case(

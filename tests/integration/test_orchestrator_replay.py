@@ -1,4 +1,13 @@
-from services.agentic.orchestrator import WorkflowContext, run_with_retry, selective_rerun
+import pytest
+
+from services.agentic.orchestrator import (
+    BudgetPaused,
+    RunState,
+    WorkflowContext,
+    require_budget,
+    run_with_retry,
+    selective_rerun,
+)
 
 
 def test_retry_trace_and_selective_rerun_are_replayable() -> None:
@@ -23,3 +32,20 @@ def test_retry_trace_and_selective_rerun_are_replayable() -> None:
         }
     ]
     assert selective_rerun(context, {"demand_pain"}) == {"demand_pain"}
+
+
+def test_exhausted_timeout_replay_fails_deterministically() -> None:
+    context = WorkflowContext[str](run_id="timeout-1")
+    with pytest.raises(TimeoutError):
+        run_with_retry(lambda: (_ for _ in ()).throw(TimeoutError()), context, max_retries=1)
+    assert context.state == RunState.FAILED
+    assert context.attempts == 2
+    assert [event["attempt"] for event in context.events] == [1, 2]
+
+
+def test_budget_pause_can_resume_after_explicit_approval() -> None:
+    context = WorkflowContext[str](run_id="budget-1", budget_usd=0.1, spend_usd=0.1)
+    with pytest.raises(BudgetPaused):
+        require_budget(context, 0.2)
+    assert context.state == RunState.PAUSED_BUDGET
+    require_budget(context, 0.2, approved=True)

@@ -1,11 +1,10 @@
-from services.agentic.replay import ReplayCase, evaluate_replays
+from pathlib import Path
+
+from services.agentic.replay import evaluate_replays, load_replay_cases
 
 
 def test_replay_evaluation_reports_exact_behavior_and_mismatch() -> None:
-    cases = [
-        ReplayCase("stable", {"value": 2}, ({"event": "score", "value": 4},)),
-        ReplayCase("changed", {"value": 3}, ({"event": "score", "value": 6},)),
-    ]
+    cases = load_replay_cases(Path("tests/eval/replay_cases.json"))
 
     results = evaluate_replays(cases, lambda payload: [{"event": "score", "value": payload["value"] * 2}])
     assert [result.passed for result in results] == [True, True]

@@ -2,7 +2,13 @@ from uuid import uuid4
 
 from services.m11_verdict.challenge import apply_challenge
 from services.m11_verdict.engine import compute_verdict
-from services.shared.schemas import DimensionScore, GoalPreset, StudentProfile, VerdictInput, VerdictLabel
+from services.shared.schemas import (
+    DimensionScore,
+    GoalPreset,
+    StudentProfile,
+    VerdictInput,
+    VerdictLabel,
+)
 
 
 def _profile(hours: float) -> StudentProfile:
