@@ -17,3 +17,15 @@ def test_workflow_has_required_delivery_jobs_and_no_embedded_credentials() -> No
         assert name in workflow
     assert "ghp_" not in workflow
     assert "password:" not in workflow.lower()
+
+
+def test_delivery_scripts_reject_mutable_image_tags_and_have_nightly_outputs() -> None:
+    build = (ROOT / "scripts" / "ci" / "build_and_scan_images.sh").read_text(encoding="utf-8")
+    push = (ROOT / "scripts" / "ci" / "push_images.sh").read_text(encoding="utf-8")
+    deploy = (ROOT / "scripts" / "ci" / "deploy.sh").read_text(encoding="utf-8")
+    nightly = (ROOT / "scripts" / "ci" / "nightly_eval.sh").read_text(encoding="utf-8")
+    assert "40-character commit SHA" in build
+    assert "40-character commit SHA" in push
+    assert "40-character commit SHA" in deploy
+    assert "eval/results/nightly" in nightly
+    assert "manifest.json" in nightly
