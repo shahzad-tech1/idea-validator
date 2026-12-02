@@ -76,6 +76,39 @@ Both supplied PDFs were read and reconciled for T01. The description defines wha
 
 ## T01 resolution record
 
+## 5. Exact Guide interface inventory
+
+### Public M1 endpoints
+
+- POST /auth/register and POST /auth/login
+- GET and PUT /profile
+- POST /discover and POST /validate
+- GET /runs/{id} and GET /runs/{id}/events
+- POST /runs/{id}/answer and POST /runs/{id}/approve
+- POST /ideas/{id}/challenge and POST /ideas/{id}/whatif
+- GET /ideas, GET /ideas/{id}/versions, and GET /compare
+- GET /metrics
+
+### Internal module endpoints
+
+- M5: POST /fetch
+- M6: POST /search
+- M10: POST /score
+- M11: POST /verdict and POST /whatif
+- M12: POST /check
+- M13: POST /trace and GET /runs/{id}/trace
+- Every HTTP service: GET /health and GET /ready
+
+### Additional resolved Guide controls
+
+- Each verdict records engine, rubric, and profile-weight versions.
+- Fine-tuning data is split by idea, excludes the labelled evaluation set, covers all six dimensions and score levels, and reports MAE, within-one-point share, valid-JSON rate, real-evidence-ID share, latency, and cost.
+- Behavior tests cover invalid scorer JSON, tool timeout, empty source, poisoned page, replay, and injection resistance.
+- Rubrics contain anchors and a worked example for every score from 0 through 5.
+- Kubernetes includes an Ingress, API autoscaling, vector-store persistence, DNS egress exceptions, measured resources from kubectl top, and M5-only public internet egress.
+- Jenkins tags images by commit SHA, stops on failure, compares nightly evaluation against a stored baseline, and demonstrates rollback.
+- Git history uses conventional commits and each task has one issue linked to its pull request.
+
 - The guide is available at C:\Users\progr\Downloads\PDF Project_Guide.pdf; its requirements are no longer TBD.
 - The four-scorer/six-dimension mapping is explicit in the M9 row. Learning/portfolio is a required sixth dimension, not sustainability.
 - Required probe paths are /health and /ready.
