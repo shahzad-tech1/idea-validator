@@ -12,9 +12,24 @@ from services.m2_backend.repositories.memory import MemoryRepository
 
 
 @pytest.fixture()
-def gateway() -> TestClient:
-    routes.service = BackendService(MemoryRepository())
-    routes.limiter._requests.clear()
+def gateway(monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    service = BackendService(MemoryRepository())
+    monkeypatch.setattr(routes, "service", service)
+    monkeypatch.setattr(routes, "limiter", routes.RateLimiter())
+
+    async def finish_locally(run_id, request):
+        from services.shared.schemas import WorkflowResult
+
+        run = service.repository.runs[run_id]
+        run.status = "completed"
+        run.result = WorkflowResult(ideas=[])
+        service.repository.event(run_id, {
+            "event": "completed", "run_id": run_id, "step_id": 1,
+            "agent": "test", "status": "completed", "cost_usd": 0,
+            "message": "Isolated lifecycle test", "result": run.result.model_dump(mode="json"),
+        })
+
+    monkeypatch.setattr(service, "execute_run", finish_locally)
     return TestClient(app)
 
 
@@ -29,17 +44,20 @@ def _workflow_payload(headers: dict[str, str]) -> dict[str, object]:
     return {"profile": profile.model_dump(mode="json"), "niche_wish": "privacy-first workflow tools"}
 
 
-def test_run_lifecycle_persists_answer_approval_and_json_sse(gateway: TestClient) -> None:
+def test_terminal_run_rejects_answer_approval_and_has_json_sse(gateway: TestClient) -> None:
     headers = _auth(gateway)
     run = gateway.post("/validate", headers=headers, json=_workflow_payload(headers))
     assert run.status_code == 202
+    assert run.json()["status"] == "queued"
     run_id = run.json()["run_id"]
+    assert gateway.get(f"/runs/{run_id}", headers=headers).json()["status"] == "completed"
 
     answered = gateway.post(f"/runs/{run_id}/answer", headers=headers, json={"answer": "Use a smaller pilot."})
-    assert answered.status_code == 200
+    assert answered.status_code == 409
+    assert answered.json()["detail"]["code"] == "run_terminal"
     approved = gateway.post(f"/runs/{run_id}/approve", headers=headers, json={"decision": "approve"})
-    assert approved.status_code == 200
-    assert approved.json()["status"] == "running"
+    assert approved.status_code == 409
+    assert approved.json()["detail"]["code"] == "approval_not_pending"
 
     events = gateway.get(f"/runs/{run_id}/events", headers=headers)
     assert events.status_code == 200
@@ -52,7 +70,7 @@ def test_run_lifecycle_persists_answer_approval_and_json_sse(gateway: TestClient
         assert data["event"] == name
         assert data["run_id"] == run_id
         names.append(name)
-    assert names == ["queued", "answer", "approval"]
+    assert names == ["queued", "completed"]
 
 
 def test_run_ownership_and_profile_version_are_enforced(gateway: TestClient) -> None:

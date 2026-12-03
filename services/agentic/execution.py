@@ -92,6 +92,10 @@ async def execute_workflow(
         known = {item.evidence_id for item in evidence}
         if any(set(score.evidence_ids) - known for score in scores):
             raise ValueError("Scorer returned unknown evidence IDs")
+        if any(score.confidence > 0 and not score.evidence_ids for score in scores):
+            raise ValueError("Non-abstaining scores must cite retrieved evidence")
+        if any(score.rubric_version != "evidence-rubric-v1" for score in scores):
+            raise ValueError("Scorer returned an unexpected rubric version")
         # The lexical fallback measures coverage, not six independently validated
         # business judgements. Keep its provisional scores visible but abstain
         # from attaching evidence-backed decision authority to them.
