@@ -1,20 +1,21 @@
 """M9 — Validation Scorers (4 parallel scorers)."""
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from fastapi import HTTPException
-from shared.app_factory import create_app
-from shared.schemas import ScoreRequest, ScoreResponse
+
+from services.shared.app_factory import create_app
+from services.shared.schemas import ScoreRequest, ScoreResponse
+from services.workflow_providers import score_evidence
 
 app = create_app("M9 Scorers", version="0.1.0")
 
 
 @app.post("/score", response_model=ScoreResponse)
-async def score(payload: ScoreRequest):
-    """Score an idea across all dimensions. Abstains if evidence_ids empty."""
-    # TODO: implement 4 parallel scorers with abstention guard
-    raise HTTPException(status_code=501, detail="Not yet implemented")
+def score(payload: ScoreRequest) -> ScoreResponse:
+    """Transparent four-lane evidence rubric; no evidence yields abstention."""
+    try:
+        return score_evidence(payload)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
 
 
 @app.get("/")
