@@ -21,7 +21,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: m1-gateway, namespace: idea-validator}
 spec:
-  replicas: 2
+  # Gateway account/run storage is process-local until the SQL adapter is wired.
+  replicas: 1
   selector: {matchLabels: {app.kubernetes.io/name: m1-gateway}}
   template:
     metadata: {labels: {app.kubernetes.io/name: m1-gateway}}

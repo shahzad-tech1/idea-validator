@@ -36,6 +36,7 @@ metadata:
   namespace: idea-validator
 data:
   APP_ENV: production
+  M3_URL: http://m3-orchestrator:8002
   LOG_LEVEL: info
   CORS_ALLOW_ORIGINS: http://api.idea-validator.local,http://localhost:3000
   M5_ALLOWED_DOMAINS: ""

@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from shared.app_factory import create_app
 import asyncio
 import json
+import logging
 import httpx
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -31,6 +32,7 @@ async def execute(payload: ExecutionRequest):
                     async for event in execute_workflow(payload.run_id, payload.kind, payload.request, client):
                         yield json.dumps(event) + "\n"
         except Exception:
+            logging.getLogger(__name__).exception("Workflow failed: %s", payload.run_id)
             yield json.dumps({"event": "failed", "run_id": payload.run_id, "step_id": 999,
                               "agent": "M3", "status": "failed", "cost_usd": 0.0,
                               "message": "Workflow dependency failed or timed out. Check service logs."}) + "\n"
