@@ -6,6 +6,10 @@ import base64
 import hashlib
 import hmac
 import os
+import asyncio
+import json
+import httpx
+import logging
 from typing import Literal
 from uuid import uuid4
 
@@ -16,6 +20,7 @@ from services.shared.schemas import (
     RunResponse,
     StudentProfile,
     WorkflowRequest,
+    WorkflowResult,
 )
 
 
@@ -68,3 +73,35 @@ class BackendService:
     def start_run(self, user_id: str, workflow_type: Literal["discover", "validate"], request: WorkflowRequest) -> RunResponse:
         run = RunResponse(run_id=str(uuid4()), workflow_type=workflow_type, status="queued", profile_version=self.profile(user_id).profile_version)
         return self.repository.save_run(run, user_id)
+
+    async def execute_run(self, run_id: str, request: WorkflowRequest) -> None:
+        run = self.repository.runs[run_id]
+        run.status = "running"
+        try:
+            async with asyncio.timeout(160):
+                async with httpx.AsyncClient(timeout=30) as client:
+                    url = os.getenv("M3_URL", "http://m3-orchestrator:8002").rstrip("/") + "/execute"
+                    async with client.stream("POST", url, json={"run_id": run_id, "kind": run.workflow_type,
+                                                              "request": request.model_dump(mode="json")}) as response:
+                        response.raise_for_status()
+                        async for line in response.aiter_lines():
+                            if not line:
+                                continue
+                            event = json.loads(line)
+                            if event.get("run_id") != run_id:
+                                raise ValueError("mismatched orchestration run")
+                            if event.get("event") == "completed":
+                                run.result = WorkflowResult.model_validate(event["result"])
+                                run.status = "completed"
+                            elif event.get("event") == "failed":
+                                run.status = "failed"
+                                run.error = event["message"]
+                            self.repository.event(run_id, event)
+                        if run.status not in ("completed", "failed"):
+                            raise ValueError("orchestrator stream ended without a result")
+        except Exception:
+            logging.getLogger(__name__).exception("Workflow failed: %s", run_id)
+            run.status = "failed"
+            run.error = "Workflow could not complete. Check the internal services and retry."
+            self.repository.event(run_id, {"event": "failed", "run_id": run_id, "step_id": 999,
+                                          "agent": "gateway", "status": "failed", "cost_usd": 0.0, "message": run.error})
