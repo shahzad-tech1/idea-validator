@@ -1,17 +1,15 @@
 """M3 — Orchestrator (Discover & Validate state machines)."""
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-
-from shared.app_factory import create_app
 import asyncio
 import json
 import logging
+from typing import Literal
+
 import httpx
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from typing import Literal
+
 from services.agentic.execution import execute_workflow
+from services.shared.app_factory import create_app
 from services.shared.schemas import WorkflowRequest
 
 app = create_app("M3 Orchestrator", version="0.1.0")
