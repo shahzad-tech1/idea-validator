@@ -101,7 +101,9 @@ results from being reused. Invalid JSON is returned as FastAPI structured 422
 validation errors; authentication and business errors use `{code, message}`
 details. Requests over the gateway limiter receive HTTP 429.
 
-Discover and Validate currently create queued run records and SSE events. The
+Discover and Validate dispatch to M3, stream progress, and return completed
+verdicts through the run result. See [workflow execution](WORKFLOW_EXECUTION.md)
+for the current pipeline, provider configuration, and scoring limitations. The
 Challenge and What-If routes intentionally return 501 until the T06/T08
 workflow services are implemented; they do not claim a false successful result.
 

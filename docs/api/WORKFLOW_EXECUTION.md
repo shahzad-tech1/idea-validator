@@ -19,6 +19,10 @@ default corpus is empty. Empty retrieval produces a completed
 scoped concepts from retrieved text. M9 uses a transparent conservative evidence
 rubric; it is not fine-tuned model inference. Returned citations must resolve
 to retrieved evidence. The frontend displays this limitation with the result.
+Its provisional scores do not authorize a business decision: the executor clears
+decision confidence/citations for this fallback before calling M11, which returns
+`INSUFFICIENT EVIDENCE`. A validated M9 scorer can be supplied using `M9_URL`;
+its normal citations and confidence go through the same M11 contract checks.
 
 M3 service URLs are configured by `M6_URL`, `M8_URL`, `M9_URL`, and `M11_URL`;
 the gateway uses `M3_URL`. Defaults use internal Compose/Kubernetes service DNS.

@@ -9,8 +9,15 @@ import httpx
 
 from services.agentic.guardrails import inspect_untrusted_text
 from services.shared.schemas import (
-    DIMENSION_NAMES, DimensionScore, ScoreResponse, SearchResponse,
-    VerdictInput, VerdictOutput, WorkflowRequest, WorkflowResult, WorkflowIdea,
+    DIMENSION_NAMES,
+    DimensionScore,
+    ScoreResponse,
+    SearchResponse,
+    VerdictInput,
+    VerdictOutput,
+    WorkflowIdea,
+    WorkflowRequest,
+    WorkflowResult,
 )
 
 
@@ -85,6 +92,12 @@ async def execute_workflow(
         known = {item.evidence_id for item in evidence}
         if any(set(score.evidence_ids) - known for score in scores):
             raise ValueError("Scorer returned unknown evidence IDs")
+        # The lexical fallback measures coverage, not six independently validated
+        # business judgements. Keep its provisional scores visible but abstain
+        # from attaching evidence-backed decision authority to them.
+        if any(score.model == "evidence-rubric-v1" for score in scores):
+            scores = [score.model_copy(update={"evidence_ids": [], "confidence": 0.0,
+                      "reason": score.reason + " Decision abstained pending validated scoring."}) for score in scores]
         payload = VerdictInput(idea_id=str(uuid4()), run_id=run_id, profile=request.profile,
                                profile_version=request.profile.profile_version, rubric_version="evidence-rubric-v1", scores=scores)
         yield event("verdict", "M11", "Applying deterministic gates and verdict thresholds")

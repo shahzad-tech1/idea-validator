@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import hmac
-import os
-import asyncio
 import json
-import httpx
 import logging
+import os
 from typing import Literal
 from uuid import uuid4
+
+import httpx
 
 from services.m2_backend.repositories.memory import MemoryRepository
 from services.shared.schemas import (

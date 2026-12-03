@@ -8,7 +8,15 @@ import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Header,
+    HTTPException,
+    Request,
+    status,
+)
 from fastapi.responses import StreamingResponse
 
 from services.m2_backend.services.backend import BackendService
