@@ -31,6 +31,21 @@ def test_gateway_requires_auth_and_rejects_duplicate_registration() -> None:
     assert duplicate.status_code == 409
 
 
+def test_gateway_allows_configured_frontend_cors_preflight() -> None:
+    client = TestClient(app)
+    response = client.options(
+        "/auth/login",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert response.headers["access-control-allow-credentials"] == "true"
+
+
 def test_gateway_run_and_sse_contract() -> None:
     client = TestClient(app)
     auth = client.post("/auth/register", json={"email": "runs@example.com", "password": "correct horse"}).json()

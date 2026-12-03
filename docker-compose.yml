@@ -39,6 +39,7 @@ services:
     environment:
       DATABASE_URL: "postgresql+psycopg://idea_validator:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/idea_validator"
       REDIS_URL: redis://redis:6379/0
+      CORS_ALLOW_ORIGINS: http://localhost:3000,http://localhost:5173
     networks: [internal]
 
   m2-backend:
