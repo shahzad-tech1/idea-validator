@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 
 from services.m1_gateway import routes
 from services.m1_gateway.main import app
-from services.m2_backend.services.backend import BackendService
 from services.m2_backend.repositories.memory import MemoryRepository
+from services.m2_backend.services.backend import BackendService
 
 
 @pytest.fixture()

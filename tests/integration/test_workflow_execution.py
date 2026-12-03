@@ -17,8 +17,12 @@ from services.m1_gateway.main import app
 from services.m2_backend.repositories.memory import MemoryRepository
 from services.m2_backend.services.backend import BackendService
 from services.m11_verdict.engine import compute_verdict
-from services.shared.schemas import DIMENSION_NAMES, StudentProfile, VerdictInput, WorkflowRequest
-
+from services.shared.schemas import (
+    DIMENSION_NAMES,
+    StudentProfile,
+    VerdictInput,
+    WorkflowRequest,
+)
 
 ORIGINAL_ASYNC_CLIENT = httpx.AsyncClient
 
@@ -192,7 +196,7 @@ def gateway_http(monkeypatch):
 
 @pytest.mark.parametrize("kind", ["discover", "validate"])
 def test_gateway_background_dispatch_returns_queued_then_completed_and_terminal_sse(gateway_http, kind):
-    client, headers, service, calls = gateway_http
+    client, headers, _service, _calls = gateway_http
     payload = {"profile": client.get("/profile", headers=headers).json(),
                "niche_wish": "Python documentation", "idea": "Python documentation explorer"}
     response = client.post(f"/{kind}", headers=headers, json=payload)
@@ -244,7 +248,7 @@ def test_missing_query_rejected_without_scheduling(gateway_http, monkeypatch, ki
 
 @pytest.mark.parametrize("failure", ["timeout", "bad_json", "wrong_run", "no_terminal", "failed", "malformed_result"])
 def test_gateway_dependency_failure_is_terminal_and_redacts_exception(gateway_http, monkeypatch, failure):
-    client, headers, service, calls = gateway_http
+    client, headers, _service, _calls = gateway_http
     secret = "sk-private-provider-token"
     def handle(request):
         if failure == "timeout":
@@ -312,7 +316,7 @@ def test_actual_service_endpoints_execute_with_test_only_kb(service_apps, gatewa
         return await transport.handle_async_request(request)
     monkeypatch.setattr(httpx, "AsyncClient", lambda *args, **kwargs: ORIGINAL_ASYNC_CLIENT(
         *args, **{**kwargs, "transport": httpx.MockTransport(handle)}))
-    client, headers, service, _ = gateway_http
+    client, headers, _service, _ = gateway_http
     response = client.post(f"/{kind}", headers=headers, json={
         "profile": client.get("/profile", headers=headers).json(),
         "niche_wish": "Python documentation", "idea": "Python documentation explorer",
