@@ -1,0 +1,70 @@
+{
+  "requests": [
+    {
+      "url": "https://yc-oss.github.io/api/companies/all.json",
+      "retrieved_utc": "2026-12-03T21:35:11+00:00",
+      "m5_body_sha256": "a2c9ec20dafd0dff1f408c3f391f11adb7106128699eef12c319a390e9666df8"
+    },
+    {
+      "url": "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=100&page=0&numericFilters=created_at_i%3C1704067200",
+      "retrieved_utc": "2026-12-03T21:35:12+00:00",
+      "m5_body_sha256": "419a376f7dbcf4b2fde2a0fe6d6fffe508b4c91835d3ceee0fce25230832e5b3"
+    },
+    {
+      "url": "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=100&page=1&numericFilters=created_at_i%3C1704067200",
+      "retrieved_utc": "2026-12-03T21:35:14+00:00",
+      "m5_body_sha256": "30a7448f0ae138e901302e87d59da521f59b3b92c9a84a954e9276aee17e0e30"
+    },
+    {
+      "url": "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=100&page=2&numericFilters=created_at_i%3C1704067200",
+      "retrieved_utc": "2026-12-03T21:35:16+00:00",
+      "m5_body_sha256": "4f1e22eb040f5d6836d358f5c6391fb648e50b1f546b6817e4c4cf51938b677d"
+    },
+    {
+      "url": "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=100&page=3&numericFilters=created_at_i%3C1704067200",
+      "retrieved_utc": "2026-12-03T21:35:17+00:00",
+      "m5_body_sha256": "4cbec7ecd3cb3b0b410e0892a0fedf5662e71280de51429f666d85ca75c02f44"
+    },
+    {
+      "url": "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=100&page=4&numericFilters=created_at_i%3C1704067200",
+      "retrieved_utc": "2026-12-03T21:35:19+00:00",
+      "m5_body_sha256": "75161f12738ee363201c49fbf30fb33ba649b6fc33aee7f6b593fc62f582f285"
+    },
+    {
+      "url": "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=100&page=5&numericFilters=created_at_i%3C1704067200",
+      "retrieved_utc": "2026-12-03T21:35:20+00:00",
+      "m5_body_sha256": "9a2c9fe26aec91f1a983e70592f80733713a5c1bfe770e1788f1c6bc2a0eac48"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=topic%3Avisualization+archived%3Afalse+stars%3A%3E%3D20&sort=stars&order=desc&per_page=100",
+      "retrieved_utc": "2026-12-03T21:35:24+00:00",
+      "m5_body_sha256": "31aa845a5ae2cb52fdb2096ac39bbea3d643f4a9bf988ef809b22d7ebe4cc92c"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=topic%3Aeducation+archived%3Afalse+stars%3A%3E%3D20&sort=stars&order=desc&per_page=100",
+      "retrieved_utc": "2026-12-03T21:35:29+00:00",
+      "m5_body_sha256": "fc45b2543a776139650cdebe9312b3672492aef5e39a251b52f86f3d197f9a45"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=topic%3Aproductivity+archived%3Afalse+stars%3A%3E%3D20&sort=stars&order=desc&per_page=100",
+      "retrieved_utc": "2026-12-03T21:35:33+00:00",
+      "m5_body_sha256": "8484816bcd02ec079080a969e10d6e31b3df57305db2b15902bc30fc1ec63215"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=topic%3Amusic+archived%3Afalse+stars%3A%3E%3D20&sort=stars&order=desc&per_page=100",
+      "retrieved_utc": "2026-12-03T21:35:38+00:00",
+      "m5_body_sha256": "73f5e897076dea4599c51f3763d4ab6671a3ba13d555ac4b6a963d732953eb28"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=topic%3Acalendar+archived%3Afalse+stars%3A%3E%3D20&sort=stars&order=desc&per_page=100",
+      "retrieved_utc": "2026-12-03T21:35:42+00:00",
+      "m5_body_sha256": "266966f0c028aa8e7c51b0ee0cf3636f7b7e397a1bb14b78f4030382c4f25931"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=topic%3Adata-visualization+archived%3Afalse+stars%3A%3E%3D20&sort=stars&order=desc&per_page=100",
+      "retrieved_utc": "2026-12-03T21:35:47+00:00",
+      "m5_body_sha256": "f7375eb550b4cf4d02980cbb7f7178cfcb910a486dbb19dcc5f83d542a98e2e0"
+    }
+  ],
+  "snapshot_sha256": "b7537a6e01d25dbb833cfdd237fc4c2a05ead7c14e459acf9f9a200bb66afea3"
+}
