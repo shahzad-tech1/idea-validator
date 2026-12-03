@@ -19,7 +19,6 @@ from urllib.parse import urlsplit, urlunsplit
 from pydantic import Field
 
 from services.agentic.guardrails import inspect_untrusted_text
-from services.agentic.scorers import LANE_DIMENSIONS, score_lanes
 from services.knowledge.cards import Card, CardStore
 from services.knowledge.retrieval import HybridRetriever
 from services.shared.schemas import (
@@ -90,6 +89,26 @@ INSTRUCTIONS = re.compile(
 
 def tokens(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", text.lower())) - STOPWORDS
+
+
+# Generic product vocabulary describes the format, not the niche. Keep it only
+# for queries with no more specific terms, so a search for "platform" still works.
+GENERIC_QUERY_TERMS = {"platform", "tool", "app", "application", "product", "service", "system", "website", "solution"}
+
+
+def _singular(token: str) -> str:
+    if len(token) > 4 and token.endswith("s") and not token.endswith(("ss", "us", "is")):
+        return token[:-1]
+    return token
+
+
+def relevance_tokens(text: str) -> set[str]:
+    return {_singular(token) for token in tokens(text)}
+
+
+def niche_tokens(query: str) -> set[str]:
+    query_tokens = relevance_tokens(query)
+    return query_tokens - GENERIC_QUERY_TERMS or query_tokens
 
 
 def safe_text(text: str) -> None:
@@ -188,6 +207,7 @@ def search_cards(request: SearchRequest) -> SearchResponse:
     if path.stat().st_size > 20_000_000:
         raise OSError("KB card file exceeds 20 MB")
     store = CardStore()
+    query_terms = niche_tokens(request.query)
     seen: set[str] = set()
     try:
         with path.open(encoding="utf-8") as stream:
@@ -211,7 +231,7 @@ def search_cards(request: SearchRequest) -> SearchResponse:
                     continue
                 if after and (card.published_at is None or card.published_at < after):
                     continue
-                if not tokens(request.query) & tokens(card.text):
+                if not query_terms & relevance_tokens(card.text):
                     continue
                 store.cards[card.id] = Card(
                     card.id,
@@ -227,7 +247,10 @@ def search_cards(request: SearchRequest) -> SearchResponse:
         raise OSError(
             "KB card file contains invalid schema, provenance, or unsafe text"
         ) from error
-    hits = HybridRetriever(store).search(request.query, top_k=len(store.cards))
+    # Candidate selection and quote extraction use the same niche terms. Rank
+    # against original query words that normalize to those terms.
+    ranking_query = " ".join(term for term in tokens(request.query) if _singular(term) in query_terms)
+    hits = HybridRetriever(store).search(ranking_query, top_k=len(store.cards))
     unique_hits = []
     seen_sources: set[str] = set()
     for hit in hits:
@@ -240,7 +263,7 @@ def search_cards(request: SearchRequest) -> SearchResponse:
         matches = [
             match
             for match in re.finditer(r"[a-z0-9]+", hit.card.text.lower())
-            if match.group() in tokens(request.query)
+            if _singular(match.group()) in query_terms
         ]
         start = max(0, matches[0].start() - 80)
         quote = hit.card.text[start : start + 280]
@@ -282,18 +305,35 @@ def generate_ideas(request: GenerateRequest) -> GenerateResponse:
     evidence = validate_evidence(request.evidence)
     ideas: list[GeneratedIdea] = []
     seen_quotes: set[str] = set()
+    seen_directions: set[str] = set()
+    directions = (
+        (r"\b(course|lesson|learning|education|teach|student)\w*\b", "Learning resource navigator", "help learners find and organize relevant learning resources"),
+        (r"\b(game|games|quiz|practice|exercise)\w*\b", "Practice activity planner", "help learners plan and revisit practice activities"),
+        (r"\b(manufactur|supplier|production|hardware)\w*\b", "Supplier research workspace", "help a small team organize manufacturing and supplier research"),
+        (r"\b(accessib|disabilit|screen reader)\w*\b", "Accessibility review tracker", "help teams record and follow up accessibility checks"),
+        (r"\b(calendar|schedule|appointment|meeting)\w*\b", "Scheduling assistant", "help users organize scheduling choices"),
+    )
     for item in evidence:
-        if not tokens(request.query) & tokens(item.quote) or item.quote in seen_quotes:
+        if not niche_tokens(request.query) & relevance_tokens(item.quote) or item.quote in seen_quotes:
             continue
         seen_quotes.add(item.quote)
+        matching = [entry for entry in directions if re.search(entry[0], item.quote, re.IGNORECASE)]
+        direction = next((entry for entry in matching if entry[1] not in seen_directions), None)
+        if direction is None:
+            if matching or "Source research workspace" in seen_directions:
+                continue
+            title, proposal = "Source research workspace", "help users organize and compare sources in this niche"
+        else:
+            _, title, proposal = direction
+        seen_directions.add(title)
         ideas.append(
             GeneratedIdea(
-                title=f"Scoped evidence explorer: {request.query[:100]} ({len(ideas) + 1})",
+                title=f"{title}: {request.query[:100]}",
                 summary=(
-                    f"Prototype a single searchable reference view for {request.query}. "
+                    f"Hypothesis: prototype a tool to {proposal} for {request.query}. "
                     f"Source excerpt [{item.evidence_id}]: {item.quote} "
-                    f"Source: {item.url}. Limit the first version to this documented use case "
-                    f"for a team of {request.profile.team_size}. "
+                    f"Source: {item.url}. This source describes an existing example, "
+                    f"not evidence that the proposed tool is needed. Scope for a team of {request.profile.team_size}. "
                     "Rule-based concept proposal; user demand and delivery effort are unverified."
                 ),
             )
@@ -318,119 +358,47 @@ def score_evidence(request: ScoreRequest) -> ScoreResponse:
     if not request.rubric.strip() or len(request.rubric) > 200:
         raise ValueError("rubric version must be non-empty and bounded")
     evidence = validate_evidence(request.evidence)
-    relevant = [item for item in evidence if tokens(idea.text) & tokens(item.quote)]
-    evidence_ids = [item.evidence_id for item in relevant]
-    quote_tokens = tokens(" ".join(item.quote for item in relevant))
-    idea_tokens = tokens(idea.text)
-    pain = len(
-        quote_tokens
-        & {
-            "problem",
-            "pain",
-            "manual",
-            "slow",
-            "costly",
-            "difficult",
-            "error",
-            "errors",
-        }
-    )
-    competitors = len(
-        quote_tokens
-        & {
-            "alternative",
-            "alternatives",
-            "competitor",
-            "competitors",
-            "existing",
-            "pricing",
-        }
-    )
-    gaps = len(
-        quote_tokens & {"missing", "limitation", "limitations", "gap", "unsupported"}
-    )
-    risks = len(
-        quote_tokens
-        & {
-            "privacy",
-            "personal",
-            "sensitive",
-            "license",
-            "copyright",
-            "security",
-            "regulated",
-        }
-    )
-    technical = quote_tokens & idea_tokens & TECHNOLOGIES
-    skills = tokens(" ".join(idea.profile.skills)) if idea.profile else set()
-    matched_skills = len(technical & skills)
-    unfamiliar = len(technical - skills) if idea.profile else 0
-    measurements = {
-        "demand_pain": (
-            min(3.0, 1.0 + pain * 0.4),
-            {"pain_terms": pain},
-            "Pain terms are a lexical signal, not verified customer demand.",
-        ),
-        "competition": (
-            min(2.5, 1.0 + competitors * 0.25),
-            {"comparison_terms": competitors},
-            "Comparison vocabulary indicates coverage; market saturation is unknown.",
-        ),
-        "differentiation": (
-            min(2.5, 1.0 + gaps * 0.3),
-            {"gap_terms": gaps},
-            "Gap vocabulary does not establish that this idea is novel.",
-        ),
-        "feasibility": (
-            min(2.5, 1.0 + matched_skills * 0.3),
-            {"matched_technical_skills": matched_skills},
-            "Only documented technology overlap with supplied skills is measured; effort is unknown.",
-        ),
-        "risk": (
-            max(0.0, 1.0 - risks * 0.2),
-            {"risk_terms": risks},
-            "Risk terms reduce this provisional score; absence of terms establishes neither legal nor operational safety.",
-        ),
-        "learning": (
-            min(2.5, 1.0 + unfamiliar * 0.3),
-            {"unfamiliar_documented_technologies": unfamiliar},
-            "Unfamiliar documented technologies suggest study topics; learning outcomes are unverified.",
-        ),
+    idea_terms = niche_tokens(idea.text)
+    # These are discovery cues, not rubric anchors or proof of relevance.
+    # The rubric defines no numerical or confidence mapping for these cues.
+    dimension_cues = {
+        "demand_pain": {"problem", "pain", "manual", "slow", "costly", "difficult", "error"},
+        "competition": {"alternative", "competitor", "existing", "pricing"},
+        "differentiation": {"missing", "limitation", "gap", "unsupported"},
+        "feasibility": {"implementation", "technical", "prototype", "development"},
+        "risk": {"privacy", "security", "license", "copyright", "regulated"},
+        "learning": {"learning", "education", "tutorial", "training"},
     }
-
-    def scorer(lane: str, ids: list[str], rubric: str) -> list[DimensionScore]:
-        output = []
-        for dimension in LANE_DIMENSIONS[lane]:
-            value, features, explanation = measurements[dimension]
-            output.append(
-                DimensionScore(
-                    dimension=dimension,
-                    score=round(value, 2),
-                    confidence=0.2,
-                    evidence_ids=list(ids),
-                    features=features,
-                    reason=f"Deterministic evidence keyword heuristic. {explanation}",
-                    rubric_version=rubric,
-                    model=MODEL,
-                )
+    scores = []
+    for dimension in DIMENSION_NAMES:
+        leads = [
+            item for item in evidence
+            if idea_terms & relevance_tokens(item.quote)
+            and dimension_cues[dimension] & relevance_tokens(item.quote)
+        ]
+        reason = (
+            f"Abstained on {dimension}: "
+            + (
+                "lexical leads require human assessment; they do not establish a rubric score."
+                if leads
+                else "no dimension-specific evidence was identified."
             )
-        return output
-
-    lanes = score_lanes(idea.text, evidence_ids, request.rubric, scorer)
-    scores = {score.dimension: score for lane in lanes for score in lane.scores}
-    if not scores:
-        scores = {
-            dimension: DimensionScore(
+        )
+        scores.append(
+            DimensionScore(
                 dimension=dimension,
                 score=0,
                 confidence=0,
                 evidence_ids=[],
-                reason="Abstained: no relevant cited evidence was supplied.",
+                features={"lexical_lead_count": len(leads)},
+                reason=reason,
                 rubric_version=request.rubric,
                 model=MODEL,
             )
-            for dimension in DIMENSION_NAMES
-        }
-    if any(set(score.evidence_ids) - set(evidence_ids) for score in scores.values()):
+        )
+    # The abstention convention has no decision citations. A future scorer must
+    # validate every citation against supplied evidence before returning scores.
+    known_ids = {item.evidence_id for item in evidence}
+    if any(set(score.evidence_ids) - known_ids for score in scores):
         raise ValueError("scorer returned unknown citations")
-    return ScoreResponse(scores=[scores[dimension] for dimension in DIMENSION_NAMES])
+    return ScoreResponse(scores=scores)
