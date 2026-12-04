@@ -9,8 +9,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from fine_tuning.dataset import apply_reviews, canonical, read_rows, validate_splits
-from fine_tuning.train import validate_rows
+from fine_tuning.dataset import (
+    SCORER_ORIGINS,
+    apply_reviews,
+    canonical,
+    validate_splits,
+)
+from fine_tuning.train import training_review_binding, validate_rows
 from services.shared.schemas import DIMENSION_NAMES, ScoreResponse
 
 
@@ -21,9 +26,11 @@ def _ids(rows: list[dict]) -> set[str]:
     return set(ids)
 
 
-def verify_training_run(recorded: dict, expected: dict) -> None:
+def verify_training_run(recorded: dict, expected: dict, binding: dict) -> None:
     if any(not value for value in expected.values()) or recorded.get("split_sha256") != expected:
         raise ValueError("training run split hashes do not match evaluation inputs")
+    if recorded.get("training_review_binding") != binding:
+        raise ValueError("training run accepted rows or training reviews do not match")
 
 
 def validate_evaluation_inputs(examples: list[dict], reviews: Path,
@@ -40,7 +47,7 @@ def validate_evaluation_inputs(examples: list[dict], reviews: Path,
     copies = {name: [dict(row, hand_checked=False) for row in rows] for name, rows in
               (("train", train), ("validation", validation), ("test", examples))}
     validate_splits(copies)
-    if any(row.get("origin") != "m9_rule_teacher" for row in copies["test"]):
+    if any(row.get("origin") not in SCORER_ORIGINS for row in copies["test"]):
         raise ValueError("official test must contain scorer examples")
     validate_rows({"test": copies["test"]})
     if not reviews.is_file():
@@ -68,6 +75,9 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
     confidence_n = 0
     missing_citations = 0
     missing_by_dimension = dict.fromkeys(DIMENSION_NAMES, 0)
+    assessed_by_dimension = dict.fromkeys(DIMENSION_NAMES, 0)
+    missed_by_dimension = dict.fromkeys(DIMENSION_NAMES, 0)
+    missed_invalid = missed_abstained = invalid_references = 0
     measurements = {"latency_ms": [], "cost_usd": []}
     for prediction in predictions:
         for name, values in measurements.items():
@@ -78,24 +88,43 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
                 values.append(value)
     for key, example in expected.items():
         target = json.loads(example["messages"][-1]["content"])
+        gold_by_name = None
+        try:
+            gold = ScoreResponse.model_validate(target)
+            gold_by_name = {s.dimension: s for s in gold.scores}
+            if len(gold.scores) != 6 or set(gold_by_name) != set(DIMENSION_NAMES):
+                gold_by_name = None
+        except (ValidationError, ValueError, TypeError):
+            pass
+        if gold_by_name is None:
+            invalid_references += 1
+            assessed = []
+        else:
+            assessed = [name for name, score in gold_by_name.items() if score.confidence > 0]
+            for name in assessed:
+                assessed_by_dimension[name] += 1
         try:
             response = json.loads(actual[key]["response"])
         except (ValueError, TypeError, KeyError):
             invalid += 1
+            missed_invalid += len(assessed)
+            for name in assessed:
+                missed_by_dimension[name] += 1
             continue
         correct += canonical(response) == canonical(target)
         try:
             parsed = ScoreResponse.model_validate(response)
-            gold = ScoreResponse.model_validate(target)
             names = [s.dimension for s in parsed.scores]
             if len(names) != 6 or set(names) != set(DIMENSION_NAMES):
-                continue
-            gold_by_name = {s.dimension: s for s in gold.scores}
-            if set(gold_by_name) != set(DIMENSION_NAMES) or len(gold.scores) != 6:
-                continue
+                raise ValueError("prediction must contain six dimensions")
+            if gold_by_name is None:
+                raise ValueError("invalid reference")
             payload = json.loads(example["messages"][-2]["content"])
             supplied = {e["evidence_id"] for e in payload.get("evidence", [])}
         except (ValidationError, ValueError, KeyError, TypeError):
+            missed_invalid += len(assessed)
+            for name in assessed:
+                missed_by_dimension[name] += 1
             continue
         schema_valid += 1
         citations_valid += all(set(s.evidence_ids) <= supplied and
@@ -110,6 +139,9 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
                 error = abs(score.score - ref.score)
                 score_error += error
                 within_one += error <= 1
+            elif ref.confidence > 0:
+                missed_abstained += 1
+                missed_by_dimension[score.dimension] += 1
             confidence_n += 1
             confidence_error += abs(score.confidence - ref.confidence)
             abstain_equal += (score.confidence == 0) == (ref.confidence == 0)
@@ -128,6 +160,16 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
             "score_mean_absolute_error": score_error / score_n if score_n else None,
             "score_within_one_rate": within_one / score_n if score_n else None,
             "dimension_comparisons": score_n,
+            "assessed_reference_dimensions": sum(assessed_by_dimension.values()),
+            "assessed_reference_by_dimension": assessed_by_dimension,
+            "assessed_reference_coverage": (score_n / sum(assessed_by_dimension.values())
+                                            if sum(assessed_by_dimension.values()) else None),
+            "missed_assessments": missed_invalid + missed_abstained,
+            "missed_assessments_invalid_prediction": missed_invalid,
+            "missed_assessments_abstained": missed_abstained,
+            "missed_assessments_by_dimension": missed_by_dimension,
+            "invalid_scorer_references": invalid_references,
+            "coverage_method": "positive-confidence predictions on assessed references; citation validity reported separately",
             "confidence_mean_absolute_error": confidence_error / confidence_n if confidence_n else None,
             "abstention_agreement": abstain_equal / confidence_n if confidence_n else None,
             "evaluation_mode": "unofficial_draft" if unofficial else "human_reviewed_test",
@@ -135,7 +177,7 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
             "total_cost_usd": sum(measurements["cost_usd"]) if len(measurements["cost_usd"]) == len(expected) else None,
             "measurement_counts": {name: len(values) for name, values in measurements.items()},
             "method": "citation membership and nonempty citations for positive confidence; no semantic entailment or factual verification",
-            "evaluation_config": "score-response-v3-abstentions-excluded-from-score-agreement"}
+            "evaluation_config": "score-response-v4-assessed-reference-coverage"}
 
 
 def main() -> None:
@@ -150,24 +192,34 @@ def main() -> None:
     args = parser.parse_args()
     if args.output.exists():
         parser.error("output exists; choose a new file")
-    examples = read_rows(args.examples)
-    result = evaluate(examples, read_rows(args.predictions), unofficial=args.unofficial,
-                      reviews=args.reviews, train=read_rows(args.train) if args.train else None,
-                      validation=read_rows(args.validation) if args.validation else None)
+    review_data = args.reviews.read_bytes() if args.reviews else None
+    data = {name: getattr(args, name).read_bytes() if getattr(args, name) else None
+            for name in ("examples", "predictions", "train", "validation")}
+    def rows(name: str) -> list[dict] | None:
+        return [json.loads(line) for line in data[name].decode("utf-8").splitlines()] if data[name] is not None else None
+    examples = rows("examples")
+    train = rows("train")
+    result = evaluate(examples, rows("predictions"), unofficial=args.unofficial,
+                      reviews=args.reviews, train=train, validation=rows("validation"))
     rubrics = {r.get("rubric_version") for r in examples}
     if len(rubrics) != 1 or None in rubrics:
         raise ValueError("examples must specify one rubric version")
     result.update(model=args.model, rubric_version=rubrics.pop(),
-                  examples_sha256=hashlib.sha256(args.examples.read_bytes()).hexdigest(),
-                  predictions_sha256=hashlib.sha256(args.predictions.read_bytes()).hexdigest(),
-                  train_sha256=hashlib.sha256(args.train.read_bytes()).hexdigest() if args.train else None,
-                  validation_sha256=hashlib.sha256(args.validation.read_bytes()).hexdigest() if args.validation else None,
-                  reviews_sha256=hashlib.sha256(args.reviews.read_bytes()).hexdigest() if args.reviews else None)
+                  examples_sha256=hashlib.sha256(data["examples"]).hexdigest(),
+                  predictions_sha256=hashlib.sha256(data["predictions"]).hexdigest(),
+                  train_sha256=hashlib.sha256(data["train"]).hexdigest() if data["train"] is not None else None,
+                  validation_sha256=hashlib.sha256(data["validation"]).hexdigest() if data["validation"] is not None else None,
+                  reviews_sha256=hashlib.sha256(review_data).hexdigest() if review_data is not None else None)
+    if args.reviews and args.reviews.read_bytes() != review_data:
+        raise ValueError("reviews changed during evaluation")
     if args.training_run:
+        if args.train is None or review_data is None:
+            raise ValueError("training run verification requires train and reviews")
         recorded = json.loads(args.training_run.read_text(encoding="utf-8"))
         expected = {"train": result["train_sha256"], "validation": result["validation_sha256"],
                     "test": result["examples_sha256"]}
-        verify_training_run(recorded, expected)
+        binding = training_review_binding(train, review_data)
+        verify_training_run(recorded, expected, binding)
         result["training_run_sha256"] = hashlib.sha256(args.training_run.read_bytes()).hexdigest()
         result["training_split_hashes_verified"] = True
     args.output.parent.mkdir(parents=True, exist_ok=True)
