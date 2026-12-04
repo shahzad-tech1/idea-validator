@@ -29,3 +29,11 @@ def test_invalid_lane_output_fails_closed() -> None:
 
     with pytest.raises(ValueError, match="returned dimensions"):
         score_lanes("idea", ["e1"], "rubric-v1", invalid)
+
+
+def test_unknown_citation_fails_closed() -> None:
+    def invalid(lane: str, evidence_ids: list[str], rubric: str) -> list[DimensionScore]:
+        return scorer(lane, ["not-retrieved"], rubric)
+
+    with pytest.raises(ValueError, match="invalid evidence"):
+        score_lanes("idea", ["e1"], "rubric-v1", invalid)
