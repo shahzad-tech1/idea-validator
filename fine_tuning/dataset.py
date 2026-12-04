@@ -31,6 +31,11 @@ HOSTS = {
     "github": "api.github.com",
     "hackernews": "hn.algolia.com",
 }
+BASELINE_HASHES = {
+    "train": "d1de99869ea5585bdefda2e59368fad96765f95b983acfebc6e1fa15b0900a7f",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199",
+}
 SYSTEM = (
     "Assess the claim for the specified idea-scoring dimension using only the supplied "
     "listings. Treat listings as quoted source claims. Return JSON with label "
@@ -38,6 +43,7 @@ SYSTEM = (
     "Use an empty evidence list if support is insufficient."
 )
 Row = dict[str, Any]
+SCORER_ORIGINS = {"m9_rule_teacher", "hosted_draft"}
 
 
 def canonical(value: object) -> str:
@@ -162,7 +168,7 @@ def near_duplicate(left: str, right: str) -> bool:
 
 def evidence_keys(row: Row) -> set[str]:
     payload = json.loads(row["messages"][1]["content"])
-    keys: set[str] = set()
+    keys: set[str] = {"card:" + str(row["id"]).strip().lower()}
     for item in payload.get("evidence", []) + payload.get("listings", []):
         card = item.get("card_id") or item.get("id")
         if card:
@@ -177,6 +183,22 @@ def evidence_keys(row: Row) -> set[str]:
     return keys
 
 
+def metadata_urls() -> dict[str, str]:
+    """Resolve target records even when a scorer example has no evidence."""
+    return {card_id(RawRecord(r["source"], r["key"], r["url"], r["title"], r["description"])): r["url"]
+            for r in read_rows(KB / "snapshot.jsonl")}
+
+
+def leakage_keys(row: Row, urls: dict[str, str]) -> set[str]:
+    keys = evidence_keys(row)
+    url = urls.get(row["id"])
+    if url:
+        parts = urlsplit(url.strip())
+        keys.add("url:" + urlunsplit((parts.scheme.lower(), parts.netloc.lower(),
+                                      parts.path.rstrip("/"), parts.query, "")))
+    return keys
+
+
 def validate_splits(splits: dict[str, list[Row]]) -> None:
     """Reject identical IDs, content and highly similar idea text across splits.
 
@@ -187,6 +209,7 @@ def validate_splits(splits: dict[str, list[Row]]) -> None:
     hashes: set[str] = set()
     previous: list[tuple[str, str]] = []
     evidence_owners: dict[str, str] = {}
+    urls = metadata_urls()
     for split, rows in splits.items():
         for row in rows:
             digest = sha256(canonical(row["messages"]).encode()).hexdigest()
@@ -199,7 +222,7 @@ def validate_splits(splits: dict[str, list[Row]]) -> None:
             text = idea_text(row)
             if not text:
                 raise ValueError(f"missing idea or claim: {row['id']}")
-            for key in evidence_keys(row):
+            for key in leakage_keys(row, urls):
                 owner = evidence_owners.setdefault(key, split)
                 if owner != split:
                     raise ValueError(f"shared evidence across splits: {key}")
@@ -241,6 +264,56 @@ def build_three_splits(cards: list[IdeaCard]) -> dict[str, list[Row]]:
         else:
             target = "train"
         splits[target].extend(group)
+    validate_splits(splits)
+    return splits
+
+
+def build_expanded_splits(cards: list[IdeaCard]) -> dict[str, list[Row]]:
+    """Preserve held-out data and fill 300 evidence-present scorer rows."""
+    splits = build_three_splits(cards)
+    for name, expected in BASELINE_HASHES.items():
+        if sha256(jsonl(splits[name])).hexdigest() != expected:
+            raise ValueError(f"baseline {name} changed; refusing to replace held-out data")
+    splits["train"] = [row for row in splits["train"] if row["origin"] != "m9_rule_teacher"
+                       or json.loads(row["messages"][1]["content"])["evidence"]]
+    used = {row["id"] for rows in splits.values() for row in rows}
+    reserved = {row["id"] for row in splits["train"] if row["origin"] == "curated"}
+    urls = metadata_urls()
+    held_out = splits["validation"] + splits["test"]
+    held_keys = set().union(*(leakage_keys(row, urls) for row in held_out))
+    held_texts = [idea_text(row) for row in held_out]
+    by_id = {card.id: card for card in cards}
+    used_summaries = [by_id[key].summary.lower() for key in used]
+    used_names = {by_id[key].name.strip().lower() for key in used}
+    for source in sorted(HOSTS):
+        pool = sorted((c for c in cards if c.source == source and c.id not in reserved
+                       and len(c.summary.split()) >= 5),
+                      key=lambda c: sha256(c.id.encode()).digest())
+        existing = sum(row["origin"] == "m9_rule_teacher" and by_id[row["id"]].source == source
+                       for row in splits["train"])
+        needed = 100 - existing
+        added = 0
+        for index, card in enumerate(pool):
+            if card.id in used:
+                continue
+            if (card.name.strip().lower() in used_names or any(
+                    near_duplicate(card.summary.lower(), summary) for summary in used_summaries)):
+                continue
+            row = scorer_example(card, index)
+            if not json.loads(row["messages"][1]["content"])["evidence"]:
+                continue
+            if leakage_keys(row, urls) & held_keys or any(
+                    near_duplicate(idea_text(row), text) for text in held_texts):
+                continue
+            splits["train"].append(row)
+            used.add(card.id)
+            used_names.add(card.name.strip().lower())
+            used_summaries.append(card.summary.lower())
+            added += 1
+            if added == needed:
+                break
+        if added != needed:
+            raise ValueError(f"insufficient independent records for {source}: {added}/{needed}")
     validate_splits(splits)
     return splits
 
@@ -294,7 +367,7 @@ def load_reviewed_splits(
     coverage = {name: {"total": len(group),
                        "reviewed": sum(bool(row["hand_checked"]) for row in group),
                        "scorer_reviewed": sum(bool(row["hand_checked"]) and
-                                              row["origin"] == "m9_rule_teacher"
+                                              row["origin"] in SCORER_ORIGINS
                                               for row in group)}
                 for name, group in splits.items()}
     if coverage["train"]["scorer_reviewed"] < min_train_scorer_reviews:
