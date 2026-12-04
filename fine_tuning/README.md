@@ -1,13 +1,19 @@
 # Fine-tuning: reviewable drafts, not a trained model
 
-The current corpus has 240 training, 30 validation and 60 held-out test
-examples. The training set contains 60 curated claim checks and 180 scorer
-examples; validation and test contain scorer examples. All are drafts with zero
-recorded human reviews. All 1,620 generated scorer dimensions currently abstain
+The expanded draft in `fine_tuning/data/t06-scorer-300-evidence` has 360 training, 30
+validation and 60 held-out test examples. Training contains 300 scorer examples
+and 60 separate curated claim checks. The original `fine_tuning/data` splits are
+preserved, including the exact held-out test and validation files. All are
+drafts with zero recorded human reviews. All 2,340 generated scorer dimensions currently abstain
 (score 0, confidence 0, no decision citations). This is **not a useful or
 approved scoring dataset** and is not ready for training or official evaluation.
 
 ## Generate and audit
+
+The hosted labeling commands, per-run budget reservations and no-retry
+checkpoint rules are in [hosted_labeler.md](hosted_labeler.md). Hosted drafts
+require a separate approved rubric before any live request; a dry run makes no
+network calls. The existing abstaining rule-teacher rows are not hosted labels.
 
 From the repository root, generate a new draft into an empty directory; this
 command refuses to overwrite existing splits or a manifest:
@@ -15,8 +21,8 @@ command refuses to overwrite existing splits or a manifest:
 ```powershell
 python -m fine_tuning.prepare_dataset --output-dir fine_tuning/draft-next
 python -m fine_tuning.audit_dataset --data-dir fine_tuning/draft-next --output fine_tuning/draft-next/audit.json
-python -m fine_tuning.export_reviews --data-dir fine_tuning/draft-next --split train --output fine_tuning/draft-next/train-review-export.jsonl
-python -m fine_tuning.export_reviews --data-dir fine_tuning/draft-next --split test --output fine_tuning/draft-next/test-review-export.jsonl
+python -m fine_tuning.export_reviews --data-dir fine_tuning/draft-next --split train --scorer-only --limit 60 --format markdown --output fine_tuning/draft-next/train-review.md
+python -m fine_tuning.export_reviews --data-dir fine_tuning/draft-next --split test --scorer-only --format markdown --output fine_tuning/draft-next/test-review.md
 ```
 
 The audit validates message schemas, IDs, content hashes and citation
@@ -28,16 +34,18 @@ in data/kb/README.md; original API response bodies were not retained.
 
 ## Scoring and review
 
-The rubric lists six dimensions but lacks full reviewed 0–5 anchors and
-confidence calibration. The rule scorer identifies dimension-specific lexical
-leads but does not turn them into scores, claim semantic support, or award
-confidence. Missing evidence means abstention (zero confidence, no citations),
+The [proposed rubric](../rubrics/rubric-v1-proposed.md) supplies draft 0–5
+anchors, hypothetical examples and confidence rules that require human approval
+and calibration. The experimental scorer requires explicit opt-in and assessed
+evidence; its output is not approved for production or use as a training label.
+The production rule scorer does not turn lexical leads into scores, claim
+semantic support, or award confidence. Missing evidence means abstention (zero confidence, no citations),
 not a finding of low demand, low competition or low risk. The zero score is a
 schema placeholder, not an assessed quality score.
 
 Reviewers must independently inspect the idea, profile, source URL and exact
-excerpt, proposed answer, reason, citations, scores and confidence. Develop and
-document defensible rubric anchors first, then replace incorrect or abstaining
+excerpt, proposed answer, reason, citations, scores and confidence. Review and
+approve defensible rubric anchors first, then replace incorrect or abstaining
 answers only when the evidence supports them. Do not invent source claims,
 reviewer identities, review dates or attestations. Curated claim examples and
 scorer examples remain different tasks; curated reviews do not satisfy the
@@ -70,13 +78,13 @@ records; software checks presence, not whether a person actually reviewed it.
 Records apply separately to train, validation and test examples. The test set
 must remain excluded from training and hyperparameter selection.
 
-Training requires at least 60 accepted human-reviewed scorer examples in train
-and reviewed evidence-backed scoring coverage for all six dimensions and all
-0–5 integer score bands (a conservative readiness gate, not a rubric threshold).
-Only accepted training rows are fed to the trainer; unreviewed examples remain
-drafts. The current 240-row training split is also smaller than the project
-description's 300-training-example minimum; expand it with genuinely reviewed,
-independent examples before claiming that submission requirement is met.
+The trainer requires at least 300 hosted-model draft scorer examples, at least
+60 of them accepted by humans, and non-abstaining evidence-backed coverage of
+all six dimensions and score levels across the training set. The remaining
+unreviewed examples are identified as AI drafts; rejected examples are not
+allowed in the training split. Curated claim examples do not count toward the
+scorer requirement. The guide also requires an independently human-checked
+held-out test set for evaluation; training reviews do not satisfy that need.
 Official test evaluation requires every selected test example to be accepted by
 a human. A distinct human-labelled verdict tuning set is also required by the
 project and must not be used for training. No model weights, review identities,
@@ -89,7 +97,7 @@ and an environment with compatible PyTorch, transformers, datasets, peft,
 accelerate and trl. No training has been run or verified here:
 
 ```powershell
-python -m fine_tuning.train --model MODEL_ID --model-revision IMMUTABLE_REVISION --output PATH_TO_EMPTY_ADAPTER_DIR --data-dir fine_tuning/draft-next --reviews fine_tuning/reviews/human.jsonl
+python -m fine_tuning.train --model MODEL_ID --model-revision IMMUTABLE_REVISION --output PATH_TO_EMPTY_ADAPTER_DIR --data-dir fine_tuning/draft-next --reviews fine_tuning/reviews/human.jsonl --rubric rubrics/rubric-v1-proposed.md --rubric-approval PATH_TO_REAL_HUMAN_RUBRIC_APPROVAL.json
 python -m fine_tuning.predict --model MODEL_ID --model-revision IMMUTABLE_REVISION --examples fine_tuning/draft-next/test.jsonl --output base-predictions.jsonl
 python -m fine_tuning.predict --model MODEL_ID --model-revision IMMUTABLE_REVISION --adapter PATH_TO_ADAPTER --examples fine_tuning/draft-next/test.jsonl --output tuned-predictions.jsonl
 ```
