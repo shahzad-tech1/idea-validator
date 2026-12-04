@@ -320,7 +320,7 @@ def main() -> None:
         rubric=args.rubric, approval=args.rubric_approval, model=args.model, version=args.model_version,
         split=args.split, batch_size=args.batch_size, token_budget=args.token_budget,
         max_output_tokens=args.max_output_tokens, endpoint=args.endpoint or (
-            "https://api.together.xyz/v1/chat/completions" if args.provider == "together"
+            "https://api.together.ai/v1/chat/completions" if args.provider == "together"
             else "https://api.openai.com/v1/chat/completions"), live=args.live,
         provider_name=args.provider, pilot=args.pilot, tokenizer_path=args.tokenizer), indent=2))
 

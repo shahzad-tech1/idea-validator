@@ -240,3 +240,15 @@ def test_openai_payload_uses_completion_tokens(setup_run):
         assert "temperature" not in payload and "max_tokens" not in payload
         return response(payload, endpoint)
     labeler.run(**setup_run, provider=provider)
+
+
+def test_cli_uses_documented_together_endpoint(monkeypatch, capsys):
+    import sys
+
+    monkeypatch.setattr(labeler, "run", lambda **kwargs: {"endpoint": kwargs["endpoint"]})
+    monkeypatch.setattr(sys, "argv", ["hosted_labeler", "--data-dir", "data", "--output-dir", "out",
+                        "--run-dir", "run", "--rubric", "rubric", "--model", "qwen",
+                        "--model-version", "qwen", "--split", "train", "--batch-size", "1",
+                        "--token-budget", "1000", "--provider", "together"])
+    labeler.main()
+    assert json.loads(capsys.readouterr().out)["endpoint"] == "https://api.together.ai/v1/chat/completions"
