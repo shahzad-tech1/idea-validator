@@ -7,7 +7,7 @@ services:
     working_dir: /app/services/m5-tool-layer
     command: [uvicorn, 'main:app', --host, 0.0.0.0, --port, '8004']
     environment:
-      M5_ALLOWED_DOMAINS: hn.algolia.com
+      M5_ALLOWED_DOMAINS: hn.algolia.com,api.stackexchange.com
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health')"]
   m6i-ingestion:
