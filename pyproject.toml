@@ -1,0 +1,20 @@
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "N999", "UP017", "UP037"]
+
+[tool.ruff.lint.per-file-ignores]
+# Container directories use deployment names and run main.py as an entry point.
+"services/*-*/__init__.py" = ["N999"]
+# These entry points bootstrap the repository or service path before importing.
+"services/*-*/main.py" = ["E402"]
+"services/m11_verdict/main.py" = ["E402"]
+"tests/unit/test_verdict_engine.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+explicit_package_bases = true
+# Mypy rejects the hyphenated container directories as Python packages.
+# Importable application packages under services/ remain in scope.
+exclude = ['^services/m[0-9]+i?-[^/]+/']

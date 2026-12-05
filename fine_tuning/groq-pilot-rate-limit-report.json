@@ -1,0 +1,119 @@
+{
+  "split": "train",
+  "source_dataset_sha256": "9c17a84d5f0a474cced94713396057b612168b5538abafde3dc84fbf522edefd",
+  "model_version": "qwen/qwen3.8-27b",
+  "targets": 9,
+  "counts": {
+    "responses": 0,
+    "uncertain": 1,
+    "not_requested": 8
+  },
+  "validity": {
+    "envelope_json_valid": {
+      "valid": 0,
+      "invalid": 0,
+      "not_checked": 0
+    },
+    "answer_json_valid": {
+      "valid": 0,
+      "invalid": 0,
+      "not_checked": 0
+    },
+    "schema_valid": {
+      "valid": 0,
+      "invalid": 0,
+      "not_checked": 0
+    },
+    "labeler_valid": {
+      "valid": 0,
+      "invalid": 0,
+      "not_checked": 0
+    }
+  },
+  "grounding_findings": {
+    "unknown_evidence_ids": 0,
+    "positive_confidence_without_citations": 0,
+    "zero_confidence_inconsistent": 0
+  },
+  "usage": {
+    "prompt_tokens": {
+      "recorded_responses": 0,
+      "sum": null
+    },
+    "completion_tokens": {
+      "recorded_responses": 0,
+      "sum": null
+    },
+    "total_tokens": {
+      "recorded_responses": 0,
+      "sum": null
+    }
+  },
+  "recorded_costs": [],
+  "confidence": {
+    "count": 0,
+    "mean": null,
+    "min": null,
+    "max": null,
+    "distribution": {},
+    "outside_proposed_tiers": 0
+  },
+  "diversity": {
+    "distinct_answers": 0,
+    "distinct_score_vectors": 0
+  },
+  "dimensions": {},
+  "evidence_sources": {},
+  "items": [
+    {
+      "index": 0,
+      "example_id": "0cae95b65afb6a41bcbc97da",
+      "status": "uncertain"
+    },
+    {
+      "index": 1,
+      "example_id": "a93404eb4d8c1b2c265d22dd",
+      "status": "not_requested"
+    },
+    {
+      "index": 2,
+      "example_id": "cda53ea43e7880b9cc0caf06",
+      "status": "not_requested"
+    },
+    {
+      "index": 3,
+      "example_id": "d62f8ce7d4e4128449f118f3",
+      "status": "not_requested"
+    },
+    {
+      "index": 4,
+      "example_id": "f91e9ff51b07c24a1a08c828",
+      "status": "not_requested"
+    },
+    {
+      "index": 5,
+      "example_id": "c5e893d8f469ebd7e3bad8af",
+      "status": "not_requested"
+    },
+    {
+      "index": 6,
+      "example_id": "e14871af81b18377872924d1",
+      "status": "not_requested"
+    },
+    {
+      "index": 7,
+      "example_id": "9338b43780b8d68ef983a05e",
+      "status": "not_requested"
+    },
+    {
+      "index": 8,
+      "example_id": "909a844133fc2ff934dc5311",
+      "status": "not_requested"
+    }
+  ],
+  "limitations": [
+    "Citation membership is mechanical and does not establish semantic support or review.",
+    "Confidence tiers and citation checks do not verify assessed-check counts or semantic support.",
+    "Usage and costs include only recorded response fields; missing data and uncertain requests are not zero."
+  ]
+}

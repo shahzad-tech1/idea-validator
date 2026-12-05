@@ -186,7 +186,8 @@ def test_generation_cap_and_source_dedup(profile, evidence):
     ]
     generator = client("m8-idea-gen")
     body = {"query": "sqlite", "evidence": items, "profile": profile}
-    assert len(generator.post("/generate", json=body).json()["ideas"]) == 3
+    # Repeated excerpts must not produce repeated generic concepts.
+    assert len(generator.post("/generate", json=body).json()["ideas"]) == 1
     items = [
         evidence,
         {**evidence, "evidence_id": "another", "url": evidence["url"] + "#section"},
@@ -224,18 +225,18 @@ def test_scorer_measurements_citations_confidence_and_profile(profile, evidence)
     )
     result = score_evidence(request)
     scores = {score.dimension: score for score in result.scores}
-    assert scores["demand_pain"].features["pain_terms"] == 3
-    assert scores["feasibility"].features["matched_technical_skills"] == 1
-    assert scores["learning"].features["unfamiliar_documented_technologies"] == 2
+    assert scores["demand_pain"].features["lexical_lead_count"] == 1
+    assert scores["risk"].features["lexical_lead_count"] == 0
     assert all(
         score.model == "evidence-rubric-v1" and score.confidence <= 0.2
         for score in result.scores
     )
     assert all(
-        score.evidence_ids == [evidence["evidence_id"]] for score in result.scores
+        score.evidence_ids == [] and score.score == score.confidence == 0
+        for score in result.scores
     )
-    assert all("heuristic" in score.reason for score in result.scores)
-    assert "effort is unknown" in scores["feasibility"].reason
+    assert all("Abstained" in score.reason for score in result.scores)
+    assert "require human assessment" in scores["demand_pain"].reason
     duplicate = {
         **evidence,
         "evidence_id": "second",

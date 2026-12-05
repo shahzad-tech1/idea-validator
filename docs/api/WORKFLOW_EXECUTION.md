@@ -28,8 +28,9 @@ M3 service URLs are configured by `M6_URL`, `M8_URL`, `M9_URL`, and `M11_URL`;
 the gateway uses `M3_URL`. Defaults use internal Compose/Kubernetes service DNS.
 No public internet egress is added to these services.
 
-Run/account storage remains in memory. Kubernetes therefore uses one gateway
-replica. Restarting the gateway clears accounts and runs; durable SQL persistence,
-history, Challenge/What-If, trained-model inference, and external collection are
-separate remaining work. Multiple gateway workers/replicas are unsupported until
-the durable repository is wired.
+Accounts, profiles, and idea versions use the configured SQL repository. Run
+status and progress events remain process-local, so a gateway restart loses
+in-flight runs and their status even though completed saved ideas remain. Use a
+single gateway replica until run state is shared. Challenge accepts an exact
+excerpt from saved evidence; it does not perform semantic verification.
+Trained-model inference and external collection remain separate work.

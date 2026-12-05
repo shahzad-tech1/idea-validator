@@ -1,0 +1,32 @@
+{
+  "confidence_distribution": {
+    "0.0": 1620
+  },
+  "coverage": {
+    "test": {
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "total": 60
+    },
+    "train": {
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "total": 240
+    },
+    "validation": {
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "total": 30
+    }
+  },
+  "leakage_limit": "lexical similarity and shared evidence checks do not prove semantic independence",
+  "mechanical_issues": [],
+  "origins": {
+    "curated": 60,
+    "m9_rule_teacher": 270
+  },
+  "score_distribution": {
+    "0.0": 1620
+  },
+  "semantic_review": "required for every example; citation membership is not entailment"
+}

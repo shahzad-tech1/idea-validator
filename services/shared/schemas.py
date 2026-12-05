@@ -317,6 +317,52 @@ class WorkflowResult(Contract):
     limitations: list[str] = Field(default_factory=list)
 
 
+Dimension = Literal["demand_pain", "competition", "differentiation", "feasibility", "risk", "learning"]
+
+
+class ChallengeRequest(Contract):
+    base_version: int = Field(ge=1)
+    dimension: Dimension
+    claim: str = Field(min_length=1, max_length=2000)
+    evidence_ids: list[str] = Field(min_length=1, max_length=100)
+
+
+class WhatIfRequest(Contract):
+    base_version: int = Field(ge=1)
+    dimension: Dimension
+    new_score: float = Field(ge=0, le=5)
+
+
+class ChallengeEvaluation(Contract):
+    payload: VerdictInput
+    objection: ChallengeRequest
+    previous_count: int = Field(ge=0)
+
+
+class IdeaSummary(Contract):
+    idea_id: str
+    title: str
+    summary: str
+    version: int
+    label: str | None
+
+
+class IdeaRevision(Contract):
+    version: int
+    kind: Literal["discover", "validate", "challenge", "whatif", "legacy"]
+    label: str | None
+    verdict: VerdictOutput | None
+    change: ChallengeRequest | WhatIfRequest | None = None
+
+
+class IdeaHistory(Contract):
+    idea_id: str
+    versions: list[IdeaRevision]
+    profile: StudentProfile | None
+    evidence: list[EvidenceItem]
+    limitations: list[str]
+
+
 class RunResponse(Contract):
     run_id: str
     workflow_type: Literal["discover", "validate"]

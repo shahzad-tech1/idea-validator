@@ -33,6 +33,21 @@ beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal("fetch", fetchMock); });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); fetchMock.mockReset(); });
 
 describe("workflow execution", () => {
+  test("keeps Discover and Validate inputs separate when switching tabs", async () => {
+    setup();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "education tools" } });
+    fireEvent.click(screen.getByRole("button", { name: "Validate" }));
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "a study planner" } });
+    fireEvent.click(screen.getByRole("button", { name: "Discover" }));
+    expect(screen.getByRole("textbox")).toHaveValue("education tools");
+    fireEvent.click(screen.getByRole("button", { name: "Validate" }));
+    expect(screen.getByRole("textbox")).toHaveValue("a study planner");
+    fireEvent.click(screen.getByRole("button", { name: "Start validate" }));
+    await flush();
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({ profile, idea: "a study planner" });
+  });
+
   test.each(["discover", "validate"])("%s sends the right input and renders completed verdict and evidence", async (kind) => {
     setup();
     if (kind === "validate") fireEvent.click(screen.getByRole("button", { name: "Validate" }));
@@ -148,5 +163,17 @@ describe("workflow execution", () => {
     expect(screen.getByText("GO")).toBeInTheDocument();
     expect(screen.getByText("INSUFFICIENT EVIDENCE")).toBeInTheDocument();
     expect(screen.getByText(/Missing evidence: Missing independent sources/)).toBeInTheDocument();
+  });
+
+  test("switching tabs clears previous results and errors while retaining inputs", async () => {
+    setup(); submit(); await flush(); await tick();
+    expect(screen.getByText("Document helper")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Validate" }));
+    expect(screen.queryByText("Document helper")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Run status:/)).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    fireEvent.click(screen.getByRole("button", { name: "Discover" }));
+    expect(screen.getByRole("textbox")).toHaveValue("  document research  ");
+    expect(screen.getByRole("button", { name: "Discover" })).toHaveAttribute("aria-pressed", "true");
   });
 });

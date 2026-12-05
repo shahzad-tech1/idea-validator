@@ -6,13 +6,15 @@ import { ProgressEvent, parseSsePayload } from "../sse";
 import { VerdictCard } from "./VerdictCard";
 import { VerdictState } from "../verdict";
 
-type VerdictOutput = {
+export type VerdictOutput = {
   verdict: VerdictState; stability: "STABLE" | "BORDERLINE";
   score: number; confidence: number; gates: Record<string, "pass" | "fail">;
+  sensitivity?: { runs: number };
   scores: { dimension: string; score: number; evidence_ids?: string[] }[];
   hard_gate_results?: { gate: string; passed: boolean; reason?: string | null }[];
+  what_would_make_go?: { dimension: string; new_score: number; change: string }[];
 };
-type EvidenceItem = { evidence_id: string; url: string; source: string; quote: string };
+export type EvidenceItem = { evidence_id: string; url: string; source: string; quote: string };
 type WorkflowResult = {
   ideas: { title: string; summary: string; verdict: VerdictOutput }[];
   evidence: EvidenceItem[]; limitations: string[];
@@ -22,9 +24,10 @@ type RunResponse = {
   result?: WorkflowResult | null; error?: string | null;
 };
 
-export function WorkflowPanel({ token, profile }: { token: string; profile: Profile }) {
+export function WorkflowPanel({ token, profile, openHistory }: { token: string; profile: Profile; openHistory?: () => void }) {
   const [kind, setKind] = useState<"discover" | "validate">("discover");
-  const [idea, setIdea] = useState("");
+  const [inputs, setInputs] = useState({ discover: "", validate: "" });
+  const idea = inputs[kind];
   const [events, setEvents] = useState<ProgressEvent[]>([]);
   const [error, setError] = useState("");
   const [streamWarning, setStreamWarning] = useState("");
@@ -149,14 +152,19 @@ export function WorkflowPanel({ token, profile }: { token: string; profile: Prof
     .filter((item) => /^https?:\/\//i.test(item.url))
     .map((item) => [item.evidence_id, { url: item.url, label: item.source || item.evidence_id }]));
 
+  function switchKind(next: "discover" | "validate") {
+    if (next === kind) return;
+    setKind(next); setResult(null); setEvents([]); setStatus(""); setError(""); setStreamWarning(""); setCacheHit(false);
+  }
+
   return <section className="card workflow-card">
     <div className="tabs">
-      <button disabled={active} className={kind === "discover" ? "tab-active" : ""} onClick={() => setKind("discover")}>Discover</button>
-      <button disabled={active} className={kind === "validate" ? "tab-active" : ""} onClick={() => setKind("validate")}>Validate</button>
+      <button disabled={active} aria-pressed={kind === "discover"} className={kind === "discover" ? "tab-active" : ""} onClick={() => switchKind("discover")}>Discover</button>
+      <button disabled={active} aria-pressed={kind === "validate"} className={kind === "validate" ? "tab-active" : ""} onClick={() => switchKind("validate")}>Validate</button>
     </div>
     <form onSubmit={start} aria-busy={active}>
       <label>{kind === "discover" ? "What niche should we explore?" : "What idea should we validate?"}
-        <textarea required disabled={active} value={idea} onChange={(event) => setIdea(event.target.value)} placeholder="Describe the question in one sentence" />
+        <textarea required disabled={active} value={idea} onChange={(event) => setInputs(previous => ({ ...previous, [kind]: event.target.value }))} placeholder="Describe the question in one sentence" />
       </label>
       <button type="submit" disabled={active || !idea.trim()}>{active ? "Running…" : `Start ${kind}`}</button>
     </form>
@@ -165,11 +173,12 @@ export function WorkflowPanel({ token, profile }: { token: string; profile: Prof
     {streamWarning && <p role="status">{streamWarning}</p>}
     <LiveProgress events={events} />
     {result && <section aria-label="Workflow results">
+      {result.ideas.length > 0 && openHistory && <button onClick={openHistory}>View saved ideas</button>}
       {result.ideas.length === 0 && <p>No ideas were returned for this run.</p>}
       {result.ideas.map((item, index) => <section key={index}>
         <h2>{item.title}</h2><p>{item.summary}</p>
         <VerdictCard {...item.verdict} evidence={evidence} cacheHit={cacheHit}
-          missingData={item.verdict.hard_gate_results?.filter((gate) => !gate.passed).map((gate) => gate.reason || gate.gate)} />
+          missingData={item.verdict.hard_gate_results?.filter((gate) => !gate.passed && gate.gate === "evidence").map((gate) => gate.reason || gate.gate)} />
       </section>)}
       {result.evidence.length > 0 && <section aria-label="Evidence"><h3>Evidence</h3><ul>
         {result.evidence.map((item) => <li key={item.evidence_id}>

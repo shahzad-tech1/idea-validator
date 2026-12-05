@@ -28,6 +28,17 @@ services:
       retries: 10
     networks: [internal]
 
+  migrations:
+    build:
+      context: .
+      dockerfile: docker/m1-gateway.Dockerfile
+    entrypoint: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: "postgresql+psycopg://idea_validator:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/idea_validator"
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [internal]
+
   m1-gateway:
     build:
       context: .
@@ -36,16 +47,18 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
+      migrations: {condition: service_completed_successfully}
     environment:
       DATABASE_URL: "postgresql+psycopg://idea_validator:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/idea_validator"
       REDIS_URL: redis://redis:6379/0
+      APP_ENV: production
+      API_TOKEN_SECRET: ${API_TOKEN_SECRET:-}
       CORS_ALLOW_ORIGINS: http://localhost:3000,http://localhost:5173
       M3_URL: http://m3-orchestrator:8002
     networks: [internal]
 
   m2-backend:
     build: {context: ., dockerfile: docker/m2-backend.Dockerfile}
-    ports: ["8001:8001"]
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -56,24 +69,20 @@ services:
 
   m3-orchestrator:
     build: {context: ., dockerfile: docker/m3-orchestrator.Dockerfile}
-    ports: ["8002:8002"]
     depends_on: {m2-backend: {condition: service_healthy}, m11-verdict: {condition: service_healthy}}
     networks: [internal]
 
   m4-scouts:
     build: {context: ., dockerfile: docker/m4-scouts.Dockerfile}
-    ports: ["8003:8003"]
     depends_on: {m5-tool-layer: {condition: service_healthy}}
     networks: [internal]
 
   m5-tool-layer:
     build: {context: ., dockerfile: docker/m5-tool-layer.Dockerfile}
-    ports: ["8004:8004"]
     networks: [internal]
 
   m6-knowledge-base:
     build: {context: ., dockerfile: docker/m6-knowledge-base.Dockerfile}
-    ports: ["8005:8005"]
     depends_on: {redis: {condition: service_healthy}, m6i-ingestion: {condition: service_healthy}}
     environment:
       REDIS_URL: redis://redis:6379/1
@@ -83,7 +92,6 @@ services:
 
   m6i-ingestion:
     build: {context: ., dockerfile: docker/m6i-ingestion.Dockerfile}
-    ports: ["8006:8006"]
     depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_healthy}}
     environment:
       DATABASE_URL: "postgresql+psycopg://idea_validator:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/idea_validator"
@@ -92,42 +100,35 @@ services:
 
   m7-analyst:
     build: {context: ., dockerfile: docker/m7-analyst.Dockerfile}
-    ports: ["8007:8007"]
     depends_on: {m6-knowledge-base: {condition: service_healthy}}
     networks: [internal]
 
   m8-idea-gen:
     build: {context: ., dockerfile: docker/m8-idea-gen.Dockerfile}
-    ports: ["8008:8008"]
     depends_on: {m7-analyst: {condition: service_healthy}, m9-scorers: {condition: service_healthy}}
     networks: [internal]
 
   m9-scorers:
     build: {context: ., dockerfile: docker/m9-scorers.Dockerfile}
-    ports: ["8009:8009"]
     depends_on: {m6-knowledge-base: {condition: service_healthy}, m10-scorer: {condition: service_healthy}}
     networks: [internal]
 
   m10-scorer:
     build: {context: ., dockerfile: docker/m10-scorer.Dockerfile}
-    ports: ["8010:8010"]
     networks: [internal]
 
   m11-verdict:
     build: {context: ., dockerfile: docker/m11-verdict.Dockerfile}
-    ports: ["8011:8011"]
     environment: {VERDICT_CONFIG_PATH: /app/config/verdict_rules.yaml}
     networks: [internal]
 
   m12-guardrails:
     build: {context: ., dockerfile: docker/m12-guardrails.Dockerfile}
-    ports: ["8012:8012"]
     depends_on: {m11-verdict: {condition: service_healthy}}
     networks: [internal]
 
   m13-agenticops:
     build: {context: ., dockerfile: docker/m13-agenticops.Dockerfile}
-    ports: ["8013:8013"]
     depends_on: {postgres: {condition: service_healthy}}
     environment:
       DATABASE_URL: "postgresql+psycopg://idea_validator:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/idea_validator"

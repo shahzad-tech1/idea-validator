@@ -20,8 +20,16 @@ def test_ingestion_is_idempotent_and_has_three_sources() -> None:
 
 def test_chunking_is_deterministic_and_retrieval_cites_stable_card() -> None:
     assert chunk_text("one two three", size=2) == ("one two", "three")
-    store = CardStore(); store.ingest([RawRecord("github", "1", "https://github.test/1", "Automation", "workflow automation for teams")])
+    store = CardStore()
+    store.ingest([RawRecord("github", "1", "https://github.test/1", "Automation", "workflow automation for teams")])
     hits = HybridRetriever(store).search("workflow automation", top_k=1, source="github")
     assert len(hits) == 1
     assert hits[0].evidence.card_id == hits[0].card.card_id
     assert hits[0].evidence.url == hits[0].card.url
+
+
+def test_retrieval_matches_punctuation_and_plural_variants() -> None:
+    store = CardStore()
+    store.ingest([RawRecord("github", "1", "https://github.test/1", "Student tools", "A tool for student teams.")])
+    assert len(HybridRetriever(store).search("students")) == 1
+    assert len(HybridRetriever(store).search("teams")) == 1

@@ -10,16 +10,24 @@ import json
 import logging
 import os
 from typing import Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 
+from services.agentic.guardrails import verify_claim
 from services.m2_backend.repositories.memory import MemoryRepository
+from services.m2_backend.repositories.sql import SqlRepository, VersionConflict
 from services.shared.schemas import (
     AuthResponse,
+    ChallengeEvaluation,
+    ChallengeRequest,
+    IdeaRevision,
     ProfileUpdate,
     RunResponse,
     StudentProfile,
+    VerdictInput,
+    VerdictOutput,
+    WhatIfRequest,
     WorkflowRequest,
     WorkflowResult,
 )
@@ -36,10 +44,23 @@ def _verify(password: str, stored: str) -> bool:
     return hmac.compare_digest(_password(password, raw[:16]), stored)
 
 
+def token_secret(secret: str | None = None) -> str:
+    secret_value = secret if secret is not None else os.getenv("API_TOKEN_SECRET", "")
+    if os.getenv("APP_ENV", "").strip().lower() == "production":
+        if (len(secret_value.strip()) < 32 or secret_value.strip().lower() in {
+            "local-development-only", "change-me", "changeme", "secret", "password",
+        }):
+            raise RuntimeError("API_TOKEN_SECRET must be a non-default secret of at least 32 characters in production")
+    elif not secret_value:
+        secret_value = "local-development-only"
+    return secret_value
+
+
 class BackendService:
-    def __init__(self, repository: MemoryRepository | None = None, secret: str | None = None) -> None:
-        self.repository = repository or MemoryRepository()
-        secret_value = secret or os.getenv("API_TOKEN_SECRET") or "local-development-only"
+    def __init__(self, repository: SqlRepository | None = None, secret: str | None = None) -> None:
+        secret_value = token_secret(secret)
+        database_url = os.getenv("DATABASE_URL")
+        self.repository = repository or (SqlRepository(database_url) if database_url else MemoryRepository())
         self.secret = secret_value.encode()
 
     def _token(self, user_id: str) -> str:
@@ -49,21 +70,19 @@ class BackendService:
     def authenticate(self, token: str) -> str:
         user_id, _, signature = token.partition(".")
         expected = hmac.new(self.secret, user_id.encode(), hashlib.sha256).hexdigest()
-        if not user_id or not hmac.compare_digest(signature, expected) or user_id not in self.repository.accounts:
+        if not user_id or not hmac.compare_digest(signature, expected) or not self.repository.has_account(user_id):
             raise ValueError("invalid authentication token")
         return user_id
 
     def register(self, email: str, password: str) -> AuthResponse:
-        if self.repository.account_by_email(email):
-            raise ValueError("email is already registered")
         account = self.repository.save_account(email, _password(password))
-        return AuthResponse(user_id=account.user_id, token=self._token(account.user_id))
+        return AuthResponse(user_id=str(account.id), token=self._token(str(account.id)))
 
     def login(self, email: str, password: str) -> AuthResponse:
         account = self.repository.account_by_email(email)
         if not account or not _verify(password, account.password_hash):
             raise ValueError("invalid email or password")
-        return AuthResponse(user_id=account.user_id, token=self._token(account.user_id))
+        return AuthResponse(user_id=str(account.id), token=self._token(str(account.id)))
 
     def profile(self, user_id: str) -> StudentProfile:
         return self.repository.profile(user_id)
@@ -92,12 +111,16 @@ class BackendService:
                             if event.get("run_id") != run_id:
                                 raise ValueError("mismatched orchestration run")
                             if event.get("event") == "completed":
-                                run.result = WorkflowResult.model_validate(event["result"])
+                                result = WorkflowResult.model_validate(event["result"])
+                                self.repository.save_results(run, result, request.profile)
+                                run.result = result
                                 run.status = "completed"
                             elif event.get("event") == "failed":
                                 run.status = "failed"
                                 run.error = event["message"]
                             self.repository.event(run_id, event)
+                            if run.status in ("completed", "failed"):
+                                break
                         if run.status not in ("completed", "failed"):
                             raise ValueError("orchestrator stream ended without a result")
         except Exception:
@@ -106,3 +129,55 @@ class BackendService:
             run.error = "Workflow could not complete. Check the internal services and retry."
             self.repository.event(run_id, {"event": "failed", "run_id": run_id, "step_id": 999,
                                           "agent": "gateway", "status": "failed", "cost_usd": 0.0, "message": run.error})
+
+    async def revise(self, user_id: str, idea_id: UUID, change: ChallengeRequest | WhatIfRequest) -> IdeaRevision:
+        history = self.repository.history(user_id, idea_id)
+        latest = history.versions[-1] if history.versions else None
+        if not latest or latest.version != change.base_version:
+            raise VersionConflict("The idea has changed. Reload its history.")
+        base = latest.verdict
+        if base is None or history.profile is None:
+            raise VersionConflict("The original workflow context is unavailable for this version.")
+        payload = VerdictInput(idea_id=str(idea_id), version=latest.version + 1, run_id=base.run_id,
+                               profile=history.profile, profile_version=base.profile_version,
+                               rubric_version=base.rubric_version, scores=base.scores)
+        kind: Literal["challenge", "whatif"]
+        if isinstance(change, ChallengeRequest):
+            kind = "challenge"
+            quotes = {e.evidence_id: e.quote for e in history.evidence}
+            claim = change.claim.strip()
+            check = verify_claim(claim, change.evidence_ids, quotes.get)
+            if not claim or not check.supported:
+                raise ValueError(check.reason or "Enter a claim to challenge.")
+            # An existing citation alone does not substantiate an objection.
+            # Until a semantic critic is available, accept only an exact excerpt.
+            if not any(claim.casefold() in quotes[eid].casefold() for eid in change.evidence_ids):
+                raise ValueError("The objection must quote its supporting evidence exactly.")
+            previous = [r.change for r in history.versions if isinstance(r.change, ChallengeRequest)
+                        and r.change.dimension == change.dimension]
+            if any(c.claim.strip().casefold() == claim.casefold() and set(c.evidence_ids) == set(change.evidence_ids)
+                   for c in previous):
+                raise VersionConflict("This objection has already been applied.")
+            body = ChallengeEvaluation(payload=payload, objection=change, previous_count=len(previous)).model_dump(mode="json")
+        else:
+            kind = "whatif"
+            score = next(s for s in payload.scores if s.dimension == change.dimension)
+            if score.score == change.new_score:
+                raise ValueError("Choose a score different from the current score.")
+            score.score = change.new_score
+            body = payload.model_dump(mode="json")
+        url = os.getenv("M11_URL", "http://m11-verdict:8011").rstrip("/")
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(f"{url}/{kind}", json=body)
+            response.raise_for_status()
+        try:
+            verdict = VerdictOutput.model_validate(response.json())
+            if ((verdict.idea_id, verdict.version, verdict.run_id, verdict.rubric_version, verdict.profile_version)
+                    != (payload.idea_id, payload.version, payload.run_id, payload.rubric_version, payload.profile_version)
+                    or {s.dimension for s in verdict.scores} != {s.dimension for s in payload.scores}):
+                raise ValueError("Mismatched revision")
+        except ValueError as exc:
+            raise httpx.DecodingError("Invalid verdict response") from exc
+        revision = IdeaRevision(version=verdict.version, kind=kind, label=verdict.verdict.value, verdict=verdict, change=change)
+        self.repository.append_revision(idea_id, revision)
+        return revision

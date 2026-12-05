@@ -25,6 +25,25 @@ hosted CI, branch protection, release approval, and tag creation therefore remai
 ## Release decision
 
 T15 is not release-complete. A release PR from `dev` to `main` must wait for the
-missing live E2E flow, peer approval, required hosted checks, signed contribution
-table, and accessible WrittenByAli destination repository. No merge, tag, or
-fabricated screenshot was created.
+missing live E2E flow, peer approval, passing hosted checks, and signed contribution
+table.
+
+## Hosted readiness audit (2026-12-04)
+
+GitHub reports that `dev` (`c4145db`) is one commit behind `main` (`ba30980`)
+with zero commits ahead. The earlier PR [#22](https://github.com/shahzad-tech1/idea-validator/pull/22)
+was merged into `main`. No `v1.0.0` tag or hosted release exists.
+
+The workflow candidate [#29](https://github.com/shahzad-tech1/idea-validator/pull/29)
+targets `dev`. It has a conflict-free merge result, remains a draft, and awaits
+the requested review from `WrittenByAli`. The candidate's
+[GitHub Actions run](https://github.com/shahzad-tech1/idea-validator/actions/runs/47206344476)
+failed. The checked-out candidate passed 160 local Python tests and both artifact
+audits. Repository-wide Ruff and Mypy still fail.
+
+Before opening a new `dev` to `main` PR, integrate the reviewed task changes into
+`dev`, verify the hosted checks and branch protections, complete the
+[evidence index](README.md), and reconcile the
+[contribution table](../CONTRIBUTIONS.md) with the final history so both students
+can sign it. Both students must approve the release before tagging the merged
+`main` commit.

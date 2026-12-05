@@ -11,6 +11,9 @@ h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); }
 .eyebrow { color: #b45d3c; font-size: .76rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
 .muted { color: #66716e; line-height: 1.6; max-width: 55ch; }
 .api-status { background: #e3e8df; border-radius: 999px; color: #52605b; font-size: .8rem; padding: .5rem .75rem; }
+.comparison-table table { border-collapse: collapse; min-width: 100%; text-align: left; }
+.comparison-table th, .comparison-table td { border-bottom: 1px solid #eef1ec; min-width: 9rem; padding: .7rem; }
+.comparison-table thead { background: #f0f3ee; }
 .card { background: #fff; border: 1px solid #dfe4dc; border-radius: 20px; box-shadow: 0 16px 45px #263d3412; padding: clamp(1.25rem, 4vw, 3rem); }
 .hero-card { min-height: 330px; display: flex; flex-direction: column; align-items: start; justify-content: center; }
 .form-card { display: flex; flex-direction: column; gap: .8rem; max-width: 640px; width: 100%; }

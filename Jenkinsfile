@@ -13,8 +13,9 @@ pipeline {
     }
 
     environment {
-        IMAGE_TAG = "${env.GIT_COMMIT ?: ''}"
         KUBECONFIG_CREDENTIALS = 'idea-validator-kubeconfig'
+        QUALITY_VENV = "${WORKSPACE}/.venv/jenkins"
+        PATH = "${QUALITY_VENV}/bin:${env.PATH}"
     }
 
     stages {
@@ -22,9 +23,16 @@ pipeline {
             steps {
                 checkout scm
                 script {
-                    env.IMAGE_TAG = env.GIT_COMMIT
-                    currentBuild.description = "commit ${env.GIT_COMMIT}"
+                    env.IMAGE_TAG = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                    currentBuild.description = "commit ${env.IMAGE_TAG}"
                 }
+            }
+        }
+
+        stage('Install Python quality dependencies') {
+            steps {
+                sh 'python3 -m venv "$QUALITY_VENV"'
+                sh 'python -m pip install -r requirements.txt -r requirements-quality.txt'
             }
         }
 
@@ -35,12 +43,12 @@ pipeline {
                 stage('Unit tests') { steps { sh 'pytest -q tests/unit' } }
                 stage('Contract tests') { steps { sh 'pytest -q tests/contract' } }
                 stage('Retrieval quality') {
-                    steps { sh 'python eval/retrieval_gate.py --cases eval/retrieval_cases.jsonl --min-recall-at-k 0.80 --min-citation-rate 0.95' }
+                    steps { sh 'python eval/retrieval_gate.py --cases eval/retrieval_cases.jsonl --min-recall-at-k 0.80 --min-citation-rate 0.95 --output "eval/results/jenkins-${BUILD_NUMBER}/retrieval.json"' }
                 }
                 stage('Behavior and AgenticOps') {
                     steps {
                         sh 'pytest -q tests/integration tests/security tests/eval tests/e2e'
-                        sh 'python eval/agenticops_eval.py --cases tests/eval/replay_cases.json --output eval/results/jenkins-agenticops.json'
+                        sh 'python eval/agenticops_eval.py --cases tests/eval/replay_cases.json --output "eval/results/jenkins-${BUILD_NUMBER}/agenticops.json"'
                     }
                 }
                 stage('Manifest invariants') { steps { sh 'pytest -q tests/integration/test_k8s_manifests.py' } }
@@ -92,6 +100,7 @@ pipeline {
                             sh './scripts/ci/deploy.sh "${IMAGE_TAG}"'
                         }
                     } catch (err) {
+                        echo 'Deployment failed. Attempting Kubernetes rollback.'
                         withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
                             sh './scripts/ci/rollback.sh'
                         }
@@ -126,6 +135,9 @@ pipeline {
     }
 
     post {
+        always {
+            archiveArtifacts artifacts: "eval/results/jenkins-${env.BUILD_NUMBER}/*.json", fingerprint: true, allowEmptyArchive: true
+        }
         failure { echo 'Pipeline failed; no failed build may be promoted.' }
     }
 }

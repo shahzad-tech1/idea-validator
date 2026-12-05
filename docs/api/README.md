@@ -81,8 +81,22 @@ M13 exposes `POST /trace`, `GET /runs/{run_id}/trace`,
 `POST/GET /registry/prompts`, `POST /drift`, and `GET /dashboard`. The trace
 contract records cost, latency, tokens, retries, cache hits, errors, and
 `rubric_version`; the dashboard returns aggregate metrics without raw prompt
-or tool payloads. The public gateway does not yet proxy `/ops/dashboard`; use
-the internal M13 route during local evaluation.
+or tool payloads. The public gateway does not proxy `/ops/dashboard`: its
+global run identifiers and metrics require operator authorization, which the
+gateway does not currently implement. Do not expose M13 to untrusted networks:
+its endpoints do not authenticate callers. Compose keeps port 8013 on the
+internal network only. Kubernetes uses a ClusterIP, but neither restriction
+authenticates callers inside the cluster or Compose network.
+
+To enable the dashboard safely, an administrator must first provision trusted
+operator identities through a server-controlled role or external identity provider;
+registration and profile updates must not grant that role. The gateway should
+authenticate the session, check the operator role on every dashboard request,
+and proxy to a network-restricted M13 service. Direct M13 access must also be
+restricted, including trace, registry, budget, and drift endpoints. Verify missing
+and ordinary-user credentials are denied, operator access succeeds, and role
+revocation takes effect. No operator identity or provisioning mechanism is
+currently defined, so the public dashboard route remains unavailable.
 
 ## T04 gateway behavior
 
@@ -92,7 +106,9 @@ is delegated through the `services/m2_backend` service and repository layers.
 
 Authentication uses `Authorization: Bearer <token>`. Passwords are stored as
 PBKDF2-SHA256 hashes and tokens are HMAC-signed for the local gateway adapter;
-production deployments must set `API_TOKEN_SECRET` to a managed secret.
+production deployments must set `APP_ENV=production` and `API_TOKEN_SECRET` to
+a managed, random secret of at least 32 characters. Startup rejects missing,
+short, and known default secrets in production.
 
 `PUT /profile` is a full replacement request. A successful update increments
 `profile_version`, so callers must use the returned profile before starting a

@@ -4,9 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
+from pathlib import Path
+from uuid import UUID
+
+import httpx
 
 from fastapi import (
     APIRouter,
@@ -19,15 +24,20 @@ from fastapi import (
 )
 from fastapi.responses import StreamingResponse
 
-from services.m2_backend.services.backend import BackendService
+from services.m2_backend.services.backend import BackendService, token_secret
+from services.m2_backend.repositories.sql import SqlRepository, VersionConflict
 from services.shared.schemas import (
     AuthCredentials,
     AuthResponse,
+    ChallengeRequest,
+    IdeaHistory,
+    IdeaRevision,
     ProfileUpdate,
     RunAnswer,
     RunDecision,
     RunResponse,
     StudentProfile,
+    WhatIfRequest,
     WorkflowRequest,
 )
 
@@ -49,7 +59,12 @@ class RateLimiter:
         return True
 
 
-service = BackendService()
+database_url = os.getenv("DATABASE_URL")
+if not database_url and os.getenv("APP_ENV", "").strip().lower() == "production":
+    raise RuntimeError("DATABASE_URL is required in production")
+local_dir = Path.cwd() if os.access(Path.cwd(), os.W_OK) else Path.home()
+configured_secret = token_secret()
+service = BackendService(SqlRepository(database_url or f"sqlite:///{local_dir.as_posix()}/idea-validator.sqlite"), secret=configured_secret)
 limiter = RateLimiter()
 router = APIRouter()
 
@@ -183,30 +198,54 @@ async def approve(run_id: str, payload: RunDecision, user_id: str = Depends(curr
 
 @router.get("/ideas")
 async def ideas(user_id: str = Depends(current_user)) -> dict[str, object]:
-    return {"items": [], "total": 0}
+    items = service.repository.ideas(user_id)
+    return {"items": items, "total": len(items)}
 
 
 @router.get("/ideas/{idea_id}/versions")
-async def idea_versions(idea_id: str, user_id: str = Depends(current_user)) -> dict[str, object]:
-    return {"idea_id": idea_id, "versions": []}
+async def idea_versions(idea_id: UUID, user_id: str = Depends(current_user)) -> IdeaHistory:
+    try:
+        return service.repository.history(user_id, idea_id)
+    except LookupError as exc:
+        raise _error("idea_not_found", str(exc), 404) from exc
 
 
-@router.post("/ideas/{idea_id}/challenge", status_code=501)
-async def challenge(idea_id: str, user_id: str = Depends(current_user)) -> dict[str, str]:
-    raise _error("workflow_not_available", "challenge dispatch is provided by T06/T08", status.HTTP_501_NOT_IMPLEMENTED)
+async def _revise(user_id: str, idea_id: UUID, change: ChallengeRequest | WhatIfRequest) -> IdeaRevision:
+    try:
+        return await service.revise(user_id, idea_id, change)
+    except LookupError as exc:
+        raise _error("idea_not_found", str(exc), 404) from exc
+    except VersionConflict as exc:
+        raise _error("version_conflict", str(exc), 409) from exc
+    except ValueError as exc:
+        raise _error("invalid_change", str(exc), 422) from exc
+    except httpx.HTTPError as exc:
+        raise _error("verdict_unavailable", "The verdict service could not evaluate this change.", 502) from exc
 
 
-@router.post("/ideas/{idea_id}/whatif", status_code=501)
-async def what_if(idea_id: str, user_id: str = Depends(current_user)) -> dict[str, str]:
-    raise _error("workflow_not_available", "what-if dispatch is provided by T06/T08", status.HTTP_501_NOT_IMPLEMENTED)
+@router.post("/ideas/{idea_id}/challenge", status_code=201)
+async def challenge(idea_id: UUID, change: ChallengeRequest, user_id: str = Depends(current_user)) -> IdeaRevision:
+    return await _revise(user_id, idea_id, change)
+
+
+@router.post("/ideas/{idea_id}/whatif", status_code=201)
+async def what_if(idea_id: UUID, change: WhatIfRequest, user_id: str = Depends(current_user)) -> IdeaRevision:
+    return await _revise(user_id, idea_id, change)
 
 
 @router.get("/compare")
 async def compare(user_id: str = Depends(current_user), idea_ids: str = "") -> dict[str, object]:
-    ids = [item for item in idea_ids.split(",") if item]
-    return {"idea_ids": ids, "dimensions": []}
+    try:
+        ids = [UUID(item.strip()) for item in idea_ids.split(",")]
+        if len(ids) < 2 or len(set(ids)) != len(ids):
+            raise ValueError
+        return service.repository.compare(user_id, ids)
+    except ValueError as exc:
+        raise _error("invalid_comparison", "Select at least two distinct ideas.", 422) from exc
+    except LookupError as exc:
+        raise _error("idea_not_found", str(exc), 404) from exc
 
 
 @router.get("/metrics")
 async def metrics() -> dict[str, int]:
-    return {"registered_users": len(service.repository.accounts), "active_runs": len(service.repository.runs)}
+    return {"registered_users": service.repository.account_count(), "active_runs": len(service.repository.runs)}

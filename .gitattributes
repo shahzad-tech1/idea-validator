@@ -1,0 +1,8 @@
+# These snapshots and generated splits have byte-level provenance hashes.
+data/kb/*.jsonl text eol=lf
+data/kb/sources.json text eol=lf
+fine_tuning/data/*.jsonl text eol=lf
+fine_tuning/data/*.json text eol=lf
+fine_tuning/data/**/*.jsonl text eol=lf
+fine_tuning/data/**/*.json text eol=lf
+fine_tuning/cases.tsv text eol=lf
