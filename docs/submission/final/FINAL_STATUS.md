@@ -74,8 +74,10 @@ hosted journals are not added to the Git submission package.
 
 ## Git hand-off
 
-The final commit hash and push result are recorded below after the targeted
-files are reviewed and pushed:
+The targeted finalization package was reviewed and pushed as:
 
-- Final commit: **pending final commit**
-- Push: **pending final push**
+- Finalization commit: **`6260283`** (`docs(submission): prepare final T06 handoff`)
+- Push: **successful** to `origin/feat/t06-reviewable-data` at
+  `https://github.com/shahzad-tech1/idea-validator.git`
+- A later status-only correction, if needed, must be recorded as a separate
+  commit; the package commit above is the verified hand-off commit.
