@@ -123,3 +123,64 @@ def test_proposed_rubric_meets_approval_structure_without_approval(tmp_path):
     record.write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="content-bound human approval"):
         validate_rubric_approval(Path("rubrics/rubric-v1-proposed.md"), record)
+
+
+def test_interactive_decision_is_bound_and_defer_writes_nothing(tmp_path):
+    from fine_tuning.dataset import load_reviewed_splits
+
+    for split, key in (("train", "marine conservation"), ("validation", "industrial manufacturing"),
+                       ("test", "astronomy observatory")):
+        (tmp_path / f"{split}.jsonl").write_bytes(jsonl([row(key, f"{split}.example", "supported")]))
+    output = tmp_path / "decisions.jsonl"
+    cmd = [sys.executable, "-m", "fine_tuning.record_review", "--data-dir", str(tmp_path),
+           "--reviews", str(tmp_path / "missing"), "--output", str(output),
+           "--split", "test", "--id", "astronomy observatory"]
+    result = subprocess.run(cmd, input="defer\n", capture_output=True, text=True)
+    assert result.returncode == 0 and not output.exists()
+    result = subprocess.run(cmd, input="accepted\nReviewer\n2026-01-01\nChecked evidence\nrecord-1\n",
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert '"label": "supported"' in result.stdout
+    splits, _ = load_reviewed_splits(tmp_path, output)
+    assert splits["test"][0]["hand_checked"] is True
+    assert splits["train"][0]["hand_checked"] is False
+    assert subprocess.run(cmd, input="rejected\nReviewer\n2026-01-01\nReason\nrecord-2\n",
+                          capture_output=True, text=True).returncode != 0
+
+
+def test_scorer_packet_and_batch_decisions_validate_hashes(tmp_path):
+    from fine_tuning.dataset import load_reviewed_splits
+
+    items = [row("marine conservation", "ocean.example", "supported"),
+             row("classroom learning", "school.example", "supported")]
+    answer = {"scores": [{"dimension": str(i), "score": i, "checks": ["check"],
+                           "evidence_ids": ["evidence"]} for i in range(6)], "extra": "preserved"}
+    items[0]["messages"][-1]["content"] = json.dumps(answer)
+    from hashlib import sha256
+    from fine_tuning.dataset import canonical
+    items[0]["content_sha256"] = sha256(canonical(items[0]["messages"]).encode()).hexdigest()
+    for split, rows in {"train": items,
+                        "validation": [row("industrial manufacturing", "factory.example", "supported")],
+                        "test": [row("astronomy observatory", "stars.example", "supported")]}.items():
+        (tmp_path / f"{split}.jsonl").write_bytes(jsonl(rows))
+    worksheet = markdown(export(items, "train"), "train", Path("rubric"), "anchors").decode()
+    assert worksheet.count("Check score, reason, confidence, checks and cited evidence") == 6
+    assert '"checks"' in worksheet and '"extra": "preserved"' in worksheet
+    packet = tmp_path / "packet.jsonl"
+    packet.write_bytes(jsonl(export(items, "train")))
+    output = tmp_path / "reviews.jsonl"
+    cmd = [sys.executable, "-m", "fine_tuning.record_review", "--data-dir", str(tmp_path),
+           "--reviews", str(tmp_path / "missing"), "--output", str(output),
+           "--split", "train", "--packet", str(packet)]
+    bad = export(items, "train")
+    bad[1]["content_sha256"] = "0" * 64
+    packet.write_bytes(jsonl(bad))
+    result = subprocess.run(cmd, input="", capture_output=True, text=True)
+    assert result.returncode != 0 and "stale" in result.stderr and not output.exists()
+    packet.write_bytes(jsonl(export(items, "train")))
+    result = subprocess.run(cmd, input="accepted\nReviewer\n2026-01-01\nChecked\nfixture\ncorrect\n",
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    splits, _ = load_reviewed_splits(tmp_path, output)
+    assert [r["hand_checked"] for r in splits["train"]] == [True, False]
+    assert splits["test"][0]["hand_checked"] is False

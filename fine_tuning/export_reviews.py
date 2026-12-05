@@ -72,7 +72,7 @@ def markdown(rows: list[dict], split: str, rubric_path: Path, rubric: str) -> by
     lines = [f"# Human review packet: {split}", "",
              "Drafts only. A packet is not a review or approval. Inspect each source "
              "and the exact excerpt, then evaluate every reason, citation, score and confidence.",
-             "", "Accept only a correct answer; reject an incorrect answer; correct in a new "
+             "", "Accept only a correct answer; reject an incorrect answer; defer unresolved items; correct in a new "
              "dataset copy and review the new content hash. See fine_tuning/HUMAN_REVIEW.md.",
              "", "A zero-confidence, uncited score can represent abstention, not a low score. "
              "If anchors are absent or inadequate, do not invent them.", "",
@@ -82,8 +82,18 @@ def markdown(rows: list[dict], split: str, rubric_path: Path, rubric: str) -> by
             "example_id", "content_sha256", "origin", "rubric_version", "reviewed",
             "review_decision", "selection_tags")}, indent=2, ensure_ascii=False)), "",
             "### Input and source evidence", "", block(json.dumps(row["input"], indent=2, ensure_ascii=False)), "",
-            "### Proposed answer: scores, reasons and citations", "",
-            block(json.dumps(row["proposed_answer"], indent=2, ensure_ascii=False)), "",
+            "### Proposed answer: scores, checks and citations", ""])
+        answer = row["proposed_answer"]
+        if isinstance(answer.get("scores"), list):
+            for index, score in enumerate(answer["scores"], 1):
+                lines.extend([f"#### Score {index}", "",
+                              block(json.dumps(score, indent=2, ensure_ascii=False)), "",
+                              "Check score, reason, confidence, checks and cited evidence: __________", ""])
+            remainder = {key: value for key, value in answer.items() if key != "scores"}
+            lines.extend(["#### Other answer fields", "", block(json.dumps(remainder, indent=2, ensure_ascii=False)), ""])
+        else:
+            lines.extend([block(json.dumps(answer, indent=2, ensure_ascii=False)), ""])
+        lines.extend([
             "Decision: __________  Reviewer: __________  Date: __________", "",
             "Reason / corrections / attestation reference: ____________________", ""])
     return ("\n".join(lines) + "\n").encode("utf-8")

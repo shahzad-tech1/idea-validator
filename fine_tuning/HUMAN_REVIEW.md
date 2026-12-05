@@ -84,3 +84,31 @@ Without a limit, examples retain dataset order. A limit greedily balances observ
 A human records one JSON object per line in the separate reviews file, with `example_id`, `content_sha256` copied from the current packet, `reviewer_kind` (`human`), `reviewer`, `note`, `decision` (`accepted` or `rejected`), `reviewed_on` (YYYY-MM-DD), and `attestation_ref` pointing to a real, independently verifiable record. Do not invent values. There can be at most one current record per example ID across the three splits. The loader rejects stale, duplicate or unknown records, ignores embedded review flags, and checks that the attestation reference is nonempty; it cannot verify the person, attestation or reasoning. A rejection is not an acceptance. Re-run the audit and export with `--reviews` pointing to this file to see the recorded state.
 
 Review gates and dataset requirements are defined by the training and evaluation commands, not by packet size. Official evaluation requires accepted human reviews for every test example. Training's rubric approval is a separate exact-file-hash attestation; accepting individual labels does not approve the rubric.
+
+### Record a decision interactively
+
+After reviewing a packet, use the exact dataset and example ID. This offline
+command shows the complete proposed answer and evidence again, asks for the
+actual decision and attestation, and writes a new complete review file without
+overwriting the previous one. `defer` writes nothing. Use the new file as
+`--reviews` for the next item; include all split decisions in that one current
+file. Keep test decisions separate in your review process and never select test
+examples for training.
+
+```powershell
+python -m fine_tuning.record_review --data-dir PATH/TO/DATA --reviews PATH/TO/CURRENT.jsonl --output PATH/TO/NEXT.jsonl --split train --id EXAMPLE_ID
+```
+
+For several items, export a JSONL packet for one split and pass it with
+`--packet PATH/TO/PACKET.jsonl` instead of `--id`. The command validates every
+ID, split, current review state and content hash before asking for decisions;
+it displays the current dataset content rather than trusting packet text. Each
+accepted or rejected item still requires the actual reviewer, date, reason and
+attestation reference. `correct` and `defer` record nothing. The new review
+file is written only after all prompts complete, so an interrupted or invalid
+session must be restarted. A packet is not itself a review record.
+
+For a correction, use `correct_draft` above, audit the complete new dataset,
+export the changed example again, and record a fresh decision against its new
+hash. A correction itself is not an acceptance. The same command supports
+`--split test` for actual held-out labels; it does not generate labels or reviews.
