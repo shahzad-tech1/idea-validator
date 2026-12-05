@@ -18,6 +18,11 @@ def client():
     return test_client
 
 
+def patch_state(monkeypatch, name, value):
+    """Patch Starlette State through its backing mapping for pytest 9+."""
+    monkeypatch.setitem(m10.app.state._state, name, value)
+
+
 def response():
     return {
         "scores": [
@@ -68,10 +73,8 @@ def test_invalid_local_output_retries_then_uses_fallback(client, monkeypatch):
         calls.append(payload.idea)
         return "not json"
 
-    monkeypatch.setattr(m10.app.state, "local_provider", local)
-    monkeypatch.setattr(
-        m10.app.state, "hosted_provider", lambda payload: json.dumps(response())
-    )
+    patch_state(monkeypatch, "local_provider", local)
+    patch_state(monkeypatch, "hosted_provider", lambda payload: json.dumps(response()))
     result = client.post("/score", json=request())
     assert result.status_code == 200
     assert result.json()["fallback_used"] is True
@@ -80,7 +83,7 @@ def test_invalid_local_output_retries_then_uses_fallback(client, monkeypatch):
 
 def test_local_retry_recovers(client, monkeypatch):
     calls = iter(["invalid", json.dumps(response())])
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: next(calls))
+    patch_state(monkeypatch, "local_provider", lambda payload: next(calls))
     result = client.post("/score", json=request())
     assert result.status_code == 200
     assert result.json()["fallback_used"] is False
@@ -114,13 +117,13 @@ def test_rejects_invalid_fallback(client, monkeypatch, change):
         bad["scores"][-1]["dimension"] = bad["scores"][0]["dimension"]
     else:
         bad["scores"][0]["rubric_version"] = "wrong"
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: bad)
-    monkeypatch.setattr(m10.app.state, "hosted_provider", lambda payload: bad)
+    patch_state(monkeypatch, "local_provider", lambda payload: bad)
+    patch_state(monkeypatch, "hosted_provider", lambda payload: bad)
     assert client.post("/score", json=request()).status_code == 503
 
 
 def test_unconfigured_providers_and_invalid_request(client, monkeypatch):
-    monkeypatch.setattr(m10.app.state, "local_provider", m10.LocalModel(None))
+    patch_state(monkeypatch, "local_provider", m10.LocalModel(None))
     assert client.post("/score", json=request()).status_code == 503
     assert client.post("/score", json={}).status_code == 422
     assert client.get("/ready").status_code == 503
@@ -132,15 +135,15 @@ def test_readiness_requires_local_model_artifacts_or_hosted_fallback(
     model_dir = tmp_path / "model"
     model_dir.mkdir()
     (model_dir / "config.json").write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(m10.app.state, "local_provider", m10.LocalModel(str(model_dir)))
-    monkeypatch.setattr(m10.app.state, "hosted_provider", None)
+    patch_state(monkeypatch, "local_provider", m10.LocalModel(str(model_dir)))
+    patch_state(monkeypatch, "hosted_provider", None)
     assert client.get("/ready").status_code == 503
 
     (model_dir / "model.safetensors").write_bytes(b"fixture")
     assert client.get("/ready").status_code == 200
 
-    monkeypatch.setattr(m10.app.state, "local_provider", m10.LocalModel(None))
-    monkeypatch.setattr(m10.app.state, "hosted_provider", lambda payload: response())
+    patch_state(monkeypatch, "local_provider", m10.LocalModel(None))
+    patch_state(monkeypatch, "hosted_provider", lambda payload: response())
     assert client.get("/ready").status_code == 200
 
 
@@ -250,10 +253,8 @@ def test_configured_hosted_http_fallback(client, monkeypatch):
             return mocked.post(url, **kwargs)
 
     monkeypatch.setattr(m10.httpx, "post", post)
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: "invalid")
-    monkeypatch.setattr(
-        m10.app.state, "hosted_provider", m10.configured_hosted_provider()
-    )
+    patch_state(monkeypatch, "local_provider", lambda payload: "invalid")
+    patch_state(monkeypatch, "hosted_provider", m10.configured_hosted_provider())
     result = client.post("/score", json=request())
     assert result.status_code == 200
     assert result.json()["fallback_used"] is True
@@ -278,9 +279,9 @@ def test_hosted_http_failure_returns_503(client, monkeypatch, failure):
             return mocked.post(url, **kwargs)
 
     monkeypatch.setattr(m10.httpx, "post", post)
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: "invalid")
-    monkeypatch.setattr(
-        m10.app.state,
+    patch_state(monkeypatch, "local_provider", lambda payload: "invalid")
+    patch_state(
+        monkeypatch,
         "hosted_provider",
         m10.HostedModel("https://provider.example", "model", "key"),
     )
