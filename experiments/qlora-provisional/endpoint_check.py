@@ -15,4 +15,9 @@ row = json.loads(Path('.tmp-t06-draft/validation.jsonl').read_text(encoding='utf
 payload = json.loads(row['messages'][1]['content'])
 with TestClient(m10.app) as client:
     result = client.post('/score', json=payload)
-    print(json.dumps({'status': result.status_code, 'response': result.json()}, ensure_ascii=False))
+    record = {'status': result.status_code, 'request': payload, 'response': result.json()}
+    output = Path('models/artifacts/provisional-qlora-20261205/endpoint-response.json')
+    with output.open('x', encoding='utf-8') as stream:
+        json.dump(record, stream, ensure_ascii=False, indent=2)
+        stream.write('\n')
+    print(json.dumps(record, ensure_ascii=False))

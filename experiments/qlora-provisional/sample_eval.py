@@ -1,4 +1,4 @@
-"""Evaluate the existing adapter on three unchanged held-out examples."""
+"""Evaluate the existing adapter on three unchanged validation examples."""
 import json
 import os
 from pathlib import Path
@@ -10,7 +10,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 base = 'models/Qwen2.5-1.5B-Instruct'
 adapter = '.tmp-t06-provisional-qlora-v2/adapter'
-rows = [json.loads(x) for x in Path('.tmp-t06-draft/test.jsonl').read_text(encoding='utf-8').splitlines()][:3]
+rows = [json.loads(x) for x in Path('.tmp-t06-draft/validation.jsonl').read_text(encoding='utf-8').splitlines()][:3]
 t = AutoTokenizer.from_pretrained(base, local_files_only=True)
 m = AutoModelForCausalLM.from_pretrained(base, local_files_only=True, device_map='auto', use_kernels=False)
 m = PeftModel.from_pretrained(m, adapter).eval()
