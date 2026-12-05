@@ -1,0 +1,779 @@
+[
+  {
+    "case": "student_team",
+    "query": "What opportunities exist for helping university students find compatible teammates for course projects?",
+    "original": {
+      "query": "What opportunities exist for helping university students find compatible teammates for course projects?",
+      "results": [
+        {
+          "evidence_id": "a37ac3401f1452c38363d39a#0d029af8843fe108",
+          "card_id": "a37ac3401f1452c38363d39a",
+          "quote": "anu0012/awesome-computer-science-opportunities. An awesome list of events and fellowship opportunities for Computer Science students",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/anu0012/awesome-computer-science-opportunities",
+          "retrieved_at": "2026-12-05T22:19:16.935369Z"
+        },
+        {
+          "evidence_id": "4a1099adb533ce828456a200#29d1af869c636b17",
+          "card_id": "4a1099adb533ce828456a200",
+          "quote": "trifectatechfoundation/teach-rs. A modular, reusable university course for Rust",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/trifectatechfoundation/teach-rs",
+          "retrieved_at": "2026-12-05T22:19:16.937152Z"
+        },
+        {
+          "evidence_id": "f7f584730cd78daf119e7ae1#6d0671a973a6a0a0",
+          "card_id": "f7f584730cd78daf119e7ae1",
+          "quote": "ow. Paste any GitHub URL \u2192 interactive architecture map. See how files connect, find what breaks if you change something. No install, no accounts \u2014 runs entirely in your browser.",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/braedonsaunders/codeflow",
+          "retrieved_at": "2026-12-05T22:19:16.924893Z"
+        },
+        {
+          "evidence_id": "316852f6c8199f32ec43bc9d#612e902664fdbda8",
+          "card_id": "316852f6c8199f32ec43bc9d",
+          "quote": "tecladocode/rest-apis-flask-python. Projects and e-book for our course, REST APIs with Flask and Python",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/tecladocode/rest-apis-flask-python",
+          "retrieved_at": "2026-12-05T22:19:16.945569Z"
+        },
+        {
+          "evidence_id": "9bb4580dcd6a6037f297429b#a126a01a3c82e434",
+          "card_id": "9bb4580dcd6a6037f297429b",
+          "quote": "Parallel Universe. Helping developers scale their applications with ease.",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/parallel-universe",
+          "retrieved_at": "2026-12-05T22:19:16.824196Z"
+        },
+        {
+          "evidence_id": "f5c7aedb423841b05c7f4e18#46db63b8ed0665ec",
+          "card_id": "f5c7aedb423841b05c7f4e18",
+          "quote": "brootware/awesome-cyber-security-university. \ud83c\udf93 Because Education should be free. Contributions welcome! \ud83d\udd75\ufe0f",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/brootware/awesome-cyber-security-university",
+          "retrieved_at": "2026-12-05T22:19:16.936338Z"
+        },
+        {
+          "evidence_id": "7470c6a1228d288ae8681d66#6deb48fa9cd47774",
+          "card_id": "7470c6a1228d288ae8681d66",
+          "quote": "tildearrow/furnace. a multi-system chiptune tracker compatible with DefleMask modules",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/tildearrow/furnace",
+          "retrieved_at": "2026-12-05T22:19:16.975184Z"
+        },
+        {
+          "evidence_id": "3cbdf059cd2f78a579f315c1#009b671ddd598289",
+          "card_id": "3cbdf059cd2f78a579f315c1",
+          "quote": "muety/wakapi. \ud83d\udcca A minimalist, self-hosted WakaTime-compatible backend for coding statistics",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/muety/wakapi",
+          "retrieved_at": "2026-12-05T22:19:16.962158Z"
+        },
+        {
+          "evidence_id": "6215a439d577e03b274eaff3#333dbf4be97202ae",
+          "card_id": "6215a439d577e03b274eaff3",
+          "quote": "projectM - Cross-platform Music Visualization Library. Open-source and Milkdrop-compatible.",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/projectM-visualizer/projectm",
+          "retrieved_at": "2026-12-05T22:19:16.973786Z"
+        },
+        {
+          "evidence_id": "a933393020c629df13bc6315#aef6ab4224bfb29e",
+          "card_id": "a933393020c629df13bc6315",
+          "quote": "WenchaoD/FSCalendar. A fully customizable iOS calendar library, compatible with Objective-C and Swift",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/WenchaoD/FSCalendar",
+          "retrieved_at": "2026-12-05T22:19:16.979255Z"
+        }
+      ],
+      "total_found": 77
+    },
+    "conservative": {
+      "query": "What opportunities exist for helping university students find compatible teammates for course projects?",
+      "results": [],
+      "total_found": 0
+    },
+    "completed": {
+      "query": "What opportunities exist for helping university students find compatible teammates for course projects?",
+      "results": [
+        {
+          "evidence_id": "6a2328537294050c39ff1a22#856bd1fbe83f45bf",
+          "card_id": "6a2328537294050c39ff1a22",
+          "quote": "School & university students working together on projects - the way forward?",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=6299255",
+          "retrieved_at": "2026-12-05T22:19:17.865000Z",
+          "semantic_similarity": 0.5876902341842651
+        },
+        {
+          "evidence_id": "f8eca19696a2acf6889f2b4c#ec6fba3fe360f0ff",
+          "card_id": "f8eca19696a2acf6889f2b4c",
+          "quote": "You will be also able to see and comment on other teams work. We will ask a group of area experts and experienced entrepreneurs to help and mentor a select group of projects.<p>This gives a chance for thousands of people around the world to form groups, come up with new ideas, an",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=3692453",
+          "retrieved_at": "2026-12-05T22:19:17.872673Z",
+          "semantic_similarity": 0.5043960809707642
+        }
+      ],
+      "total_found": 2
+    },
+    "latency_seconds": 0.9335654259994044,
+    "assessment_status": "requires independent relevance labeling"
+  },
+  {
+    "case": "passwords",
+    "query": "A self hosted password manager for small business teams",
+    "original": {
+      "query": "A self hosted password manager for small business teams",
+      "results": [
+        {
+          "evidence_id": "143bf932a4db00432e7a3165#4c32c9c8a075a9e1",
+          "card_id": "143bf932a4db00432e7a3165",
+          "quote": "bolt_api. Passbolt Community Edition (CE) API. The JSON API for the open source password manager for teams!",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/passbolt/passbolt_api",
+          "retrieved_at": "2026-12-05T22:19:19.288301Z"
+        },
+        {
+          "evidence_id": "31e8e7912407fcb7003d8ed2#83f428267e333167",
+          "card_id": "31e8e7912407fcb7003d8ed2",
+          "quote": "Meldium. Simple password & identity management for teams. Acquired by LogMeIn\u2026",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/meldium",
+          "retrieved_at": "2026-12-05T22:19:19.160144Z"
+        },
+        {
+          "evidence_id": "703dd3c8ed611a463d69315d#93133fad927c4b11",
+          "card_id": "703dd3c8ed611a463d69315d",
+          "quote": "Cheetah. Fastest, easiest, and most affordable way for small business owners\u2026",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/cheetah",
+          "retrieved_at": "2026-12-05T22:19:19.159659Z"
+        },
+        {
+          "evidence_id": "e6a7e103ef5db0706ba2c5da#6ccc1abbffaca944",
+          "card_id": "e6a7e103ef5db0706ba2c5da",
+          "quote": "off-management-application. Simple yet powerful absence management software for small and medium size business (community edition)",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/timeoff-management/timeoff-management-application",
+          "retrieved_at": "2026-12-05T22:19:19.319606Z"
+        },
+        {
+          "evidence_id": "44056a99b245a093c678c01c#effd7186d1e8e992",
+          "card_id": "44056a99b245a093c678c01c",
+          "quote": "blackcandy-org/blackcandy. A self hosted music streaming server",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/blackcandy-org/blackcandy",
+          "retrieved_at": "2026-12-05T22:19:19.301970Z"
+        },
+        {
+          "evidence_id": "fa4738fdea17e8737ea343c0#607891967bd782c0",
+          "card_id": "fa4738fdea17e8737ea343c0",
+          "quote": "Tabby \u2013 A self-hosted GitHub Copilot. Show HN: Tabby \u2013 A self-hosted GitHub Copilot",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=35470915",
+          "retrieved_at": "2026-12-05T22:19:19.212803Z"
+        },
+        {
+          "evidence_id": "6ad217001e0fc222767f726b#366e1ae0ed620443",
+          "card_id": "6ad217001e0fc222767f726b",
+          "quote": "Self-hosted offline Internet from your browsing history. Show HN: Self-hosted offline Internet from your browsing history",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=25059554",
+          "retrieved_at": "2026-12-05T22:19:19.230795Z"
+        },
+        {
+          "evidence_id": "02c9bad3ca23dc3370ce606b#8d645635ddcb86a8",
+          "card_id": "02c9bad3ca23dc3370ce606b",
+          "quote": "A searchable list of self-hosted software with screenshots. Show HN: A searchable list of self-hosted software with screenshots",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=21712403",
+          "retrieved_at": "2026-12-05T22:19:19.209411Z"
+        },
+        {
+          "evidence_id": "228006f9afc75ecc27b7d453#c3cd3db09dcf756e",
+          "card_id": "228006f9afc75ecc27b7d453",
+          "quote": "dohsimpson/TaskTrove. TaskTrove is a modern Todo Manager that is fully self-hostable.",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/dohsimpson/TaskTrove",
+          "retrieved_at": "2026-12-05T22:19:19.318576Z"
+        },
+        {
+          "evidence_id": "d378d3c889fcc734fbd02005#f1533d55dd4a0224",
+          "card_id": "d378d3c889fcc734fbd02005",
+          "quote": "Lightspeed \u2013 subsecond, open source, self hosted stream from OBS. Show HN: Lightspeed \u2013 subsecond, open source, self hosted stream from OBS",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=25627673",
+          "retrieved_at": "2026-12-05T22:19:19.248490Z"
+        }
+      ],
+      "total_found": 87
+    },
+    "conservative": {
+      "query": "A self hosted password manager for small business teams",
+      "results": [],
+      "total_found": 0
+    },
+    "completed": {
+      "query": "A self hosted password manager for small business teams",
+      "results": [
+        {
+          "evidence_id": "143bf932a4db00432e7a3165#8e75516ab39ac8ec",
+          "card_id": "143bf932a4db00432e7a3165",
+          "quote": "The JSON API for the open source password manager for teams!",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/passbolt/passbolt_api",
+          "retrieved_at": "2026-12-05T22:19:23.602660Z",
+          "semantic_similarity": 0.7428666353225708
+        },
+        {
+          "evidence_id": "31e8e7912407fcb7003d8ed2#3bd3271daa6d4c55",
+          "card_id": "31e8e7912407fcb7003d8ed2",
+          "quote": "Simple password & identity management for teams. Acquired by LogMeIn\u2026",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/meldium",
+          "retrieved_at": "2026-12-05T22:19:23.509242Z",
+          "semantic_similarity": 0.6852371692657471
+        }
+      ],
+      "total_found": 2
+    },
+    "latency_seconds": 5.794484015999842,
+    "assessment_status": "requires independent relevance labeling"
+  },
+  {
+    "case": "solar",
+    "query": "Solar panel fault detection for commercial rooftop installations",
+    "original": {
+      "query": "Solar panel fault detection for commercial rooftop installations",
+      "results": [
+        {
+          "evidence_id": "5f12b68dbe88d1d487b149e5#240af7975a2f6490",
+          "card_id": "5f12b68dbe88d1d487b149e5",
+          "quote": "Weather API for non-commercial use. Show HN: Weather API for non-commercial use",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=28499910",
+          "retrieved_at": "2026-12-05T22:19:25.453308Z"
+        },
+        {
+          "evidence_id": "0e1716a35e278eab2f3d7a38#8f334f10f6fb438e",
+          "card_id": "0e1716a35e278eab2f3d7a38",
+          "quote": "Screenleap. One-click screen sharing with installation-free viewing on all devices",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/screenleap-inc",
+          "retrieved_at": "2026-12-05T22:19:25.336851Z"
+        },
+        {
+          "evidence_id": "b6e9235fd733caf02c15c232#a930a82d84055abb",
+          "card_id": "b6e9235fd733caf02c15c232",
+          "quote": "$200 Solar Self-Sufficiency Without Your Landlord Noticing. Show HN: $200 Solar Self-Sufficiency Without Your Landlord Noticing",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=14821478",
+          "retrieved_at": "2026-12-05T22:19:25.442372Z"
+        },
+        {
+          "evidence_id": "0a2773efdf3f722f72da4c63#a75ee2bfb4a3c859",
+          "card_id": "0a2773efdf3f722f72da4c63",
+          "quote": "ESQLate \u2013 Build minimum viable admin panels with just SQL. Show HN: ESQLate \u2013 Build minimum viable admin panels with just SQL",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=22073037",
+          "retrieved_at": "2026-12-05T22:19:25.439409Z"
+        },
+        {
+          "evidence_id": "45bb2f1f5d5e29106b54cdb7#5a1b987a5ff0e2cc",
+          "card_id": "45bb2f1f5d5e29106b54cdb7",
+          "quote": "\u795e\u65b9\u4f4d\u3001\u51b2\u715e\u3001\u7eb3\u97f3\u3001\u661f\u5bbf\u3001\u516b\u5b57\u3001\u4e94\u884c\u3001\u5341\u795e\u3001\u5efa\u9664\u5341\u4e8c\u503c\u661f\u3001\u9752\u9f99\u540d\u5802\u7b49\u5341\u4e8c\u795e\u3001\u9ec4\u9053\u9ed1\u9053\u65e5\u53ca\u5409\u51f6\u7b49\u3002lunar is a calendar library for Solar and Chinese Lunar.",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/6tail/lunar-javascript",
+          "retrieved_at": "2026-12-05T22:19:25.523436Z"
+        },
+        {
+          "evidence_id": "3c2063a4b01949ab6fb8c533#b5bf59a1ca79c5a5",
+          "card_id": "3c2063a4b01949ab6fb8c533",
+          "quote": "basic-pitch. A lightweight yet powerful audio-to-MIDI converter with pitch bend detection",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/spotify/basic-pitch",
+          "retrieved_at": "2026-12-05T22:19:25.507882Z"
+        },
+        {
+          "evidence_id": "4c6a55ae4e7aab4022ab28a7#223cb734d5fa73e1",
+          "card_id": "4c6a55ae4e7aab4022ab28a7",
+          "quote": "jplag/JPlag. State-of-the-Art Source Code Plagiarism & Collusion Detection. Check for plagiarism in a set of programs.",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/jplag/JPlag",
+          "retrieved_at": "2026-12-05T22:19:25.485296Z"
+        },
+        {
+          "evidence_id": "3e6fccd2e084b1e261f1ec11#a0420b9fe61d7b07",
+          "card_id": "3e6fccd2e084b1e261f1ec11",
+          "quote": "lexible backend for all your projects \ud83d\udc30 Turn your DB into a headless CMS, admin panels, or apps with a custom UI, instant APIs, auth & more.",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/directus/directus",
+          "retrieved_at": "2026-12-05T22:19:25.530219Z"
+        }
+      ],
+      "total_found": 8
+    },
+    "conservative": {
+      "query": "Solar panel fault detection for commercial rooftop installations",
+      "results": [],
+      "total_found": 0
+    },
+    "completed": {
+      "query": "Solar panel fault detection for commercial rooftop installations",
+      "results": [],
+      "total_found": 0
+    },
+    "latency_seconds": 10.306810441999914,
+    "assessment_status": "requires independent relevance labeling"
+  },
+  {
+    "case": "health",
+    "query": "Remote blood glucose monitoring for patients with diabetes",
+    "original": {
+      "query": "Remote blood glucose monitoring for patients with diabetes",
+      "results": [
+        {
+          "evidence_id": "d63764cf7e0575a3fdd75253#3715934de9afb325",
+          "card_id": "d63764cf7e0575a3fdd75253",
+          "quote": "Amulyte. Remote monitoring & activity tracking system for seniors.",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/amulyte",
+          "retrieved_at": "2026-12-05T22:19:36.090183Z"
+        },
+        {
+          "evidence_id": "a14ed67b9e90257caa7ac0b7#1c04b3d2b2bf68c8",
+          "card_id": "a14ed67b9e90257caa7ac0b7",
+          "quote": "weaveworks/scope. Monitoring, visualisation & management for Docker & Kubernetes",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/weaveworks/scope",
+          "retrieved_at": "2026-12-05T22:19:36.188356Z"
+        },
+        {
+          "evidence_id": "c55981bb1187b41053efff76#428ce1d09fc1df1b",
+          "card_id": "c55981bb1187b41053efff76",
+          "quote": "SolidStage. Sysadmin as a service. We make deploying, configuring, monitoring,\u2026",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/solidstage",
+          "retrieved_at": "2026-12-05T22:19:36.037921Z"
+        },
+        {
+          "evidence_id": "9f76635f00ace4f5995c96ed#36ca259b72cbc86f",
+          "card_id": "9f76635f00ace4f5995c96ed",
+          "quote": "MerryMint. Virtual activities for remote teams",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/merrymint",
+          "retrieved_at": "2026-12-05T22:19:36.099945Z"
+        },
+        {
+          "evidence_id": "be932158888ae6deb6926156#c0e7e3ffdf83475f",
+          "card_id": "be932158888ae6deb6926156",
+          "quote": "I made a database of remote companies. Show HN: I made a database of remote companies",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=11890991",
+          "retrieved_at": "2026-12-05T22:19:36.118771Z"
+        },
+        {
+          "evidence_id": "883cd4fe9782d8d1c290b4f3#d949e31f05a36dc8",
+          "card_id": "883cd4fe9782d8d1c290b4f3",
+          "quote": "1,900 remote company profiles with tech stacks and employee benefits. Show HN: 1,900 remote company profiles with tech stacks and employee benefits",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=31335904",
+          "retrieved_at": "2026-12-05T22:19:36.166146Z"
+        },
+        {
+          "evidence_id": "339dc864191c90dfe624a2a7#770e3aee2a9050fb",
+          "card_id": "339dc864191c90dfe624a2a7",
+          "quote": "CareMessage. Patient engagement for low-income populations",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/caremessage",
+          "retrieved_at": "2026-12-05T22:19:36.092128Z"
+        },
+        {
+          "evidence_id": "38ba689ea3b3ce047f666c26#1d3ac799d250a8a9",
+          "card_id": "38ba689ea3b3ce047f666c26",
+          "quote": "Crohnology (by Healthy Labs). We turn Patients into Researchers.",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/crohnology-by-healthy-labs",
+          "retrieved_at": "2026-12-05T22:19:36.073750Z"
+        },
+        {
+          "evidence_id": "909a844133fc2ff934dc5311#1c174b8a28029976",
+          "card_id": "909a844133fc2ff934dc5311",
+          "quote": "Noora Health. Training patients and their families with health skills",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/noora-health",
+          "retrieved_at": "2026-12-05T22:19:36.094321Z"
+        },
+        {
+          "evidence_id": "4807563990aa06d452639b0c#8373ddec20fc78c6",
+          "card_id": "4807563990aa06d452639b0c",
+          "quote": "DrChrono. The essential platform for modern medical practices and patients.",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/drchrono",
+          "retrieved_at": "2026-12-05T22:19:36.052977Z"
+        }
+      ],
+      "total_found": 12
+    },
+    "conservative": {
+      "query": "Remote blood glucose monitoring for patients with diabetes",
+      "results": [],
+      "total_found": 0
+    },
+    "completed": {
+      "query": "Remote blood glucose monitoring for patients with diabetes",
+      "results": [
+        {
+          "evidence_id": "71ea250ada445bac95b6071d#e25fe9c72fcbbeaa",
+          "card_id": "71ea250ada445bac95b6071d",
+          "quote": "Remote Patient Monitoring Software",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=49454965",
+          "retrieved_at": "2026-12-05T22:19:41.166813Z",
+          "semantic_similarity": 0.5895564556121826
+        },
+        {
+          "evidence_id": "2e2e3d1be34aef6ec7ad4b8c#4f7c1d5cedd6a7a7",
+          "card_id": "2e2e3d1be34aef6ec7ad4b8c",
+          "quote": "Israeli device banishes finger-pricking for sugar levels in diabetes patients",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=15858350",
+          "retrieved_at": "2026-12-05T22:19:41.156787Z",
+          "semantic_similarity": 0.561389684677124
+        },
+        {
+          "evidence_id": "e2b0f1ece7a6f96171b57b2d#f141d1ea69271748",
+          "card_id": "e2b0f1ece7a6f96171b57b2d",
+          "quote": "Wearable Sensors: A call to action for remote patient monitoring and assessment",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=23748955",
+          "retrieved_at": "2026-12-05T22:19:41.180130Z",
+          "semantic_similarity": 0.5432093143463135
+        },
+        {
+          "evidence_id": "f2ac9856cfee706e9a0dccf3#142ca84577d9d91c",
+          "card_id": "f2ac9856cfee706e9a0dccf3",
+          "quote": "11 Lessons Learned from Remote Patient Monitoring",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=18232359",
+          "retrieved_at": "2026-12-05T22:19:41.182681Z",
+          "semantic_similarity": 0.5375254154205322
+        },
+        {
+          "evidence_id": "90c7ecece93dd84ead4c0fa8#e17862d8c7b31dc0",
+          "card_id": "90c7ecece93dd84ead4c0fa8",
+          "quote": "Implantable device could save diabetes patients from dangerously low blood sugar",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=44576813",
+          "retrieved_at": "2026-12-05T22:19:41.168537Z",
+          "semantic_similarity": 0.527498722076416
+        },
+        {
+          "evidence_id": "e00dfcdaf720ba576a89f7b2#e17862d8c7b31dc0",
+          "card_id": "e00dfcdaf720ba576a89f7b2",
+          "quote": "Implantable device could save diabetes patients from dangerously low blood sugar",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=44512913",
+          "retrieved_at": "2026-12-05T22:19:41.179880Z",
+          "semantic_similarity": 0.527498722076416
+        },
+        {
+          "evidence_id": "cc9299694647838863870707#4afc4927203c66c9",
+          "card_id": "cc9299694647838863870707",
+          "quote": "Remote Patient Monitoring for Chemotherapy, A New Take",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=24113896",
+          "retrieved_at": "2026-12-05T22:19:41.173500Z",
+          "semantic_similarity": 0.5261627435684204
+        },
+        {
+          "evidence_id": "81f1a4fb328fd651801e7792#ff9c6e4e1af5309f",
+          "card_id": "81f1a4fb328fd651801e7792",
+          "quote": "Show HN: Lara Health remote patient monitoring",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=24451055",
+          "retrieved_at": "2026-12-05T22:19:41.167935Z",
+          "semantic_similarity": 0.5157008171081543
+        },
+        {
+          "evidence_id": "40886d87cbc8a65d7a226a76#7c9ed5545554dde8",
+          "card_id": "40886d87cbc8a65d7a226a76",
+          "quote": "Glooko Helps Patients Manage Diabetes Digitally",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=6459757",
+          "retrieved_at": "2026-12-05T22:19:41.158991Z",
+          "semantic_similarity": 0.5049699544906616
+        }
+      ],
+      "total_found": 9
+    },
+    "latency_seconds": 5.091800206999324,
+    "assessment_status": "requires independent relevance labeling"
+  },
+  {
+    "case": "ambiguous",
+    "query": "A bank fraud detection service for credit card transactions",
+    "original": {
+      "query": "A bank fraud detection service for credit card transactions",
+      "results": [
+        {
+          "evidence_id": "ba6012cb00d042a2acb0f168#8066d18a7b062b56",
+          "card_id": "ba6012cb00d042a2acb0f168",
+          "quote": "Coin. A mobile wallet that allows you to pay everywhere credit cards are\u2026",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/coin",
+          "retrieved_at": "2026-12-05T22:19:41.676136Z"
+        },
+        {
+          "evidence_id": "3c2063a4b01949ab6fb8c533#b5bf59a1ca79c5a5",
+          "card_id": "3c2063a4b01949ab6fb8c533",
+          "quote": "basic-pitch. A lightweight yet powerful audio-to-MIDI converter with pitch bend detection",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/spotify/basic-pitch",
+          "retrieved_at": "2026-12-05T22:19:41.792296Z"
+        },
+        {
+          "evidence_id": "4c6a55ae4e7aab4022ab28a7#223cb734d5fa73e1",
+          "card_id": "4c6a55ae4e7aab4022ab28a7",
+          "quote": "jplag/JPlag. State-of-the-Art Source Code Plagiarism & Collusion Detection. Check for plagiarism in a set of programs.",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/jplag/JPlag",
+          "retrieved_at": "2026-12-05T22:19:41.770657Z"
+        },
+        {
+          "evidence_id": "76ad9803117a9d84999b39c0#aa4c8bebd5a462a4",
+          "card_id": "76ad9803117a9d84999b39c0",
+          "quote": "GoCardless. We\u2019re building the world\u2019s bank payment network.",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/gocardless",
+          "retrieved_at": "2026-12-05T22:19:41.649490Z"
+        },
+        {
+          "evidence_id": "58fd485b75bfc2043e848952#f214153e005047f5",
+          "card_id": "58fd485b75bfc2043e848952",
+          "quote": "A central bank simulator game with a realistic economic model. Show HN: A central bank simulator game with a realistic economic model",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=31785199",
+          "retrieved_at": "2026-12-05T22:19:41.700975Z"
+        },
+        {
+          "evidence_id": "a45c6e23a486ae2596cc595b#93c27fe9094b0c0d",
+          "card_id": "a45c6e23a486ae2596cc595b",
+          "quote": "Standard Treasury. Banking APIs; acquired by Silicon Valley Bank in August 2015",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/standard-treasury",
+          "retrieved_at": "2026-12-05T22:19:41.678491Z"
+        },
+        {
+          "evidence_id": "910b490331e875c561cb4580#eb8e85fb735d3f55",
+          "card_id": "910b490331e875c561cb4580",
+          "quote": "Debteye. Automate credit counseling.",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/debteye",
+          "retrieved_at": "2026-12-05T22:19:41.647862Z"
+        },
+        {
+          "evidence_id": "c8a055110d3bec8d6832463e#0aea36a5b907b60f",
+          "card_id": "c8a055110d3bec8d6832463e",
+          "quote": "Print a WiFi Login Card. Show HN: Print a WiFi Login Card",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=27803146",
+          "retrieved_at": "2026-12-05T22:19:41.702794Z"
+        },
+        {
+          "evidence_id": "357728be27c00c49f31d7674#475edc587d657bbb",
+          "card_id": "357728be27c00c49f31d7674",
+          "quote": "Trading cards made with e-ink displays. Show HN: Trading cards made with e-ink displays",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=33795296",
+          "retrieved_at": "2026-12-05T22:19:41.695157Z"
+        },
+        {
+          "evidence_id": "6184c1298d3e66a96d550768#ba601eb61edb05de",
+          "card_id": "6184c1298d3e66a96d550768",
+          "quote": "Theorem. The mission of Theorem is to make credit safe and available. We use\u2026",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/theorem",
+          "retrieved_at": "2026-12-05T22:19:41.687848Z"
+        }
+      ],
+      "total_found": 12
+    },
+    "conservative": {
+      "query": "A bank fraud detection service for credit card transactions",
+      "results": [],
+      "total_found": 0
+    },
+    "completed": {
+      "query": "A bank fraud detection service for credit card transactions",
+      "results": [
+        {
+          "evidence_id": "5cd67e42db11cfd72aeca240#e4f94fb496071bf0",
+          "card_id": "5cd67e42db11cfd72aeca240",
+          "quote": "Intro to Processing Online Credit Card Transactions",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=5303",
+          "retrieved_at": "2026-12-05T22:19:46.882394Z",
+          "semantic_similarity": 0.5681271553039551
+        },
+        {
+          "evidence_id": "99952d4b045e36f4ae0b20f0#66073f6bddeaa7bd",
+          "card_id": "99952d4b045e36f4ae0b20f0",
+          "quote": "The Math Behind Credit Card Transactions",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=44951919",
+          "retrieved_at": "2026-12-05T22:19:46.890658Z",
+          "semantic_similarity": 0.5447685718536377
+        },
+        {
+          "evidence_id": "4d5392663d9a62d551ac4584#95ec71eae4784068",
+          "card_id": "4d5392663d9a62d551ac4584",
+          "quote": "Analyzing Billions Of Credit Card Transactions And Serving Low-Latency Insights",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=5022128",
+          "retrieved_at": "2026-12-05T22:19:46.875885Z",
+          "semantic_similarity": 0.5295889973640442
+        },
+        {
+          "evidence_id": "7329534e7d4585140158a5e8#6687ab5fe05dcbab",
+          "card_id": "7329534e7d4585140158a5e8",
+          "quote": "Want Everyone To See Your Credit Card Transactions? Meet Blippy.",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=990689",
+          "retrieved_at": "2026-12-05T22:19:46.887330Z",
+          "semantic_similarity": 0.5157985687255859
+        },
+        {
+          "evidence_id": "e2d3ee922785814fab0d90dc#e7fd7cf44abffcc4",
+          "card_id": "e2d3ee922785814fab0d90dc",
+          "quote": "The underground world of credit card network exploitation",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=36971888",
+          "retrieved_at": "2026-12-05T22:19:46.901788Z",
+          "semantic_similarity": 0.5111042857170105
+        },
+        {
+          "evidence_id": "fa5907b9eb261a592c68a469#54c68f963a33a8a6",
+          "card_id": "fa5907b9eb261a592c68a469",
+          "quote": "NSA Allegedly Spies On International Credit Card Transactions",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=6391729",
+          "retrieved_at": "2026-12-05T22:19:46.903854Z",
+          "semantic_similarity": 0.5032503604888916
+        },
+        {
+          "evidence_id": "5eb6455befb07b0b1da74460#5b13772514018ccf",
+          "card_id": "5eb6455befb07b0b1da74460",
+          "quote": "Has anyone built up their own credit card transaction analyzer?<p>I was thinking of something that would take the transaction downloads from a credit card portal in csv. And analyze the transactions by category. So for travel, airfare etc.<p>It could learn from categorizations (n",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=14581244",
+          "retrieved_at": "2026-12-05T22:19:46.882696Z",
+          "semantic_similarity": 0.50037682056427
+        }
+      ],
+      "total_found": 7
+    },
+    "latency_seconds": 6.253636401999756,
+    "assessment_status": "requires independent relevance labeling"
+  },
+  {
+    "case": "unsupported",
+    "query": "Quantum whale translation for underwater lawyers",
+    "original": {
+      "query": "Quantum whale translation for underwater lawyers",
+      "results": [
+        {
+          "evidence_id": "c757a030901d8f10999ef56a#5d680c02571d3312",
+          "card_id": "c757a030901d8f10999ef56a",
+          "quote": "Visa Explorer \u2013 Salaries, lawyers, companies of all H-1B in the USA. Show HN: Visa Explorer \u2013 Salaries, lawyers, companies of all H-1B in the USA",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=9588128",
+          "retrieved_at": "2026-12-05T22:19:48.402703Z"
+        }
+      ],
+      "total_found": 1
+    },
+    "conservative": {
+      "query": "Quantum whale translation for underwater lawyers",
+      "results": [],
+      "total_found": 0
+    },
+    "completed": {
+      "query": "Quantum whale translation for underwater lawyers",
+      "results": [],
+      "total_found": 0
+    },
+    "latency_seconds": 10.4930981159996,
+    "assessment_status": "requires independent relevance labeling"
+  }
+]

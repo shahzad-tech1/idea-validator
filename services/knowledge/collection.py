@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from hashlib import sha256
 from pathlib import Path
@@ -11,38 +12,50 @@ from urllib.parse import urlencode
 import httpx
 
 from services.shared.schemas import IdeaCard
-from services.workflow_providers import retrieval_terms, safe_text
+from services.workflow_providers import relevance_tokens, retrieval_terms, safe_text
 
 
 def focused_query(idea: str) -> str:
     safe_text(idea)
     # Preserve the submitted concept words; remove conversational framing.
     terms = retrieval_terms(idea)
-    return " ".join(dict.fromkeys(word for word in idea.lower().split()
-                                 if word.strip(".,?!") in terms))[:240] or idea[:240]
+    return " ".join(dict.fromkeys(word for word in re.findall(r"[a-z0-9]+", idea.lower())
+                                 if relevance_tokens(word) & terms))[:240] or idea[:240]
 
 
 def collect(idea: str, client: httpx.Client, m5_url: str) -> tuple[list[IdeaCard], list[str]]:
     """Collect HN stories; no direct network request bypasses the M5 contract."""
     query = focused_query(idea)
-    url = "https://hn.algolia.com/api/v1/search?" + urlencode(
-        {"query": query, "tags": "story", "hitsPerPage": 10})
-    response = client.post(m5_url.rstrip("/") + "/fetch", json={"url": url})
-    response.raise_for_status()
-    fetched = response.json()
-    if fetched["status_code"] != 200:
-        raise ValueError("Public source did not return HTTP 200")
+    words = query.split()
+    queries = list(dict.fromkeys([query, " ".join(words[len(words)//2:len(words)//2 + 2]),
+                                 " ".join(words[-2:])]))[:3]
+    hits = {}
+    for focused in queries:
+        url = "https://hn.algolia.com/api/v1/search?" + urlencode(
+            {"query": focused, "tags": "story", "hitsPerPage": 20})
+        response = client.post(m5_url.rstrip("/") + "/fetch", json={"url": url})
+        response.raise_for_status()
+        fetched = response.json()
+        if fetched["status_code"] != 200:
+            raise ValueError("Public source did not return HTTP 200")
+        for hit in json.loads(fetched["body"]).get("hits", [])[:20]:
+            hits[str(hit["objectID"])] = hit
     cards = []
-    for hit in json.loads(fetched["body"]).get("hits", [])[:10]:
+    for hit in hits.values():
         source_id = str(hit["objectID"])
+        if not source_id.isdigit():
+            continue
         title = hit.get("title") or ""
         text = hit.get("story_text") or title
-        safe_text(text)
+        try:
+            safe_text(text)
+        except ValueError:
+            continue
         citation = "https://news.ycombinator.com/item?id=" + source_id
         cards.append(IdeaCard(id=sha256(citation.encode()).hexdigest()[:24],
                               name=title, summary=title, problem="", customer="",
                               source="hackernews", url=citation, text=text))
-    return cards, [query]
+    return cards, queries
 
 
 def store_cards(path: str, cards: list[IdeaCard]) -> int:
@@ -54,3 +67,11 @@ def store_cards(path: str, cards: list[IdeaCard]) -> int:
         database.executemany("INSERT OR IGNORE INTO cards VALUES (?, ?)",
                              [(card.id, card.model_dump_json()) for card in cards])
         return database.total_changes - before
+
+
+def indexed_cards(path: str) -> list[str]:
+    """Read the committed index without creating a missing database."""
+    if not path or not Path(path).is_file():
+        return []
+    with sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True) as database:
+        return [row[0] for row in database.execute("SELECT body FROM cards ORDER BY id LIMIT 10000")]

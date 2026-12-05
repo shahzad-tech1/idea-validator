@@ -16,7 +16,7 @@ def test_collection_uses_only_m5_and_deduplicates(tmp_path):
 
     with httpx.Client(transport=httpx.MockTransport(transport)) as client:
         cards, queries = collect("inventory tracking for pharmacies", client, "http://m5-tool-layer:8004")
-    assert seen == ["http://m5-tool-layer:8004/fetch"]
+    assert seen and set(seen) == {"http://m5-tool-layer:8004/fetch"}
     assert queries
     assert cards[0].url == "https://news.ycombinator.com/item?id=123"
     assert cards[0].text == "Original source text"
