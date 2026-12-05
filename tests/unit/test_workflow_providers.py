@@ -9,8 +9,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from services.shared.schemas import DIMENSION_NAMES, ScoreRequest, StudentProfile
-from services.workflow_providers import score_evidence
-from services.workflow_providers import retrieval_relevant, retrieval_terms
+from services.workflow_providers import (
+    retrieval_relevant,
+    retrieval_terms,
+    score_evidence,
+)
 
 
 @pytest.mark.parametrize(("query", "source", "expected"), [
