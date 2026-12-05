@@ -24,12 +24,12 @@ def focused_query(idea: str) -> str:
 
 
 def collect(idea: str, client: httpx.Client, m5_url: str) -> tuple[list[IdeaCard], list[str]]:
-    """Collect HN stories; no direct network request bypasses the M5 contract."""
+    """Collect bounded public records; no request bypasses the M5 contract."""
     query = focused_query(idea)
     words = query.split()
     queries = list(dict.fromkeys([query, " ".join(words[len(words)//2:len(words)//2 + 2]),
                                  " ".join(words[-2:])]))[:3]
-    hits = {}
+    hits: dict[str, tuple[str, dict]] = {}
     for focused in queries:
         url = "https://hn.algolia.com/api/v1/search?" + urlencode(
             {"query": focused, "tags": "story", "hitsPerPage": 20})
@@ -39,22 +39,37 @@ def collect(idea: str, client: httpx.Client, m5_url: str) -> tuple[list[IdeaCard
         if fetched["status_code"] != 200:
             raise ValueError("Public source did not return HTTP 200")
         for hit in json.loads(fetched["body"]).get("hits", [])[:20]:
-            hits[str(hit["objectID"])] = hit
+            hits[f"hackernews:{hit.get('objectID', '')}"] = ("hackernews", hit)
+
+        stack_url = "https://api.stackexchange.com/2.3/search/advanced?" + urlencode(
+            {"order": "desc", "sort": "relevance", "q": focused,
+             "site": "stackoverflow", "pagesize": 20})
+        response = client.post(m5_url.rstrip("/") + "/fetch", json={"url": stack_url})
+        response.raise_for_status()
+        fetched = response.json()
+        if fetched["status_code"] != 200:
+            raise ValueError("Public source did not return HTTP 200")
+        for hit in json.loads(fetched["body"]).get("items", [])[:20]:
+            hits[f"stackoverflow:{hit.get('question_id', '')}"] = ("stackoverflow", hit)
     cards = []
-    for hit in hits.values():
-        source_id = str(hit["objectID"])
+    for source, hit in hits.values():
+        source_id = str(hit.get("objectID") if source == "hackernews" else hit.get("question_id"))
         if not source_id.isdigit():
             continue
         title = hit.get("title") or ""
-        text = hit.get("story_text") or title
+        text = (hit.get("story_text") if source == "hackernews"
+                else hit.get("body_markdown") or hit.get("excerpt")) or title
         try:
             safe_text(text)
         except ValueError:
             continue
-        citation = "https://news.ycombinator.com/item?id=" + source_id
+        citation = ("https://news.ycombinator.com/item?id=" + source_id
+                    if source == "hackernews" else hit.get("link", ""))
+        if not citation.startswith("https://"):
+            continue
         cards.append(IdeaCard(id=sha256(citation.encode()).hexdigest()[:24],
                               name=title, summary=title, problem="", customer="",
-                              source="hackernews", url=citation, text=text))
+                              source=source, url=citation, text=text))
     return cards, queries
 
 
