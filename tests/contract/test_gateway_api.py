@@ -1,3 +1,5 @@
+import json
+
 from fastapi.testclient import TestClient
 
 from services.m1_gateway.main import app
@@ -40,3 +42,5 @@ def test_gateway_run_and_sse_contract() -> None:
     events = client.get(f"/runs/{run_id}/events", headers=headers)
     assert events.status_code == 200
     assert "run_id" in events.text
+    data_line = next(line for line in events.text.splitlines() if line.startswith("data: "))
+    assert json.loads(data_line.removeprefix("data: "))["run_id"] == run_id

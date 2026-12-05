@@ -1,6 +1,6 @@
 # API and Inter-Module Contracts
 
-This document is the T02 contract baseline. Every request and response is JSON validated by the shared Pydantic models in services/shared/schemas.py. Every service exposes GET /health and GET /ready.
+This document is the T02 contract baseline. Every request and response is JSON validated by the shared Pydantic models in services/shared/schemas.py. Every service exposes GET /health and GET /ready. Routes marked partial are contract targets whose local adapter intentionally returns a documented not-implemented response.
 
 ## Public M1 gateway
 
@@ -16,12 +16,12 @@ This document is the T02 contract baseline. Every request and response is JSON v
 | GET | /runs/{id}/events | none | SSE progress events |
 | POST | /runs/{id}/answer | answer | run status |
 | POST | /runs/{id}/approve | decision | run status |
-| POST | /ideas/{id}/challenge | claim, evidence_ids | new run/version |
-| POST | /ideas/{id}/whatif | proposed change | versioned VerdictOutput |
+| POST | /ideas/{id}/challenge | claim, evidence_ids | new run/version (partial; current adapter returns 501) |
+| POST | /ideas/{id}/whatif | proposed change | versioned VerdictOutput (partial; current adapter returns 501) |
 | GET | /ideas | filters | idea list |
 | GET | /ideas/{id}/versions | none | version list |
 | GET | /compare | idea IDs | six-dimension comparison |
-| GET | /metrics | none | Prometheus-style metrics or JSON |
+| GET | /metrics | none | basic local counters; Prometheus export is a deployment target |
 
 SSE events use JSON data with event type, run_id, step_id, agent, status, cost_usd, and message fields.
 
@@ -64,7 +64,7 @@ VerdictOutput contains verdict, stability, score, confidence, gates, weights, th
 
 ### TraceRecord
 
-TraceRecord contains run_id, step_id, parent_step, agent, kind, tool, input, output, token counts, cost, latency, retries, model, cache_hit, error, and timestamp.
+TraceRecord contains run_id, step_id, parent_step, agent, kind, tool, input, output, token counts, cost, latency, retries, model, cache_hit, error, timestamp, and rubric_version.
 
 ## Contract rules
 
@@ -81,7 +81,8 @@ M13 exposes `POST /trace`, `GET /runs/{run_id}/trace`,
 `POST/GET /registry/prompts`, `POST /drift`, and `GET /dashboard`. The trace
 contract records cost, latency, tokens, retries, cache hits, errors, and
 `rubric_version`; the dashboard returns aggregate metrics without raw prompt
-or tool payloads.
+or tool payloads. The public gateway does not yet proxy `/ops/dashboard`; use
+the internal M13 route during local evaluation.
 
 ## T04 gateway behavior
 

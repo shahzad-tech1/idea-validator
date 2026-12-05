@@ -1,5 +1,15 @@
 # Architecture Overview
 
+> **Implementation status:** Implemented locally with partial service wiring. This
+> document distinguishes runnable contracts from partial workflow stubs and
+> environment-blocked deployment evidence; it does not claim production readiness.
+
+| Status | Meaning | Current examples |
+|---|---|---|
+| Implemented | Runnable locally and covered by tests or validation | M2 schemas/repositories, M11 verdict engine, M13 trace/evaluation primitives, M14 CI configuration |
+| Partial | Contract/scaffolding exists, but a production workflow or gateway proxy is incomplete | M1/M3 trace streaming, Challenge/What-If gateway flows, M5/M9/M10/M12 integrations |
+| Environment-blocked | Configuration exists, but live evidence requires external infrastructure | Docker image build, Kubernetes rollout/rollback, NetworkPolicy enforcement, hosted CI/CD |
+
 > **Status:** Initial baseline from `Semester_Project_Description.pdf` (Sections 3–5).
 > **Guide baseline:** Sections 2–3 data formats and endpoints are defined by `PDF Project_Guide.pdf`; exact runtime/stack choices remain a T02 implementation decision.
 
