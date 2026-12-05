@@ -1,0 +1,22 @@
+{
+  "description": "Standalone provisional dimension-level train candidates; not human-reviewed or decision-ready",
+  "rows": 2,
+  "dimension_counts": {
+    "demand_pain": 1,
+    "competition": 1
+  },
+  "score_counts": {
+    "3": 2
+  },
+  "source_dataset": "fine_tuning/data/t06-public-yc-context-corrected-v4",
+  "source_split_sha256": {
+    "train": "3484869c425e3a79b60c4779c94d26a2ed1981a911f250b544473ec6a17c7561",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "output_sha256": "e7f2609093be2e0b4050c3dbdb9b83a97679b6826b9846d13c0a777be0829e7d",
+  "rubric": "rubrics/rubric-v1-proposed.md",
+  "rubric_sha256": "54f3f77464c66fd292916d8466c926b87d669332d46559d74b3e52a69f66cb73",
+  "separation": "Source IDs are train; cited canonical URLs checked against scorer-300 and v4 validation/test. Semantic overlap and other datasets remain unverified.",
+  "limitations": "Conditional assessments; an independent conservative review marks one check in each case unknown and recommends abstention. Review before training; no validation/test labels generated."
+}

@@ -1,0 +1,288 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: frontend, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: frontend}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: frontend}}
+    spec:
+      containers:
+        - name: frontend
+          image: idea-validator/frontend:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 80}]
+          envFrom: [{configMapRef: {name: m1-runtime-config}}]
+          resources: {requests: {cpu: 25m, memory: 32Mi}, limits: {cpu: 100m, memory: 128Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m1-gateway, namespace: idea-validator}
+spec:
+  # Live run streams remain process-local; keep one replica until shared.
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m1-gateway}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m1-gateway}}
+    spec:
+      containers:
+        - name: m1-gateway
+          image: idea-validator/m1-gateway:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8000}]
+          envFrom: [{configMapRef: {name: platform-config}}, {secretRef: {name: idea-validator-secrets}}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 250m, memory: 256Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m2-backend, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m2-backend}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m2-backend}}
+    spec:
+      containers:
+        - name: m2-backend
+          image: idea-validator/m2-backend:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8001}]
+          envFrom: [{configMapRef: {name: platform-config}}, {secretRef: {name: idea-validator-secrets, optional: true}}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 250m, memory: 256Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m3-orchestrator, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m3-orchestrator}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m3-orchestrator}}
+    spec:
+      containers:
+        - name: m3-orchestrator
+          image: idea-validator/m3-orchestrator:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8002}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 300m, memory: 256Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m4-scouts, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m4-scouts}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m4-scouts}}
+    spec:
+      containers:
+        - name: m4-scouts
+          image: idea-validator/m4-scouts:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8003}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 300m, memory: 256Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m5-tool-layer, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m5-tool-layer}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m5-tool-layer}}
+    spec:
+      containers:
+        - name: m5-tool-layer
+          image: idea-validator/m5-tool-layer:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8004}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 300m, memory: 256Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m6-knowledge-base, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m6-knowledge-base}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m6-knowledge-base}}
+    spec:
+      containers:
+        - name: m6-knowledge-base
+          image: idea-validator/m6-knowledge-base:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8005}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 75m, memory: 128Mi}, limits: {cpu: 400m, memory: 512Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m6i-ingestion, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m6i-ingestion}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m6i-ingestion}}
+    spec:
+      containers:
+        - name: m6i-ingestion
+          image: idea-validator/m6i-ingestion:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8006}]
+          envFrom: [{configMapRef: {name: platform-config}}, {secretRef: {name: idea-validator-secrets, optional: true}}]
+          resources: {requests: {cpu: 75m, memory: 128Mi}, limits: {cpu: 400m, memory: 512Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m7-analyst, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m7-analyst}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m7-analyst}}
+    spec:
+      containers:
+        - name: m7-analyst
+          image: idea-validator/m7-analyst:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8007}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 300m, memory: 256Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m8-idea-gen, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m8-idea-gen}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m8-idea-gen}}
+    spec:
+      containers:
+        - name: m8-idea-gen
+          image: idea-validator/m8-idea-gen:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8008}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: 500m, memory: 512Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m9-scorers, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m9-scorers}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m9-scorers}}
+    spec:
+      containers:
+        - name: m9-scorers
+          image: idea-validator/m9-scorers:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8009}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: 500m, memory: 512Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m10-scorer, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m10-scorer}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m10-scorer}}
+    spec:
+      containers:
+        - name: m10-scorer
+          image: idea-validator/m10-scorer:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8010}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 250m, memory: 256Mi}, limits: {cpu: 1000m, memory: 1Gi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m11-verdict, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m11-verdict}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m11-verdict}}
+    spec:
+      containers:
+        - name: m11-verdict
+          image: idea-validator/m11-verdict:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8011}]
+          env:
+            - {name: VERDICT_CONFIG_PATH, value: /etc/idea-validator/verdict_rules.yaml}
+          volumeMounts: [{name: verdict-rules, mountPath: /etc/idea-validator, readOnly: true}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 300m, memory: 256Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+      volumes: [{name: verdict-rules, configMap: {name: m11-verdict-rules}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m12-guardrails, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m12-guardrails}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m12-guardrails}}
+    spec:
+      containers:
+        - name: m12-guardrails
+          image: idea-validator/m12-guardrails:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8012}]
+          envFrom: [{configMapRef: {name: platform-config}}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 300m, memory: 256Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: m13-agenticops, namespace: idea-validator}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: m13-agenticops}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: m13-agenticops}}
+    spec:
+      containers:
+        - name: m13-agenticops
+          image: idea-validator/m13-agenticops:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8013}]
+          envFrom: [{configMapRef: {name: platform-config}}, {secretRef: {name: idea-validator-secrets, optional: true}}]
+          resources: {requests: {cpu: 75m, memory: 128Mi}, limits: {cpu: 500m, memory: 512Mi}}
+          livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
+          readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}

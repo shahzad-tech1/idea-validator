@@ -1,0 +1,61 @@
+card_id	dimension	claim	label	reason
+yc-5	competition	CircuitHub lists on-demand electronics manufacturing.	supported	The description explicitly names the manufacturing service and its on-demand model.
+yc-6	feasibility	iCracked could already repair smart-home devices in every country at the time described.	insufficient	The listing gives three countries for phone repairs and describes smart home as a launch.
+yc-7	competition	An office-space search tool would overlap with the service described by 42Floors.	supported	Office space search is the stated purpose of the service.
+yc-8	differentiation	PlanGrid lacks offline blueprint annotation.	insufficient	A broad description of mobile construction apps gives no feature inventory.
+yc-9	risk	WireOver has passed an independent security audit for large file transfers.	insufficient	A security claim in the listing identifies neither an auditor nor an audit result.
+yc-10	demand_pain	The Muse has seven million paying recruiting customers.	insufficient	The incomplete monthly audience figure gives neither payment status nor the number of recruiting customers.
+yc-11	competition	SendHub is a relevant alternative for business SMS aimed at small companies.	supported	The offering is business SMS and explicitly includes SMBs in its scope.
+yc-12	feasibility	Hipmob's description mentions both Android and iOS as developer platforms.	supported	Both mobile platforms appear in its customer communication description.
+yc-13	competition	MyVR operates a platform in the vacation rental sector.	supported	The listing calls it an open platform for that industry.
+yc-14	competition	A tool for managing W2 contractors would share a use case with HireArt.	supported	The description explicitly includes contractor management alongside hiring.
+yc-15	feasibility	Amiato's unstructured-data bridge can process one terabyte per minute.	insufficient	The description identifies a BI use case but gives no throughput measurement.
+yc-17	risk	Couple guarantees that timeline entries disappear from both devices after deletion.	insufficient	A private timeline on two phones does not specify a deletion or retention policy.
+yc-18	competition	HackPad is described as an existing realtime wiki.	supported	The short listing explicitly calls the product a realtime wiki.
+yc-19	feasibility	Rescale promises free GPU capacity for a student project.	insufficient	Cloud high performance computing describes an offering without price, hardware or eligibility details.
+yc-20	competition	SlidePay's historical offering included payment platform APIs.	supported	The listing names payment platform APIs and dates an exit, so it supports the historical wording.
+yc-21	learning	A controlled study found that Tap to Learn improved exam scores.	insufficient	Educational games are the product category. The description contains no study results.
+yc-23	demand_pain	Tour operators renew BookSolid subscriptions at a rate above 90 percent.	insufficient	The comparison to OpenTable describes the audience and concept but gives no retention figures.
+yc-25	competition	FamilyLeaf targets communication among family members.	supported	Helping families stay in touch describes a family communication use case.
+yc-27	competition	Minefold's listing is relevant when researching multiplayer game server offerings.	supported	The listing names multiplayer game servers as its offering.
+yc-30	feasibility	Matterport states that it turns physical environments into 3D models.	supported	The listing describes that conversion. The claim concerns the stated capability.
+hackernews-19393279	demand_pain	The retro console maker has sold a production run to paying gamers.	insufficient	A personal console project is described without any sales or production figures.
+hackernews-26271117	feasibility	Redbean was presented as a web server distributed in one file.	supported	The launch title explicitly describes a single-file distributable web server.
+hackernews-36296695	competition	Non.io was introduced as a Reddit-like platform.	supported	The maker compares the platform to Reddit in the title.
+hackernews-32884467	differentiation	A novelty search established that this puzzle had no predecessors.	insufficient	The author expresses uncertainty about creating a new puzzle and cites no novelty search.
+hackernews-33357197	feasibility	The Giza project includes a scan of the pyramid interior.	supported	The maker identifies both the interior location and the 3D scanning work.
+hackernews-12166687	learning	Learners retain professional web design skills after the four-minute lesson.	insufficient	The title gives a subject and duration without measuring learning or retention.
+hackernews-24696658	competition	Retyping novels is the typing-practice mechanism in this project.	supported	The post describes retyping entire novels on a typing-practice site.
+hackernews-38531759	competition	Beeper Mini was presented as an Android client for iMessage.	supported	The launch title names the client, messaging service and target operating system.
+hackernews-26258773	feasibility	The Bloomberg alternative includes licensed real-time feeds for every exchange.	insufficient	The comparison to a terminal omits data licenses, exchange coverage and update intervals.
+hackernews-35543668	competition	A developer-focused web search using GPT-4 had already been publicly described.	supported	The title explicitly pairs GPT-4 web searches with a developer audience.
+hackernews-24707407	competition	The durable-products project adapted a Rotten Tomatoes-style platform concept.	supported	The maker uses that comparison and specifies durable products.
+hackernews-3824908	feasibility	Meteor is presented as a realtime JavaScript framework.	supported	Both the language and realtime framework description appear in the post.
+hackernews-34066824	demand_pain	Obsidian Canvas users pay specifically for unlimited canvas size.	insufficient	The space-for-ideas description says nothing about pricing or purchasing motives.
+hackernews-28595967	feasibility	The book discovery project reports extracting HN comments using deep learning.	supported	The post identifies the source, extraction technique and book mentions.
+hackernews-32690410	feasibility	The open-source Amazon project was complete and processing orders at launch.	insufficient	The maker says the project is being built without reporting operational orders.
+hackernews-14226889	feasibility	The Lego sorting project involved two metric tons of Lego.	supported	The title gives the sorting task and its physical scale.
+hackernews-29921419	demand_pain	Looptap has measured daily retention above fifty percent.	insufficient	A minimal game's launch title gives no usage or retention measurements.
+hackernews-30244534	learning	The SHA-256 resource presents a visual, step-by-step explanation.	supported	The title specifies both the topic and the instructional format.
+hackernews-28207662	feasibility	Imba was introduced as a programming language for the web.	supported	The maker explicitly describes a web programming language and time spent creating it.
+hackernews-19122727	feasibility	Independent benchmarks show zero page-load latency for every website.	insufficient	The speed claim in the title supplies neither a benchmark nor workload coverage.
+github-943149	feasibility	D3's description mentions SVG and Canvas as rendering technologies.	supported	Both rendering technologies appear alongside HTML in the repository description.
+github-9185792	competition	ECharts is a relevant existing library for interactive browser charts.	supported	The description specifically identifies interactive charting in the browser.
+github-30203935	competition	Metabase is relevant to an idea for embedding business analytics.	supported	Business intelligence and embedded analytics are both named use cases.
+github-58836534	learning	All students who use Algorithm Visualizer master algorithm complexity analysis.	insufficient	Visualizing algorithms from code describes a teaching tool without measured learning outcomes.
+github-453717720	feasibility	JSON Crack's stated graph visualization supports CSV as an input format.	supported	CSV appears explicitly among the formats transformed into interactive graphs.
+github-13926404	risk	Redash guarantees that shared dashboards contain no personal data.	insufficient	Dashboard sharing is documented, while automatic removal of personal data is unspecified.
+github-838212912	competition	ChartDB describes designing and visualizing databases through diagrams.	supported	The description identifies a database diagram editor and both design and visualization.
+github-75277003	competition	ThingsBoard's listed capabilities cover device management and data collection.	supported	The IoT platform description enumerates both functions.
+github-66841911	feasibility	Excelize is a Go library that can write XLSX spreadsheets.	supported	Go, writing spreadsheets and the XLSX format all appear in the description.
+github-85095608	differentiation	visx is the only visualization component library available.	insufficient	A repository describing visualization components does not compare all competing libraries.
+github-520955562	feasibility	Motion Canvas exports directly to every commercial video editor.	insufficient	Code-based visualization does not document any export integration.
+github-3834332	feasibility	Bokeh describes building interactive browser visualizations from Python.	supported	The description names Python, the browser and interactive visualization.
+github-14579099	competition	Plotly.py offers an interactive graphing library for Python.	supported	The language and interactive graphing purpose appear in the same description.
+github-45646037	feasibility	Plotly.js uses JavaScript and is described as powering Plotly and Dash.	supported	The description calls it the JavaScript charting library behind both projects.
+github-602389947	competition	PyGWalker turns a dataframe into an interactive visual analysis interface.	supported	The repository explicitly describes that input, transformation and interface.
+github-142177378	feasibility	ApexCharts requires WebGL for every chart it renders.	insufficient	The listing names SVG as its chart technology and supplies no universal WebGL requirement.
+github-48030204	feasibility	deck.gl is described as a WebGL2-powered visualization framework.	supported	The description explicitly identifies WebGL2 as the underlying technology.
+github-167483271	risk	Sampler independently certifies that monitored shell commands are safe to execute.	insufficient	Execution, visualization and alerting are named functions. Certification is absent.
+github-75413130	feasibility	Open3D promises constant-memory processing regardless of point cloud size.	insufficient	A general description of 3D data processing supplies no memory bound.
+github-123345344	competition	Kepler.gl describes geospatial analysis of large data sets.	supported	The description explicitly names the geospatial use case and the intended data scale.

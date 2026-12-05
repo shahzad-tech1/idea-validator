@@ -1,0 +1,98 @@
+{
+  "response_sha256": "fd05cd14e639b075ffc0d7e544fe3cb4d48cd0201ed3cc5349928aebd7539f30",
+  "validator_sha256": "6a212d0ef9783123ad2654433292db495f287caeff70464bb9de86854841e8ca",
+  "mechanical_result": {
+    "dimension": "demand_pain",
+    "features": {
+      "check_1": "supported",
+      "check_2": "unknown",
+      "check_3": "unknown",
+      "check_4": "unknown",
+      "check_5": "unknown"
+    },
+    "evidence_ids": [
+      "hn:e84c1152c557fb841b2c154d"
+    ],
+    "reason": "Evidence-scoped draft; citation matching does not establish entailment. check_1 (supported): Multiple comments explicitly state a desire for the tool, indicating the target group reports the problem. [evidence: hn:e84c1152c557fb841b2c154d] check_2 (unknown): No explicit evidence indicates the problem recurs at least weekly. The discussion shows interest but does not provide frequency data. check_3 (unknown): Evidence was not sufficient under the validation policy. check_4 (unknown): Evidence was not sufficient under the validation policy. check_5 (unknown): No evidence of a measurable commitment (e.g., a project plan, purchase, or significant time investment) by a target user to address the pain."
+  },
+  "transformations": [
+    {
+      "dimension": "demand_pain",
+      "check": "check_1",
+      "original": {
+        "status": "supported",
+        "evidence_id": "hn:e84c1152c557fb841b2c154d",
+        "quote": "Had in mind to build something like this for quite some time to quickly explore undocumented APIs",
+        "rationale": "Multiple comments explicitly state a desire for the tool, indicating the target group reports the problem.",
+        "basis": "direct"
+      },
+      "result_status": "supported",
+      "reason": "accepted_direct_quote"
+    },
+    {
+      "dimension": "demand_pain",
+      "check": "check_2",
+      "original": {
+        "status": "unknown",
+        "evidence_id": "",
+        "quote": "",
+        "rationale": "No explicit evidence indicates the problem recurs at least weekly. The discussion shows interest but does not provide frequency data.",
+        "basis": "direct"
+      },
+      "result_status": "unknown",
+      "reason": "model_unknown"
+    },
+    {
+      "dimension": "demand_pain",
+      "check": "check_3",
+      "original": {
+        "status": "supported",
+        "evidence_id": "hn-38612627-e32839af5e60f0f7",
+        "quote": "This is a huge help, thank you. I've been using the Postman Interceptor extension, but OpenAPI-devtools looks tailor made for my use case. The hard part will still be figuring out the auth headers/calls (EDIT: the dev has added auth support since the HN post!)",
+        "rationale": "At least two independent users (the commenter and the original poster) discuss the need for the tool, satisfying the two_users_report check.",
+        "basis": "direct"
+      },
+      "result_status": "unknown",
+      "reason": "missing_two_independent_reports"
+    },
+    {
+      "dimension": "demand_pain",
+      "check": "check_4",
+      "original": {
+        "status": "supported",
+        "evidence_id": "verified-openapi-search",
+        "quote": "been spending 3 days looking for",
+        "rationale": "Explicit statement that a user spent three days searching for the required functionality, demonstrating time spent on a workaround.",
+        "basis": "direct"
+      },
+      "result_status": "unknown",
+      "reason": "missing_user_workaround_spending"
+    },
+    {
+      "dimension": "demand_pain",
+      "check": "check_5",
+      "original": {
+        "status": "unknown",
+        "evidence_id": "",
+        "quote": "",
+        "rationale": "No evidence of a measurable commitment (e.g., a project plan, purchase, or significant time investment) by a target user to address the pain.",
+        "basis": "direct"
+      },
+      "result_status": "unknown",
+      "reason": "model_unknown"
+    },
+    {
+      "dimension": "demand_pain",
+      "field": "overall_reason",
+      "original": "Based on the supplied evidence, we can confirm that the target group reports the problem, multiple users independently report it, and users spend time searching for solutions. However, there is insufficient evidence to confirm weekly recurrence or a measurable commitment.",
+      "reason": "replaced_unverified_summary"
+    }
+  ],
+  "agent_review_not_human": {
+    "check_1": "Reported interest alone does not clearly establish a reported problem.",
+    "check_3": "One quoted comment does not establish two independent users.",
+    "check_4": "The quoted fragment does not establish an actual workaround."
+  },
+  "decision": "reject_draft_do_not_export",
+  "limitation": "Quote matching and lexical rules do not prove entailment."
+}

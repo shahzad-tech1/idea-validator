@@ -1,0 +1,46 @@
+{
+  "evidence": [
+    {
+      "evidence_id": "e6ab602318dcb5e7ecac69b1#d893a12aa5d26ec8",
+      "card_id": "e6ab602318dcb5e7ecac69b1",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/pa7/heatmap.js",
+      "quote": "A DOM node where the heatmap canvas should be appended",
+      "retrieved_at": "2026-12-04T11:47:14+00:00"
+    },
+    {
+      "evidence_id": "verified-heatmap-config",
+      "card_id": "verified-heatmap-config",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/pa7/heatmap.js/blob/master/docs/index.html",
+      "quote": "The blur factor that will be applied to all datapoints.",
+      "retrieved_at": "2026-12-04T11:47:14+00:00"
+    },
+    {
+      "evidence_id": "verified-heatmap-leaflet",
+      "card_id": "verified-heatmap-leaflet",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/Leaflet/Leaflet.heat",
+      "quote": "additionally clustering points into a grid for performance.",
+      "retrieved_at": "2026-12-04T11:47:16+00:00"
+    }
+  ],
+  "idea": {
+    "profile": {
+      "hours_per_week": 8,
+      "profile_version": 1,
+      "skills": [
+        "JavaScript",
+        "CSS"
+      ],
+      "team_size": 1,
+      "user_id": "student",
+      "weeks_available": 6
+    },
+    "text": "Prototype an alternative to pa7/heatmap.js. Use case: 🔥 JavaScript Library for HTML5 canvas based heatmaps"
+  },
+  "rubric": "rubric-v1"
+}

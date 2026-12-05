@@ -1,0 +1,50 @@
+{
+  "source_dataset": "fine_tuning/data/t06-public-hn-replacement-v6",
+  "source_split_sha256": {
+    "train": "34c9313d4697a7a136bfb8dfb5ee8e1e097b45ff5c26a2803ed4daee78fa05ab",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "split_sha256": {
+    "train": "cb2e02cc556bbe893da9a7be7c5ef995659333dc1e2912f4d08114a234efddd3",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "replacement": {
+    "card_id": "dc57cdba349b7f925e01b602",
+    "company_name": "MarketBrief",
+    "company_url": "https://www.ycombinator.com/companies/marketbrief",
+    "snapshot_sha256": "b7537a6e01d25dbb833cfdd237fc4c2a05ead7c14e459acf9f9a200bb66afea3",
+    "snapshot_sources_sha256": "33476f9fc96bb5abbca1d93155b1ba72fc95ec1250d3501e8ec996e25a139c04",
+    "archive_url": "https://yc-oss.github.io/api/companies/all.json",
+    "archive_sha256": "5a1ec5fec96dfce18524ff6f2b66bbdd481dea349535a1beb05f85af8374a196",
+    "archive_retrieved_utc": "2026-12-04T19:17:05+00:00",
+    "archive_record_id": 100,
+    "archive_field": "one_liner",
+    "quote": "Generate stories from SEC filings.",
+    "evidence_id": "yc-directory-bfe0a8cfac2f7a6a107e199b14cb8f527d717630a31ed4aa2a0c872f198cf965",
+    "content_sha256": "f4d6cba53acf2d2e98daaefd945c27ee2b72d04567f974fb5be13e7aca759da7",
+    "semantic_review": "Stories generated from SEC filings; no same company or comparable filing-to-story product identified in existing idea texts. Broad financial topic overlap remains.",
+    "scope": "Archived directory description, not independent confirmation or evidence of demand."
+  },
+  "train_scorer_count": 300,
+  "heldout_unchanged": true,
+  "builder_sha256": "4ad37119f3852d6fbaee41856f3c735cdea3f1d57976c7e6990ccd8ec2535e5e",
+  "excluded_train": {
+    "id": "422c34c6976e612d57b55a9f",
+    "content_sha256": "ba6ec42c400d531e284d2ef10e6ee7315afb60279ee25f1d8d6022a9a30b8707",
+    "heldout_id": "33f3efe4fc4319a1cf6c443f",
+    "reason": "Both ideas describe customizable React date-picker components."
+  },
+  "prior_exclusion": [
+    {
+      "id": "c0cbdb1b1e36016d3c0fa140",
+      "content_sha256": "100824ce298182e72c10b700246c9fa83b20330d7a54dbe2a53a8b159da28f6f",
+      "reason": "Conservative semantic overlap: Verbling language learning through video chat and test Cambly English tutoring over video chat.",
+      "heldout_id": "48901fea698a58903129e127"
+    }
+  ],
+  "original_enrichment_ledger_sha256": "2bb264e8bb8f35580e9d6284da7a2c89d5fe65a0e529749028a83401a0a8a1a2",
+  "corrected_enrichment_ledger_sha256": "05a4f23b74e10d38beaf0dc7635462a0d90836e64761bbef96452709ba66624b",
+  "ledger_correction": "One meeting-app reason clarified; quotes and evidence unchanged."
+}

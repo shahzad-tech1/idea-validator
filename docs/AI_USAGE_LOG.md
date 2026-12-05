@@ -1,5 +1,13 @@
 # AI Usage Log
 
+## 2026-12-04 workflow execution update
+
+Codex and delegated coding agents implemented M3 HTTP execution, M6/M8/M9 evidence
+adapters, terminal run results, SSE/polling UI, and regression coverage on
+`feat/t15-workflow-execution`. Commits use Shahzad Ahmad's GitHub noreply identity.
+The evidence rubric is explicitly provisional and causes decision abstention;
+no model training, public-source collection, or human data review is claimed.
+
 > **Requirement (Description Sec. 1.3 & Sec. 6):** Keep an AI-usage log of what AI wrote, what you changed, and why.
 > **Note:** The columns follow the Guide Section 11.2 AI-usage log template.
 
@@ -7,3 +15,5 @@
 |---|---|---|---|---|---|
 | 2026-12-01 | Muhammad Ali / Shahzad Ahmad | Claude Code / Antigravity | Project Harness (`CLAUDE.md`, `.claude/`, `tasks/`, `docs/`) | Initial project harness, traceability matrix, agent/skill/rule definitions, task plan | Reviewed against both supplied PDFs; Guide requirements were reconciled in T01 |
 | 2026-12-02 | Muhammad Ali | Claude Code / Sonnet 4.6 | `services/shared/schemas.py`, `services/m11_verdict/engine.py`, `services/m11_verdict/config.py`, `tests/unit/test_verdict_engine.py` | Full shared Pydantic schema package; deterministic M11 verdict engine with hard gates, confidence formula, sensitivity/BORDERLINE, what-if solver; 29-test exhaustive unit suite including Sec 5.4 worked example | Verified all 29 tests pass; confidence formula updated to count unique evidence IDs per spec |
+| 2026-12-02 | Muhammad Ali / Shahzad Ahmad | Codex + delegated audit agents | T07-T11 services, tests, Docker, Compose, Kubernetes manifests | Retrieval/tool-layer controls, deterministic evaluation, security/replay tests, multi-stage images, Compose stack, Kubernetes policies/workloads, and CI validation | Rechecked each task against the guide, preserved unavailable Docker/Kubernetes evidence as limitations, and committed each task on a separate branch |
+| 2026-12-03 | Muhammad Ali / Shahzad Ahmad | Codex + delegated audit agents | AgenticOps, CI/CD, and submission documentation | Trace storage, budgets, prompt registry, drift report, replay CLI, dashboard, fail-closed delivery scripts, and documentation package | Cross-checked local metrics; external screenshots, hosted runs, and signatures remain explicitly pending |

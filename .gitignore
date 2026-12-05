@@ -16,6 +16,9 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.tsbuildinfo
+frontend/dist/
+eval/results/
 .mypy_cache/
 .ruff_cache/
 htmlcov/

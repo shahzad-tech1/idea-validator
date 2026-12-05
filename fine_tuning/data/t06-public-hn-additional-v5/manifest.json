@@ -1,0 +1,25 @@
+{
+  "source_dataset": "fine_tuning/data/t06-public-yc-context-corrected-v4",
+  "source_split_sha256": {
+    "train": "3484869c425e3a79b60c4779c94d26a2ed1981a911f250b544473ec6a17c7561",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "split_sha256": {
+    "train": "3a8634ce9c61fa0339676dd69116a3131f86c1f05558eb06e612d2c40aac920f",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "selection_ledger_sha256": "2bb264e8bb8f35580e9d6284da7a2c89d5fe65a0e529749028a83401a0a8a1a2",
+  "builder_sha256": "8eafd9d972a625e35b2b8269e763877e3a06fdbe3d23bd2d29324acf285fcaf8",
+  "selected_comments": 11,
+  "selected_ideas": 11,
+  "excluded_train": [
+    {
+      "id": "c0cbdb1b1e36016d3c0fa140",
+      "content_sha256": "100824ce298182e72c10b700246c9fa83b20330d7a54dbe2a53a8b159da28f6f",
+      "reason": "Conservative semantic overlap: Verbling language learning through video chat and test Cambly English tutoring over video chat.",
+      "heldout_id": "48901fea698a58903129e127"
+    }
+  ]
+}

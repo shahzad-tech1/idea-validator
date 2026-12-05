@@ -1,0 +1,5 @@
+{
+  "created_by": "automated_assistant_review_not_human",
+  "response_sha256": "fd05cd14e639b075ffc0d7e544fe3cb4d48cd0201ed3cc5349928aebd7539f30",
+  "reason": "Potential unsupported demand check 1 and check 3; see demand_pain.audit-current.json. Do not export or automatically continue."
+}

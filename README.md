@@ -3,7 +3,7 @@
 **CS4032 – Software Construction and Development (FAST-NUCES)**
 **Project:** Idea Generator with Go / No-Go — An interactive multi-agent system, built and deployed end to end.
 
-> **Current Phase:** Harness initialized (`chore/initial-harness`). Application implementation begins in Day 1 tasks (`tasks/00-index.md`).
+> **Current Phase:** The feature chain is integrated on `integrate/t06-dev` for PR into `dev`. Local Python/frontend checks pass; Docker/Kubernetes execution and external hosted evidence remain environment-dependent and are reported honestly in the integration reports.
 
 ## Team
 | Student | Roll Number | Primary Focus |
@@ -33,3 +33,50 @@
 - [Requirements Traceability](docs/REQUIREMENTS_TRACEABILITY.md)
 - [Architecture Overview](docs/architecture/README.md)
 - [Contributing & Git Rules](CONTRIBUTING.md)
+
+## Local quickstart
+
+Python checks use the repository requirements and run without external network
+access after installation:
+
+```bash
+python -m pip install -r requirements.txt
+pytest -q
+python eval/retrieval_gate.py --cases eval/retrieval_cases.jsonl --min-recall-at-k 0.80 --min-citation-rate 0.95
+python eval/agenticops_eval.py --cases tests/eval/replay_cases.json
+```
+
+Frontend checks:
+
+```bash
+cd frontend
+npm ci
+npm test -- --run
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Container and Kubernetes configuration validation:
+
+```bash
+docker compose -f docker-compose.yml config --quiet
+kubeconform -strict -summary k8s/*.yaml
+kubectl apply --dry-run=client --validate=strict -f k8s/
+```
+
+The Docker daemon, Kubernetes cluster, hosted Jenkins/GitHub evidence, branch
+protection administration, and real external screenshot capture are
+environment-dependent. The reports mark those items explicitly instead of
+claiming local tests prove them.
+
+## Submission evidence
+
+- [Documentation and report index](docs/reports/README.md)
+- [T09 testing report](docs/reports/T09_TEST_REPORT.md)
+- [T11 Kubernetes report](docs/reports/T11_KUBERNETES_REPORT.md)
+- [T12 AgenticOps report](docs/reports/T12_AGENTICOPS_REPORT.md)
+- [T13 CI/CD report](docs/reports/T13_CICD_REPORT.md)
+- [T15 final integration report](docs/reports/T15_FINAL_INTEGRATION.md)
+- [Contribution table](docs/CONTRIBUTIONS.md)
+- [AI usage log](docs/AI_USAGE_LOG.md)

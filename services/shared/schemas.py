@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, date
+from datetime import date, datetime
 from enum import Enum
 from typing import Any, Literal
 from uuid import UUID
@@ -217,6 +217,7 @@ class AgentTraceEvent(Contract):
     model: str | None = None
     cache_hit: bool = False
     error: str | None = None
+    rubric_version: str = "unknown"
     ts: datetime = Field(default_factory=datetime.utcnow)
 
 
@@ -276,4 +277,106 @@ class GuardrailResponse(Contract):
     reason: str | None = None
     blocked_injection: bool = False
     flagged_patterns: list[str] = Field(default_factory=list)
+
+
+class AuthCredentials(Contract):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class AuthResponse(Contract):
+    user_id: str
+    token: str
+
+
+class ProfileUpdate(Contract):
+    skills: list[str] = Field(default_factory=list)
+    hours_per_week: float = Field(ge=0)
+    weeks_available: int = Field(ge=0)
+    team_size: int = Field(ge=1)
+    compute: Literal["laptop", "free_gpu", "paid", "CPU", ""] = ""
+    goal: GoalPreset = GoalPreset.PORTFOLIO
+    interests: list[str] = Field(default_factory=list)
+
+
+class WorkflowRequest(Contract):
+    profile: StudentProfile
+    niche_wish: str | None = Field(default=None, max_length=500)
+    idea: str | None = Field(default=None, max_length=2000)
+
+
+class WorkflowIdea(Contract):
+    title: str
+    summary: str
+    verdict: VerdictOutput
+
+
+class WorkflowResult(Contract):
+    ideas: list[WorkflowIdea]
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+
+
+Dimension = Literal["demand_pain", "competition", "differentiation", "feasibility", "risk", "learning"]
+
+
+class ChallengeRequest(Contract):
+    base_version: int = Field(ge=1)
+    dimension: Dimension
+    claim: str = Field(min_length=1, max_length=2000)
+    evidence_ids: list[str] = Field(min_length=1, max_length=100)
+
+
+class WhatIfRequest(Contract):
+    base_version: int = Field(ge=1)
+    dimension: Dimension
+    new_score: float = Field(ge=0, le=5)
+
+
+class ChallengeEvaluation(Contract):
+    payload: VerdictInput
+    objection: ChallengeRequest
+    previous_count: int = Field(ge=0)
+
+
+class IdeaSummary(Contract):
+    idea_id: str
+    title: str
+    summary: str
+    version: int
+    label: str | None
+
+
+class IdeaRevision(Contract):
+    version: int
+    kind: Literal["discover", "validate", "challenge", "whatif", "legacy"]
+    label: str | None
+    verdict: VerdictOutput | None
+    change: ChallengeRequest | WhatIfRequest | None = None
+
+
+class IdeaHistory(Contract):
+    idea_id: str
+    versions: list[IdeaRevision]
+    profile: StudentProfile | None
+    evidence: list[EvidenceItem]
+    limitations: list[str]
+
+
+class RunResponse(Contract):
+    run_id: str
+    workflow_type: Literal["discover", "validate"]
+    status: Literal["queued", "awaiting_approval", "running", "completed", "declined", "failed"]
+    profile_version: int
+    cache_hit: bool = False
+    result: WorkflowResult | None = None
+    error: str | None = None
+
+
+class RunDecision(Contract):
+    decision: Literal["approve", "decline"]
+
+
+class RunAnswer(Contract):
+    answer: str = Field(min_length=1, max_length=2000)
 

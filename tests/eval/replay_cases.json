@@ -1,0 +1,12 @@
+[
+  {
+    "case_id": "stable-score",
+    "input": {"value": 2},
+    "expected_events": [{"event": "score", "value": 4}]
+  },
+  {
+    "case_id": "changed-score",
+    "input": {"value": 3},
+    "expected_events": [{"event": "score", "value": 6}]
+  }
+]

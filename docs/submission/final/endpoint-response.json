@@ -1,0 +1,98 @@
+{
+  "status": 200,
+  "request": {
+    "evidence": [],
+    "idea": {
+      "profile": {
+        "hours_per_week": 8,
+        "profile_version": 1,
+        "skills": [
+          "Java",
+          "Docker"
+        ],
+        "team_size": 1,
+        "user_id": "student",
+        "weeks_available": 6
+      },
+      "text": "Prototype an alternative to Kiarash-Z/react-modern-calendar-datepicker. Use case: A modern, beautiful, customizable date picker for React"
+    },
+    "rubric": "rubric-v1"
+  },
+  "response": {
+    "scores": [
+      {
+        "dimension": "demand_pain",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on demand_pain: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "competition",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on competition: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "differentiation",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on differentiation: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "feasibility",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on feasibility: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "risk",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on risk: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "learning",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on learning: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      }
+    ],
+    "fallback_used": false
+  }
+}

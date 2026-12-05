@@ -1,0 +1,13 @@
+version: rubric-v1
+dimensions:
+  demand_pain: Demand and Pain
+  competition: Competition
+  differentiation: Differentiation
+  feasibility: Feasibility
+  risk: Risk
+  learning: Learning and Portfolio
+scorer_lanes:
+  demand_pain: [demand_pain]
+  competition_differentiation: [competition, differentiation]
+  feasibility: [feasibility, learning]
+  risk: [risk]

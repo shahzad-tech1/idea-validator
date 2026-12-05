@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: idea-validator-ingress
+  namespace: idea-validator
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: idea-validator.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: frontend, port: {name: http}}}
+    - host: api.idea-validator.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: m1-gateway, port: {name: http}}}

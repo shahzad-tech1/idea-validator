@@ -1,0 +1,9 @@
+{
+  "original_journal": "fine_tuning/groq-pilot-journal",
+  "original_request_index": 0,
+  "observed_http_status": 403,
+  "original_error_body_retained": false,
+  "model_response_recorded": false,
+  "reason_for_new_journal": "The initial request was rejected with HTTP 403; a descriptive application User-Agent was added, and the original journal remains preserved.",
+  "attestation": "Observed in assistant execution; the original error body was not saved."
+}

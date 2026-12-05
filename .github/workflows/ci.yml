@@ -20,7 +20,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git ls-files | grep -E '(^|/)(\.env($|\.)|.*\.(pem|key|p12|safetensors|bin|pt|pth|gguf|ckpt)$)'; then
+          tracked=$(git ls-files)
+          if grep -E '(^|/)(\.env($|\.)|.*\.(pem|key|p12|safetensors|bin|pt|pth|gguf|ckpt)$)' <<< "$tracked" | grep -Fxv '.env.example'; then
             echo 'Forbidden secret or model artifact is tracked.'
             exit 1
           fi
@@ -36,9 +37,9 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r requirements.txt ruff==0.8.4
-      - run: ruff check .
+          cache-dependency-path: requirements-quality.txt
+      - run: python -m pip install -r requirements-quality.txt
+      - run: python -m ruff check .
 
   typecheck:
     name: CI / typecheck
@@ -49,9 +50,11 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r requirements.txt mypy==1.13.0
-      - run: mypy services
+          cache-dependency-path: |
+            requirements.txt
+            requirements-quality.txt
+      - run: python -m pip install -r requirements.txt -r requirements-quality.txt
+      - run: python -m mypy services
 
   unit-tests:
     name: CI / unit-tests
@@ -76,6 +79,25 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: pytest -q tests/contract
+
+  behavior-tests:
+    name: CI / integration-security-eval-e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: pytest -q tests/integration tests/security tests/eval tests/e2e
+      - run: python eval/verdict_tuning.py --cases eval/verdict_cases.jsonl
+      - run: python eval/agenticops_eval.py --cases tests/eval/replay_cases.json --output eval/results/agenticops-ci.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: behavior-evaluation-results
+          path: eval/results/*json
+          if-no-files-found: error
 
   retrieval-quality:
     name: CI / retrieval-quality
@@ -108,7 +130,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        service: [m1-gateway, m2-backend, m3-orchestrator, m4-scouts, m5-tool-layer, m6-knowledge-base, m7-analyst, m8-idea-gen, m9-scorers, m10-scorer, m11-verdict, m12-guardrails, m13-agenticops]
+        service: [m1-gateway, m2-backend, m3-orchestrator, m4-scouts, m5-tool-layer, m6-knowledge-base, m6i-ingestion, m7-analyst, m8-idea-gen, m9-scorers, m10-scorer, m11-verdict, m12-guardrails, m13-agenticops, frontend]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -123,7 +145,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Scan image for high and critical vulnerabilities
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: idea-validator/${{ matrix.service }}:${{ github.sha }}
           format: table
@@ -131,30 +153,57 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
 
+  compose-config:
+    name: CI / compose-config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose topology
+        run: docker compose -f docker-compose.yml config --quiet
+
   manifest-validation:
     name: CI / manifest-validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: azure/setup-kubectl@v4
+      - uses: helm/kind-action@v1.12.0
         with:
-          version: v1.30.0
+          cluster_name: manifest-validation
+          node_image: kindest/node:v1.30.0
+          kubectl_version: v1.30.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
       - name: Install pinned kubeconform
         run: |
           curl -fsSL -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
           tar -xzf kubeconform.tar.gz kubeconform
           sudo install kubeconform /usr/local/bin/kubeconform
       - name: Require and validate manifests
+        shell: bash
         run: |
+          set -euo pipefail
           shopt -s nullglob
           manifests=(k8s/*.yaml k8s/*.yml)
           test "${#manifests[@]}" -gt 0
-          kubeconform -strict -summary "${manifests[@]}"
-          kubectl apply --dry-run=client --validate=strict -f k8s/
+          mkdir -p eval/results
+          {
+            printf 'Commit %s\n' "$GITHUB_SHA"
+            kubectl --context kind-manifest-validation version
+            kubeconform -kubernetes-version 1.30.0 -strict -summary "${manifests[@]}"
+            kubectl --context kind-manifest-validation apply --dry-run=client --validate=strict -f k8s/
+            pytest -q tests/integration/test_k8s_manifests.py
+          } 2>&1 | tee eval/results/manifest-validation.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kubernetes-manifest-validation
+          path: eval/results/manifest-validation.txt
+          if-no-files-found: warn
 
   frontend:
     name: CI / frontend
-    if: ${{ hashFiles('frontend/package.json', 'services/m1-ui/package.json') != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -162,12 +211,12 @@ jobs:
         with:
           node-version: '20'
           cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - name: Run frontend checks
-        shell: bash
+        working-directory: frontend
         run: |
-          set -euo pipefail
-          if test -f frontend/package.json; then dir=frontend; else dir=services/m1-ui; fi
-          cd "$dir"
           npm ci
-          npm run lint --if-present
-          npm test -- --watchAll=false
+          npm run lint
+          npm run typecheck
+          npm test -- --run
+          npm run build

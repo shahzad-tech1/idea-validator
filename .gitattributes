@@ -1,0 +1,11 @@
+# These snapshots and generated splits have byte-level provenance hashes.
+data/kb/*.jsonl text eol=lf
+data/kb/sources.json text eol=lf
+fine_tuning/data/*.jsonl text eol=lf
+fine_tuning/data/*.json text eol=lf
+fine_tuning/data/**/*.jsonl text eol=lf
+fine_tuning/data/**/*.json text eol=lf
+fine_tuning/cases.tsv text eol=lf
+# Content-bound rubric and policy files must keep stable bytes on Windows and CI.
+rubrics/*.md text eol=lf
+fine_tuning/score_policy.py text eol=lf

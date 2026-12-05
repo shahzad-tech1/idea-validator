@@ -1,0 +1,82 @@
+{
+  "evidence": [
+    {
+      "evidence_id": "e6ab602318dcb5e7ecac69b1#d893a12aa5d26ec8",
+      "card_id": "e6ab602318dcb5e7ecac69b1",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/pa7/heatmap.js",
+      "quote": "A DOM node where the heatmap canvas should be appended",
+      "retrieved_at": "2026-12-04T11:47:14+00:00"
+    },
+    {
+      "evidence_id": "verified-heatmap-config",
+      "card_id": "verified-heatmap-config",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/pa7/heatmap.js/blob/master/docs/index.html",
+      "quote": "The blur factor that will be applied to all datapoints.",
+      "retrieved_at": "2026-12-04T11:47:14+00:00"
+    },
+    {
+      "evidence_id": "verified-heatmap-leaflet",
+      "card_id": "verified-heatmap-leaflet",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/Leaflet/Leaflet.heat",
+      "quote": "additionally clustering points into a grid for performance.",
+      "retrieved_at": "2026-12-04T11:47:16+00:00"
+    },
+    {
+      "evidence_id": "heatmap-review-93bf8e679b518598",
+      "card_id": "heatmap-review-93bf8e679b518598",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/pa7/heatmap.js",
+      "quote": "Dynamic Heatmaps for the Web.",
+      "retrieved_at": "2026-12-05T01:49:59+00:00"
+    },
+    {
+      "evidence_id": "heatmap-review-e736818a17e3f997",
+      "card_id": "heatmap-review-e736818a17e3f997",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/mourner/simpleheat",
+      "quote": "A super-tiny JavaScript library for drawing heatmaps with Canvas.",
+      "retrieved_at": "2026-12-05T01:50:13+00:00"
+    },
+    {
+      "evidence_id": "heatmap-review-5946ad268c92a86f",
+      "card_id": "heatmap-review-5946ad268c92a86f",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/vasturiano/heatmap2d",
+      "quote": "A web component to represent a set of 2-dimensional data points as a density heatmap in a canvas.",
+      "retrieved_at": "2026-12-05T01:50:02+00:00"
+    },
+    {
+      "evidence_id": "heatmap-review-d127b33b9ee3eecd",
+      "card_id": "heatmap-review-d127b33b9ee3eecd",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/lucasb-eyer/libheatmap",
+      "quote": "While investigating data from [DOTA2](http://dota2.com/)\n[replay files](https://github.com/dschleck/edith), I wanted to generate\nheatmaps of the players' positions at various events. None of the heatmap\nlibraries I have tried satisfied my needs; they were either too unflexible or\ntoo slow. (I wanted to process thousands of games with thousands of points per\ngame.) Of course, this library is both flexible and highly efficient :)\n\nThe main packages I played with (I will definitely have missed some) are:\n\n- [heatmap.py](http://jjguy.com/heatmap), which:\n    - Doesn't normalize! It only saturates.\n    - Doesn't allow a custom colorscheme, and only comes with 5 ugly ones.\n    - Doesn't allow for custom stamps.\n- [heatmap.js](http://www.patrick-wied.at/static/heatmapjs/), which:\n    - Is great, use that if you can!\n    - But only for the browser, and\n    - too slow when millions of points are involved.",
+      "retrieved_at": "2026-12-05T01:50:04+00:00"
+    }
+  ],
+  "idea": {
+    "profile": {
+      "hours_per_week": 8,
+      "profile_version": 1,
+      "skills": [
+        "JavaScript",
+        "CSS"
+      ],
+      "team_size": 1,
+      "user_id": "student",
+      "weeks_available": 6
+    },
+    "text": "Prototype an alternative to pa7/heatmap.js. Use case: 🔥 JavaScript Library for HTML5 canvas based heatmaps"
+  },
+  "rubric": "rubric-v1"
+}

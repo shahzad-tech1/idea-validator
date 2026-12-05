@@ -1,0 +1,46 @@
+{
+  "evidence": [
+    {
+      "card_id": "97f9d81e1e758a7a448b47d8",
+      "evidence_id": "97f9d81e1e758a7a448b47d8#9662c53d62588894",
+      "platform": "hackernews",
+      "quote": "Show HN: Control your Bose headphones from your Mac's menubar",
+      "retrieved_at": "2026-12-04T11:57:30+00:00",
+      "source": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=27034904"
+    },
+    {
+      "card_id": "97f9d81e1e758a7a448b47d8",
+      "evidence_id": "hn:2fc50a861d523afbd4631a2d",
+      "platform": "hackernews",
+      "quote": "I really love my Bose headphones and in the past year I've used them almost exclusively on my Mac. Started running into problems where because I didn't have visibility on the battery level they would die on me during focused work or meetings I know there's some way to get the voice assistant to tell me the battery level but that's not as useful as being able to glance in the top-right hand corner and having to move from my keyboard to press some buttons I can't see on my head is a bit silly? So thanks to this repo ( https://github.com/Denton-L/based-connect ) and the ability to dump Bluetooth logs from Android to Wireshark I was able to figure out how the official Bose app communicates to the headphones not just to get information but also to send commands such as Connecting/Disconnecting paired devices, changing the noise canceling level and media control It wasn't all easy, there's not great support for Bluetooth in the JS world and I wanted it to be cross-platform one day so Swift was off the table but it turns out to use the SPP protocol on Macos you have to go through the IOBluetooth APIs - Thanks to Pyobjc I was able to call the native Objective-C api's from Python and thanks to Pybluez I was able to use an interface that was a complete replica of Python's built-in sockets Would to head some feedback",
+      "retrieved_at": "2026-12-04T11:57:30+00:00",
+      "source": "hackernews_comment",
+      "url": "https://news.ycombinator.com/item?id=27034961"
+    },
+    {
+      "evidence_id": "verified-bose-battery-display",
+      "card_id": "verified-bose-battery-display",
+      "source": "hackernews_comment",
+      "platform": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=27037658",
+      "quote": "It's neat that it shows the Bose devices' battery level.",
+      "retrieved_at": "2026-12-04T11:57:30+00:00"
+    }
+  ],
+  "idea": {
+    "profile": {
+      "hours_per_week": 8,
+      "profile_version": 1,
+      "skills": [
+        "Python",
+        "SQL"
+      ],
+      "team_size": 1,
+      "user_id": "student",
+      "weeks_available": 6
+    },
+    "text": "Prototype an alternative to Control your Bose headphones from your Mac's menubar. Use case: Show HN: Control your Bose headphones from your Mac's menubar"
+  },
+  "rubric": "rubric-v1"
+}

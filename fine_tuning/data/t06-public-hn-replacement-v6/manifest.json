@@ -1,0 +1,42 @@
+{
+  "source_dataset": "fine_tuning/data/t06-public-hn-additional-v5",
+  "source_split_sha256": {
+    "train": "3a8634ce9c61fa0339676dd69116a3131f86c1f05558eb06e612d2c40aac920f",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "split_sha256": {
+    "train": "34c9313d4697a7a136bfb8dfb5ee8e1e097b45ff5c26a2803ed4daee78fa05ab",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "replacement": {
+    "card_id": "3eecde40b1e4bad2b8d94641",
+    "company_name": "Quartzy",
+    "company_url": "https://www.ycombinator.com/companies/quartzy",
+    "snapshot_sha256": "b7537a6e01d25dbb833cfdd237fc4c2a05ead7c14e459acf9f9a200bb66afea3",
+    "snapshot_sources_sha256": "33476f9fc96bb5abbca1d93155b1ba72fc95ec1250d3501e8ec996e25a139c04",
+    "archive_url": "https://yc-oss.github.io/api/companies/all.json",
+    "archive_sha256": "5a1ec5fec96dfce18524ff6f2b66bbdd481dea349535a1beb05f85af8374a196",
+    "archive_retrieved_utc": "2026-12-04T19:17:05+00:00",
+    "archive_record_id": 85,
+    "archive_field": "one_liner",
+    "quote": "Marketplace for life science supplies.",
+    "evidence_id": "yc-directory-f01861d3baabec20ab3d216c52bbb8901eecf43ac34dd90ff2bfec3a04622343",
+    "content_sha256": "53d20c1739ac53f156a2ea72f6a481aa970f9ea2643361df24f5a63f656e3418",
+    "semantic_review": "Life-science supplies marketplace; no same company or comparable lab-supply marketplace identified in existing idea texts. Broad healthcare/research overlap remains.",
+    "scope": "Archived directory description, not independent confirmation or evidence of demand."
+  },
+  "train_scorer_count": 300,
+  "heldout_unchanged": true,
+  "builder_sha256": "d140a15b452c47a653fcb18b821d3aee52fd0cfad989df87e2de696e2c6f7b09",
+  "prior_exclusion": [
+    {
+      "id": "c0cbdb1b1e36016d3c0fa140",
+      "content_sha256": "100824ce298182e72c10b700246c9fa83b20330d7a54dbe2a53a8b159da28f6f",
+      "reason": "Conservative semantic overlap: Verbling language learning through video chat and test Cambly English tutoring over video chat.",
+      "heldout_id": "48901fea698a58903129e127"
+    }
+  ],
+  "prior_enrichment_ledger_sha256": "2bb264e8bb8f35580e9d6284da7a2c89d5fe65a0e529749028a83401a0a8a1a2"
+}

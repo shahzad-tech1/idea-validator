@@ -1,0 +1,19 @@
+FROM python:3.11-slim AS builder
+WORKDIR /app
+COPY requirements.txt .
+RUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt && /opt/venv/bin/pip install --no-cache-dir --upgrade "setuptools>=80.9.0" "wheel>=0.46.2" "jaraco.context>=6.1.0"
+FROM python:3.11-slim
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+RUN python -m pip install --no-cache-dir --upgrade "setuptools>=80.9.0" "wheel>=0.46.2" "jaraco.context>=6.1.0"
+ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app:/app/services
+WORKDIR /app
+COPY --from=builder /opt/venv /opt/venv
+RUN useradd --create-home --uid 10001 appuser
+COPY services /app/services
+USER appuser
+WORKDIR /app/services/m4-scouts
+EXPOSE 8003
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health')"
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8003"]

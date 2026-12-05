@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "id": "bose-demand_pain",
+      "dimension": "demand_pain",
+      "request": "bose-manifest-pilot-journal/demand_pain.request.json",
+      "response": "bose-manifest-pilot-journal/demand_pain.response.json",
+      "agent_findings": "bose-manifest-agent-findings.json"
+    },
+    {
+      "id": "bose-competition",
+      "dimension": "competition",
+      "request": "bose-manifest-pilot-journal/competition.request.json",
+      "response": "bose-manifest-pilot-journal/competition.response.json"
+    },
+    {
+      "id": "bose-differentiation",
+      "dimension": "differentiation",
+      "request": "bose-manifest-pilot-journal/differentiation.request.json",
+      "response": "bose-manifest-pilot-journal/differentiation.response.json"
+    },
+    {
+      "id": "bose-feasibility",
+      "dimension": "feasibility",
+      "request": "bose-manifest-pilot-journal/feasibility.request.json",
+      "response": "bose-manifest-pilot-journal/feasibility.response.json"
+    },
+    {
+      "id": "bose-risk",
+      "dimension": "risk",
+      "request": "bose-manifest-pilot-journal/risk.request.json",
+      "response": "bose-manifest-pilot-journal/risk.response.json"
+    },
+    {
+      "id": "bose-learning",
+      "dimension": "learning",
+      "request": "bose-manifest-pilot-journal/learning.request.json",
+      "response": "bose-manifest-pilot-journal/learning.response.json"
+    }
+  ]
+}

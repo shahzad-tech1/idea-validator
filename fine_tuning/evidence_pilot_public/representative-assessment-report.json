@@ -1,0 +1,42 @@
+{
+  "cases": 1,
+  "responses": 0,
+  "missing_responses": 1,
+  "json": {
+    "envelope_valid": 0,
+    "answer_valid": 0
+  },
+  "checks": {
+    "observed": 0,
+    "contradicted": 0,
+    "supported": 0,
+    "unknown": 0,
+    "reviewed": 0,
+    "corrected": 0,
+    "assessed_with_check_citations": 0,
+    "unknown_citations": 0,
+    "quotes_checked": 0,
+    "quotes_matching": 0
+  },
+  "coverage": {
+    "eligible": 0,
+    "abstentions": 0,
+    "unavailable": 1
+  },
+  "items": [
+    {
+      "id": "representative-openapi-demand",
+      "dimension": "demand_pain",
+      "response": "representative-gpt-oss-openapi-journal/demand_pain.response.json",
+      "status": "missing_response",
+      "issues": [],
+      "checks": {},
+      "review": "pending"
+    }
+  ],
+  "limitations": [
+    "Mechanical citation and quote matching do not establish semantic support or source truth.",
+    "Score eligibility is provisional coverage only, not an approved score or label.",
+    "Missing responses and unreviewed checks are not failures or negative judgments."
+  ]
+}

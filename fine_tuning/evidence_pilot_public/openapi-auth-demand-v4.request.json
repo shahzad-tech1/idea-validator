@@ -1,0 +1,82 @@
+{
+  "evidence": [
+    {
+      "evidence_id": "a93404eb4d8c1b2c265d22dd#44fff423ab72c972",
+      "card_id": "a93404eb4d8c1b2c265d22dd",
+      "source": "hackernews",
+      "platform": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=38012032",
+      "quote": "OpenAPI DevTools",
+      "retrieved_at": "2026-12-04T11:47:12+00:00"
+    },
+    {
+      "card_id": "a93404eb4d8c1b2c265d22dd",
+      "evidence_id": "hn:e84c1152c557fb841b2c154d",
+      "platform": "hackernews",
+      "quote": "Had in mind to build something like this for quite some time to quickly explore undocumented APIs",
+      "retrieved_at": "2026-12-04T11:57:17+00:00",
+      "source": "hackernews_comment",
+      "url": "https://news.ycombinator.com/item?id=38012167"
+    },
+    {
+      "evidence_id": "verified-openapi-auth",
+      "card_id": "verified-openapi-auth",
+      "source": "hackernews",
+      "platform": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=38012423",
+      "quote": "I wish this would document the auth headers.",
+      "retrieved_at": "2026-12-04T11:47:12+00:00"
+    },
+    {
+      "evidence_id": "verified-openapi-search",
+      "card_id": "verified-openapi-search",
+      "source": "hackernews",
+      "platform": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=38050069",
+      "quote": "been spending 3 days looking for",
+      "retrieved_at": "2026-12-04T11:47:12+00:00"
+    },
+    {
+      "evidence_id": "verified-openapi-project",
+      "card_id": "verified-openapi-project",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/Spencerx/OpenAPI-DevTools",
+      "quote": "OpenAPI DevTools is a browser extension that generates OpenAPI specifications in real time from network requests.",
+      "retrieved_at": "2026-12-04T11:47:23+00:00"
+    },
+    {
+      "evidence_id": "verified-openapi-alternative",
+      "card_id": "verified-openapi-alternative",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/agvmdsa/spec-catcher",
+      "quote": "SpecCatcher hooks into your browser's network traffic in real-time",
+      "retrieved_at": "2026-12-04T11:47:24+00:00"
+    },
+    {
+      "evidence_id": "verified-openapi-auth-workaround",
+      "card_id": "verified-openapi-auth-workaround",
+      "source": "hackernews",
+      "platform": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=38013617",
+      "quote": "I'll second/third the feature request for auto-including auth headers/calls (as many of the sites I'm trying to understand/use APIs from use persistent keys, and scraping these separately is just unnecessary extra time).",
+      "retrieved_at": "2026-12-04T11:47:12+00:00"
+    }
+  ],
+  "idea": {
+    "profile": {
+      "hours_per_week": 8,
+      "profile_version": 1,
+      "skills": [
+        "Java",
+        "Docker"
+      ],
+      "team_size": 1,
+      "user_id": "student",
+      "weeks_available": 6
+    },
+    "text": "Prototype an alternative to OpenAPI DevTools – Chrome extension that generates an API spec. Use case: Show HN: OpenAPI DevTools – Chrome extension that generates an API spec"
+  },
+  "rubric": "rubric-v1"
+}

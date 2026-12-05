@@ -1,0 +1,65 @@
+{
+  "baseline_split_sha256": {
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199",
+    "train": "d1de99869ea5585bdefda2e59368fad96765f95b983acfebc6e1fa15b0900a7f",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d"
+  },
+  "cards_by_source": {
+    "github": 500,
+    "hackernews": 500,
+    "yc": 500
+  },
+  "expansion": "retain evidence-present baseline training rows; fill 100 evidence-present scorer rows per source in sha256-card-id order",
+  "input_sha256": {
+    "data/kb/snapshot.jsonl": "b7537a6e01d25dbb833cfdd237fc4c2a05ead7c14e459acf9f9a200bb66afea3",
+    "data/kb/sources.json": "33476f9fc96bb5abbca1d93155b1ba72fc95ec1250d3501e8ec996e25a139c04",
+    "fine_tuning/cases.tsv": "a4abdbc105d5b3c088a4a5db1040c9cdc6647f83a8660edebad878aef5eb34f6"
+  },
+  "provenance": "data/kb/sources.json",
+  "public_evidence": {
+    "archive_manifest_sha256": "139c4c42dfcf714e94b1a3fc45f9b0e6d3668a49d2a1ec7ddaeee70af4c0ec2f",
+    "assessment_sha256": "c287bcb6e0a19fd4b431b0ce9f60f10cb8ba18ff36ccc24f0ccdd46c32fe02be",
+    "dispositions": {
+      "integrate": 4,
+      "needs_provenance_and_semantic_review": 358,
+      "needs_semantic_review": 91
+    },
+    "method": "explicit source-specific selection; rule scorer regenerated; no human review implied",
+    "observations": 453,
+    "selected": 4,
+    "selection_code_sha256": "882e2c1e376453dd0fc25533496faa02de9db3a4f2dc7bd35fd28338c4157a9a"
+  },
+  "reviews_sha256": null,
+  "rubric_version": "rubric-v1",
+  "seed": "sha256-card-id",
+  "splits": {
+    "test": {
+      "count": 60,
+      "origins": {
+        "m9_rule_teacher": 60
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+    },
+    "train": {
+      "count": 360,
+      "origins": {
+        "curated": 60,
+        "m9_rule_teacher": 300
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "7776a8c122ac7968b1bc699c6fc85d4f5c098232a128cfbe85159900b8cbdb28"
+    },
+    "validation": {
+      "count": 30,
+      "origins": {
+        "m9_rule_teacher": 30
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d"
+    }
+  }
+}

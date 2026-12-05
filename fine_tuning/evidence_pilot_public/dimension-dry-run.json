@@ -1,0 +1,38 @@
+{
+  "mode": "dry-run",
+  "provider_calls": 0,
+  "rubric_sha256": "54f3f77464c66fd292916d8466c926b87d669332d46559d74b3e52a69f66cb73",
+  "model": "qwen/qwen3.8-27b",
+  "batch_size": 2,
+  "token_budget_per_input": 1000000,
+  "max_output_tokens_per_dimension": 800,
+  "inputs": [
+    {
+      "input": "openapi.request.json",
+      "sha256": "e318d99d0bd66eacd994f3a18557342fabd3e91b95ffbfe859257e638db0a02d",
+      "result": {
+        "requests": 6,
+        "estimated_token_reservation": 37354,
+        "estimate_method": "UTF-8 request bytes plus output limit; proxy, not billing"
+      }
+    },
+    {
+      "input": "heatmap.request.json",
+      "sha256": "106e15d8bbd5f0d8dbdc05ee0bccd7ec4f081b32e6e2c2505f2e38a7f16f86d4",
+      "result": {
+        "requests": 6,
+        "estimated_token_reservation": 33994,
+        "estimate_method": "UTF-8 request bytes plus output limit; proxy, not billing"
+      }
+    },
+    {
+      "input": "audiokit.request.json",
+      "sha256": "9ee96838cb78eb6cec557607106778da7e5de636e7eb408b339bda709dab0e64",
+      "result": {
+        "requests": 6,
+        "estimated_token_reservation": 34930,
+        "estimate_method": "UTF-8 request bytes plus output limit; proxy, not billing"
+      }
+    }
+  ]
+}
