@@ -12,4 +12,4 @@ RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh
 COPY --from=build /src/dist /usr/share/nginx/html
 RUN cp /usr/share/nginx/html/config.js /usr/share/nginx/html/config.js.template
 EXPOSE 80
-HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD wget -q -O /dev/null http://127.0.0.1/healthz
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD wget -q -O /dev/null http://127.0.0.1/health

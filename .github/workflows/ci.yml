@@ -172,6 +172,8 @@ jobs:
           test "${#manifests[@]}" -gt 0
           kubeconform -strict -summary "${manifests[@]}"
           kubectl apply --dry-run=client --validate=strict -f k8s/
+      - name: Check deployment and NetworkPolicy invariants
+        run: pytest -q tests/integration/test_k8s_manifests.py
 
   frontend:
     name: CI / frontend
