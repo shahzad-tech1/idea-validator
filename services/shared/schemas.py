@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, date
+from datetime import date, datetime
 from enum import Enum
 from typing import Any, Literal
 from uuid import UUID
@@ -302,14 +302,29 @@ class ProfileUpdate(Contract):
 class WorkflowRequest(Contract):
     profile: StudentProfile
     niche_wish: str | None = Field(default=None, max_length=500)
+    idea: str | None = Field(default=None, max_length=2000)
+
+
+class WorkflowIdea(Contract):
+    title: str
+    summary: str
+    verdict: VerdictOutput
+
+
+class WorkflowResult(Contract):
+    ideas: list[WorkflowIdea]
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
 
 
 class RunResponse(Contract):
     run_id: str
     workflow_type: Literal["discover", "validate"]
-    status: Literal["queued", "awaiting_approval", "running", "completed", "declined"]
+    status: Literal["queued", "awaiting_approval", "running", "completed", "declined", "failed"]
     profile_version: int
     cache_hit: bool = False
+    result: WorkflowResult | None = None
+    error: str | None = None
 
 
 class RunDecision(Contract):

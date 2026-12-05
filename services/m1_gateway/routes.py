@@ -8,7 +8,15 @@ import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Header,
+    HTTPException,
+    Request,
+    status,
+)
 from fastapi.responses import StreamingResponse
 
 from services.m2_backend.services.backend import BackendService
@@ -92,13 +100,23 @@ async def update_profile(update: ProfileUpdate, user_id: str = Depends(current_u
 
 
 @router.post("/discover", response_model=RunResponse, status_code=202)
-async def discover(request: WorkflowRequest, user_id: str = Depends(current_user)) -> RunResponse:
-    return service.start_run(user_id, "discover", _canonical_workflow_request(request, user_id))
+async def discover(request: WorkflowRequest, background: BackgroundTasks, user_id: str = Depends(current_user)) -> RunResponse:
+    return _start_workflow("discover", request, user_id, background)
 
 
 @router.post("/validate", response_model=RunResponse, status_code=202)
-async def validate(request: WorkflowRequest, user_id: str = Depends(current_user)) -> RunResponse:
-    return service.start_run(user_id, "validate", _canonical_workflow_request(request, user_id))
+async def validate(request: WorkflowRequest, background: BackgroundTasks, user_id: str = Depends(current_user)) -> RunResponse:
+    return _start_workflow("validate", request, user_id, background)
+
+
+def _start_workflow(kind, request, user_id, background):
+    canonical = _canonical_workflow_request(request, user_id).model_copy(deep=True)
+    query = (canonical.idea or canonical.niche_wish) if kind == "validate" else canonical.niche_wish
+    if not query or not query.strip():
+        raise _error("workflow_input_required", "Enter an idea or niche before starting", 422)
+    run = service.start_run(user_id, kind, canonical)
+    background.add_task(service.execute_run, run.run_id, canonical)
+    return run.model_copy(deep=True)
 
 
 def _canonical_workflow_request(request: WorkflowRequest, user_id: str) -> WorkflowRequest:
@@ -131,9 +149,15 @@ async def run_events(run_id: str, user_id: str = Depends(current_user)) -> Strea
     _owned_run(run_id, user_id)
 
     async def stream() -> AsyncIterator[str]:
-        for event in service.repository.events.get(run_id, []):
-            yield f"event: {event['event']}\ndata: {json.dumps(event)}\n\n"
-            await asyncio.sleep(0)
+        cursor = 0
+        while True:
+            events = service.repository.events.get(run_id, [])
+            for event in events[cursor:]:
+                yield f"event: {event['event']}\ndata: {json.dumps(event)}\n\n"
+            cursor = len(events)
+            if service.repository.runs[run_id].status in ("completed", "failed", "declined"):
+                break
+            await asyncio.sleep(0.2)
 
     return StreamingResponse(stream(), media_type="text/event-stream")
 
@@ -141,6 +165,8 @@ async def run_events(run_id: str, user_id: str = Depends(current_user)) -> Strea
 @router.post("/runs/{run_id}/answer", response_model=RunResponse)
 async def answer(run_id: str, payload: RunAnswer, user_id: str = Depends(current_user)) -> RunResponse:
     run = _owned_run(run_id, user_id)
+    if run.status in ("completed", "failed", "declined"):
+        raise _error("run_terminal", "This run has already finished", 409)
     service.repository.event(run_id, {"event": "answer", "run_id": run_id, "step_id": 1, "agent": "gateway", "status": run.status, "cost_usd": 0.0, "message": payload.answer})
     return run
 
@@ -148,6 +174,8 @@ async def answer(run_id: str, payload: RunAnswer, user_id: str = Depends(current
 @router.post("/runs/{run_id}/approve", response_model=RunResponse)
 async def approve(run_id: str, payload: RunDecision, user_id: str = Depends(current_user)) -> RunResponse:
     run = _owned_run(run_id, user_id)
+    if run.status != "awaiting_approval":
+        raise _error("approval_not_pending", "This run is not awaiting approval", 409)
     run.status = "running" if payload.decision == "approve" else "declined"
     service.repository.event(run_id, {"event": "approval", "run_id": run_id, "step_id": 1, "agent": "gateway", "status": run.status, "cost_usd": 0.0, "message": payload.decision})
     return run

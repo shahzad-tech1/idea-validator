@@ -1,8 +1,31 @@
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
+from services.m1_gateway import routes
 from services.m1_gateway.main import app
+from services.m2_backend.repositories.memory import MemoryRepository
+from services.m2_backend.services.backend import BackendService
+
+
+@pytest.fixture(autouse=True)
+def isolate_gateway(monkeypatch: pytest.MonkeyPatch) -> None:
+    service = BackendService(MemoryRepository())
+    monkeypatch.setattr(routes, "service", service)
+    monkeypatch.setattr(routes, "limiter", routes.RateLimiter())
+
+    async def finish_locally(run_id, request):
+        run = service.repository.runs[run_id]
+        run.status = "failed"
+        run.error = "Contract test dependency unavailable"
+        service.repository.event(run_id, {
+            "event": "failed", "run_id": run_id, "step_id": 1,
+            "agent": "test", "status": "failed", "cost_usd": 0,
+            "message": run.error,
+        })
+
+    monkeypatch.setattr(service, "execute_run", finish_locally)
 
 
 def test_gateway_auth_profile_version_and_rate_limit() -> None:
@@ -50,12 +73,15 @@ def test_gateway_run_and_sse_contract() -> None:
     client = TestClient(app)
     auth = client.post("/auth/register", json={"email": "runs@example.com", "password": "correct horse"}).json()
     headers = {"Authorization": f"Bearer {auth['token']}"}
-    request = {"profile": {"user_id": auth["user_id"], "hours_per_week": 10, "weeks_available": 4, "team_size": 1, "profile_version": 1}}
+    request = {"profile": client.get("/profile", headers=headers).json(), "niche_wish": "Student planning tools"}
     run = client.post("/discover", headers=headers, json=request)
     assert run.status_code == 202
+    assert run.json()["status"] == "queued"
     run_id = run.json()["run_id"]
+    assert client.get(f"/runs/{run_id}", headers=headers).json()["status"] == "failed"
     events = client.get(f"/runs/{run_id}/events", headers=headers)
     assert events.status_code == 200
     assert "run_id" in events.text
     data_line = next(line for line in events.text.splitlines() if line.startswith("data: "))
     assert json.loads(data_line.removeprefix("data: "))["run_id"] == run_id
+    assert "event: failed\n" in events.text

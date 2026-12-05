@@ -1,5 +1,13 @@
 # AI Usage Log
 
+## 2026-12-04 workflow execution update
+
+Codex and delegated coding agents implemented M3 HTTP execution, M6/M8/M9 evidence
+adapters, terminal run results, SSE/polling UI, and regression coverage on
+`feat/t15-workflow-execution`. Commits use Shahzad Ahmad's GitHub noreply identity.
+The evidence rubric is explicitly provisional and causes decision abstention;
+no model training, public-source collection, or human data review is claimed.
+
 > **Requirement (Description Sec. 1.3 & Sec. 6):** Keep an AI-usage log of what AI wrote, what you changed, and why.
 > **Note:** The columns follow the Guide Section 11.2 AI-usage log template.
 

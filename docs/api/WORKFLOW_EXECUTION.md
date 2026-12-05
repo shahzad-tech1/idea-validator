@@ -1,0 +1,35 @@
+# Discover and Validate execution
+
+The gateway dispatches accepted runs to M3 `/execute`. M3 retrieves evidence
+from M6, generates up to three scoped candidates through M8 for Discover, scores
+through M9, and sends each validated six-dimension payload to M11 `/verdict`.
+Validate accepts `idea`; `niche_wish` remains a compatibility fallback.
+
+`POST /discover` and `/validate` return HTTP 202 with a queued run. Read
+`GET /runs/{run_id}` for `status`, `result`, or `error`. The result contains
+`ideas` (each with title, summary, full verdict), `evidence`, and `limitations`.
+`GET /runs/{run_id}/events` streams ordered JSON SSE until completed/failed.
+Dependencies use bounded timeouts with one retry for connection/timeout failures;
+an incomplete or invalid dependency response fails the run with a visible error.
+Terminal runs reject answer/approval mutation.
+
+M6 accepts a source-linked IdeaCard JSONL file through `KB_CARDS_PATH`. The
+default corpus is empty. Empty retrieval produces a completed
+`INSUFFICIENT EVIDENCE` verdict, never an invented positive score. M8 generates
+scoped concepts from retrieved text. M9 uses a transparent conservative evidence
+rubric; it is not fine-tuned model inference. Returned citations must resolve
+to retrieved evidence. The frontend displays this limitation with the result.
+Its provisional scores do not authorize a business decision: the executor clears
+decision confidence/citations for this fallback before calling M11, which returns
+`INSUFFICIENT EVIDENCE`. A validated M9 scorer can be supplied using `M9_URL`;
+its normal citations and confidence go through the same M11 contract checks.
+
+M3 service URLs are configured by `M6_URL`, `M8_URL`, `M9_URL`, and `M11_URL`;
+the gateway uses `M3_URL`. Defaults use internal Compose/Kubernetes service DNS.
+No public internet egress is added to these services.
+
+Run/account storage remains in memory. Kubernetes therefore uses one gateway
+replica. Restarting the gateway clears accounts and runs; durable SQL persistence,
+history, Challenge/What-If, trained-model inference, and external collection are
+separate remaining work. Multiple gateway workers/replicas are unsupported until
+the durable repository is wired.
