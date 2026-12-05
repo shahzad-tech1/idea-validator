@@ -10,6 +10,21 @@ from fastapi.testclient import TestClient
 
 from services.shared.schemas import DIMENSION_NAMES, ScoreRequest, StudentProfile
 from services.workflow_providers import score_evidence
+from services.workflow_providers import retrieval_relevant, retrieval_terms
+
+
+@pytest.mark.parametrize(("query", "source", "expected"), [
+    ("A web app that matches university students with project teammates based on their skills, availability, interests, and course requirements", "A modular reusable university course for Rust", False),
+    ("A web app that matches university students with project teammates based on their skills, availability, interests, and course requirements", "Match university students with project teammates based on skills and availability", True),
+    ("remote patient monitoring for diabetes blood glucose", "Remote patient monitoring helps diabetes patients track blood glucose", True),
+    ("solar panel maintenance for commercial rooftops", "Solar panels for commercial rooftop maintenance", True),
+    ("bank fraud detection for credit card transactions", "River bank erosion near a bridge", False),
+    ("automated inventory forecasting for independent pharmacies", "Pharmacy inventory forecasting for independent stores", True),
+    ("quantum whale translation for underwater lawyers", "Whale watching tours for families", False),
+    ("sqlite", "Python sqlite stores data", True),
+])
+def test_retrieval_rejects_partial_topic_matches(query, source, expected):
+    assert retrieval_relevant(retrieval_terms(query), source) is expected
 
 
 def client(service):

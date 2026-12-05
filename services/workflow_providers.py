@@ -95,6 +95,9 @@ def tokens(text: str) -> set[str]:
 # for queries with no more specific terms, so a search for "platform" still works.
 GENERIC_QUERY_TERMS = {"platform", "tool", "app", "application", "product", "service", "system", "website", "solution"}
 
+# Prose framing and generic product terms do not describe a business niche.
+QUERY_FRAMING = {"what", "which", "how", "help", "helping", "helps", "that", "their", "them", "these", "those", "using", "based", "find", "make", "web", "allow", "allows", "need", "needs", "opportunities", "exist", "idea", "users", "user"}
+
 
 def _singular(token: str) -> str:
     if len(token) > 4 and token.endswith("s") and not token.endswith(("ss", "us", "is")):
@@ -109,6 +112,24 @@ def relevance_tokens(text: str) -> set[str]:
 def niche_tokens(query: str) -> set[str]:
     query_tokens = relevance_tokens(query)
     return query_tokens - GENERIC_QUERY_TERMS or query_tokens
+
+
+def retrieval_terms(query: str) -> set[str]:
+    """Extract topic-bearing words; retain existing short-query behavior."""
+    terms = niche_tokens(query)
+    return terms - QUERY_FRAMING or terms
+
+
+def retrieval_relevant(query_terms: set[str], text: str) -> bool:
+    """Require broad topic coverage for full briefs; fail closed on weak matches.
+
+    This lexical guard cannot prove relevance. It avoids presenting a single
+    overlapping word as support while permitting concise keyword searches.
+    """
+    overlap = query_terms & relevance_tokens(text)
+    if len(query_terms) <= 2:
+        return bool(overlap)
+    return len(overlap) >= 2 and len(overlap) / len(query_terms) >= 0.5
 
 
 def safe_text(text: str) -> None:
@@ -207,7 +228,7 @@ def search_cards(request: SearchRequest) -> SearchResponse:
     if path.stat().st_size > 20_000_000:
         raise OSError("KB card file exceeds 20 MB")
     store = CardStore()
-    query_terms = niche_tokens(request.query)
+    query_terms = retrieval_terms(request.query)
     seen: set[str] = set()
     try:
         with path.open(encoding="utf-8") as stream:
@@ -231,7 +252,7 @@ def search_cards(request: SearchRequest) -> SearchResponse:
                     continue
                 if after and (card.published_at is None or card.published_at < after):
                     continue
-                if not query_terms & relevance_tokens(card.text):
+                if not retrieval_relevant(query_terms, card.text):
                     continue
                 store.cards[card.id] = Card(
                     card.id,
