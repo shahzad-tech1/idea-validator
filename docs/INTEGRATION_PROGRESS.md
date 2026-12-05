@@ -65,6 +65,9 @@ left untouched.
   local evidence run.
 - HN archive verification: 100/100 threads and 300/300 comments matched after
   the documented redaction.
+- GitHub Actions run `47523489403` passed all 25 jobs on commit `4416337`,
+  including unit tests, secret scan, frontend checks, manifest validation, and
+  every Python/frontend Docker build plus Trivy scan.
 
 ## Environment blockers and next action
 
@@ -74,6 +77,5 @@ configured Kubernetes endpoint is also unavailable, so `kubectl apply
 --dry-run=client --validate=strict` cannot contact a cluster. These are recorded
 as blockers, not converted into passing results.
 
-After the final full local check, this branch will be pushed and opened as a PR
-to `dev`. GitHub Actions status will be monitored; no protected-branch bypass,
-force push, or merge to `main` is authorized.
+The branch is pushed and PR #30 is open against `dev`. The PR was not merged;
+no protected-branch bypass or merge to `main` was performed.

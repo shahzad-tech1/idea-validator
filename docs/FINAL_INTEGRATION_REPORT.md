@@ -21,9 +21,12 @@ The complete feature ancestry from T03 through T15 and the prepared
 original `dev` tip is preserved at `backup/dev-before-integration`. `main` and
 the unrelated `chore/initial-harness` branch were not merged.
 
-The final PR/CI commit and URL are added here after the branch is pushed. Until
-that point, this report deliberately does not claim that protected `dev` has
-changed or that GitHub Actions has passed.
+The final integration commits are `2417fc2` (CI state patching and runtime
+package remediation) and `4416337` (frontend Alpine package refresh). They are
+pushed to the integration branch. PR #30 targets `dev`:
+`https://github.com/shahzad-tech1/idea-validator/pull/30`.
+
+Protected `dev` and `main` were not changed or merged.
 
 ## Delivered integration changes
 
@@ -58,7 +61,7 @@ changed or that GitHub Actions has passed.
 | Kubernetes YAML parse | Pass locally | 9 files / 45 documents via `safe_load_all` |
 | Docker builds/Trivy | Not run | Docker engine unavailable locally |
 | Kubernetes server validation/rollout | Not run | Kubernetes endpoint unavailable locally |
-| GitHub Actions | Pending PR | Must be read from the pushed PR; no result fabricated |
+| GitHub Actions | Pass | Run `47523489403`: all 25 jobs passed, including every Docker/Trivy matrix job |
 
 ## Honest limitations and handoff
 
@@ -71,5 +74,5 @@ provider.
 Hosted labels, human reviews, screenshots, and external deployment evidence
 are not fabricated. Existing successful drafts and review materials remain in
 the T06 evidence directories for the authorized reviewers to verify. The PR
-checks and any required protected-branch approval are the remaining external
-steps after push.
+remains open for the required protected-branch review/approval; it was not
+merged.
