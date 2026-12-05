@@ -50,15 +50,29 @@ counted as that corpus, and no live-source count is claimed.
 
 ## 5. Fine-tuning
 
-The offline M10t scaffold defines dataset preparation, hand-check flags, LoRA/
-QLoRA settings, evaluation hooks, and a hosted-model fallback contract. A real
-submission requires at least 300 examples, 60 independently hand-checked
-examples, and a base/fine-tuned/hosted comparison including one non-improvement
-case.
+The M10t scaffold covers data preparation, LoRA/QLoRA and evaluation. An
+unofficial provisional QLoRA run on Qwen2.5-1.5B-Instruct used 237 eligible
+rows from a 240-row non-test draft, over three epochs and 90 optimizer steps.
+The input comprised 60 curated and 180 rule-teacher rows, not the required
+hosted-labeled training set. Nine recorded loss points do not establish
+held-out quality. See [run evidence](EVIDENCE_PACKET_20261205.md).
 
-Those dataset, human-review, comparison, and failure-case artifacts are
-**PENDING EXTERNAL EVIDENCE**. Synthetic generated rows and flags are not
-represented as human review.
+On 60 unreviewed held-out rows with a 1,024-token limit, the base produced
+0/60 valid JSON/schema outputs and the tuned model 60/60; mean latencies were
+14,450 ms and 24,319 ms, respectively. Every tuned dimension and every reference
+dimension abstained, with no tuned citations; score accuracy and citation quality
+cannot be inferred. The 128-token tuned evaluation truncated all outputs. An
+in-process M10 endpoint returned six abstentions for one request, not a live
+deployment or evidence-backed scoring result.
+
+A separate candidate has 300 rule-teacher scorer training rows; source matching
+found 188 verified, 84 partial, 15 unavailable and 13 insufficient. This is
+provenance classification, not label approval; semantic cross-split leakage is
+unresolved. The candidate review worksheets contain no decisions by themselves.
+The required hosted labels, genuine independent human checks, held-out
+base/tuned/hosted comparison and non-improvement case remain pending. Archived
+pilot assessments and a provider request without a recorded response do not
+supply those results.
 
 ## 6. AgenticOps
 
@@ -76,23 +90,22 @@ Jenkins has fail-closed delivery, immutable image-tag binding, rollback logic,
 and nightly evaluation configuration. Kubernetes manifests define health probes,
 resource requests/limits, ConfigMaps, Jobs, and M5-only egress policy.
 
-Locally, 103 Python tests and 7 frontend tests passed; frontend lint, typecheck,
-and build passed; Compose configuration parsed. Ruff currently reports 42
-pre-existing errors, Mypy is blocked by hyphenated service package names, and
+Earlier local reports recorded 103 Python tests and 7 frontend tests passing; frontend lint, typecheck,
+and build passed; Compose configuration parsed. Those reports recorded 42 Ruff errors and Mypy blocked by hyphenated service package names;
 Docker daemon/Kubernetes cluster access was unavailable. Resource values are
-initial estimates, not measured load results. Hosted runs, branch protection,
+initial estimates, not measured load results. A historical green Actions run and a later workflow failure precede current workflow changes; they do not establish current CI acceptance. A local browser audit reported four cases successful but hung at teardown, so it is not a clean pass. Hosted runs, branch protection,
 rollout/rollback, vulnerability scan, and NetworkPolicy screenshots remain
 **PENDING EXTERNAL EVIDENCE**.
 
 ## 8. Known limits and next steps
 
 The main limits are partial production service integrations, synthetic retrieval
-and training fixtures, unavailable live infrastructure, missing hosted screenshots,
+fixtures, unreviewed draft training data, unavailable live infrastructure, missing required screenshots,
 and pending student signatures. Next steps are to capture the required external
 evidence, collect the genuine KB/training datasets, resolve Ruff/Mypy findings,
 run measured Kubernetes load tests, complete gateway wiring, obtain signatures,
 and merge the task branches through protected `dev` and `main`.
 
 Traceability is maintained by the task index, ADR-001–003, AI usage log,
-contribution table, and reports index. The generated PDF is an evidence-bounded
-summary of this source document.
+contribution table, and reports index. The accompanying PDF is generated from this source; consult the linked evidence
+packet for details and limitations.

@@ -1,0 +1,2 @@
+# Preserve PDF bytes and avoid treating generated PDFs as text diffs.
+*.pdf binary
