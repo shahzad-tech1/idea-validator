@@ -277,3 +277,44 @@ class GuardrailResponse(Contract):
     blocked_injection: bool = False
     flagged_patterns: list[str] = Field(default_factory=list)
 
+
+class AuthCredentials(Contract):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class AuthResponse(Contract):
+    user_id: str
+    token: str
+
+
+class ProfileUpdate(Contract):
+    skills: list[str] = Field(default_factory=list)
+    hours_per_week: float = Field(ge=0)
+    weeks_available: int = Field(ge=0)
+    team_size: int = Field(ge=1)
+    compute: Literal["laptop", "free_gpu", "paid", "CPU", ""] = ""
+    goal: GoalPreset = GoalPreset.PORTFOLIO
+    interests: list[str] = Field(default_factory=list)
+
+
+class WorkflowRequest(Contract):
+    profile: StudentProfile
+    niche_wish: str | None = Field(default=None, max_length=500)
+
+
+class RunResponse(Contract):
+    run_id: str
+    workflow_type: Literal["discover", "validate"]
+    status: Literal["queued", "awaiting_approval", "running", "completed", "declined"]
+    profile_version: int
+    cache_hit: bool = False
+
+
+class RunDecision(Contract):
+    decision: Literal["approve", "decline"]
+
+
+class RunAnswer(Contract):
+    answer: str = Field(min_length=1, max_length=2000)
+
