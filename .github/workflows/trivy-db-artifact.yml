@@ -1,0 +1,53 @@
+name: Trivy database artifact
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - chore/jenkins-trivy-db-artifact
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install official Trivy release
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=0.77.0
+          curl --fail --silent --show-error --location \
+            -o trivy.tgz \
+            "https://github.com/aquasecurity/trivy/releases/download/v${version}/trivy_${version}_Linux-64bit.tar.gz"
+          tar -xzf trivy.tgz trivy
+          sudo install -m 0755 trivy /usr/local/bin/trivy
+          trivy --version
+
+      - name: Download and verify the official database
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p trivy-cache
+          trivy --cache-dir "$PWD/trivy-cache" \
+            --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+            --timeout 30m image --download-db-only
+          test -s trivy-cache/db/metadata.json
+          test -s trivy-cache/db/trivy.db
+          sha256sum trivy-cache/db/metadata.json trivy-cache/db/trivy.db \
+            | tee trivy-cache/checksums.sha256
+          tar -czf trivy-db-cache.tar.gz -C trivy-cache db
+          sha256sum trivy-db-cache.tar.gz | tee trivy-db-cache.tar.gz.sha256
+          cat trivy-cache/db/metadata.json
+
+      - name: Upload verified cache artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-db-cache-v0.77.0-${{ github.sha }}
+          path: |
+            trivy-db-cache.tar.gz
+            trivy-db-cache.tar.gz.sha256
+            trivy-cache/checksums.sha256
+            trivy-cache/db/metadata.json
+          if-no-files-found: error
