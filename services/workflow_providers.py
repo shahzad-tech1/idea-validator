@@ -232,7 +232,14 @@ def search_cards(request: SearchRequest) -> SearchResponse:
     seen: set[str] = set()
     try:
         with path.open(encoding="utf-8") as stream:
-            for line_number, line in enumerate(stream, 1):
+            # Dynamic records supplement the immutable snapshot. Scoring and
+            # generation continue to receive only the same validated citations.
+            from itertools import chain
+
+            from services.knowledge.collection import indexed_cards
+
+            dynamic = indexed_cards(os.getenv("KB_DYNAMIC_DB", ""))
+            for line_number, line in enumerate(chain(stream, dynamic), 1):
                 if line_number > 10_000:
                     raise ValueError("KB exceeds 10000 lines")
                 if not line.strip():
@@ -252,7 +259,7 @@ def search_cards(request: SearchRequest) -> SearchResponse:
                     continue
                 if after and (card.published_at is None or card.published_at < after):
                     continue
-                if not retrieval_relevant(query_terms, card.text):
+                if not os.getenv("KB_EMBEDDING_PATH") and not retrieval_relevant(query_terms, card.text):
                     continue
                 store.cards[card.id] = Card(
                     card.id,
@@ -271,16 +278,28 @@ def search_cards(request: SearchRequest) -> SearchResponse:
     # Candidate selection and quote extraction use the same niche terms. Rank
     # against original query words that normalize to those terms.
     ranking_query = " ".join(term for term in tokens(request.query) if _singular(term) in query_terms)
-    hits = HybridRetriever(store).search(ranking_query, top_k=len(store.cards))
+    semantic = bool(os.getenv("KB_EMBEDDING_PATH"))
+    if semantic:
+        from services.knowledge.semantic import search as semantic_search
+
+        hits = semantic_search(request.query, list(store.cards.values()), len(store.cards))
+    else:
+        hits = HybridRetriever(store).search(ranking_query, top_k=len(store.cards))
     unique_hits = []
     seen_sources: set[str] = set()
+    seen_passages: set[str] = set()
     for hit in hits:
         identity = source_identity(hit.card.url)
-        if identity not in seen_sources:
+        passage = " ".join(hit.evidence.quote.lower().split())
+        if identity not in seen_sources and (not semantic or passage not in seen_passages):
             seen_sources.add(identity)
+            seen_passages.add(passage)
             unique_hits.append(hit)
     results = []
     for hit in unique_hits[: min(request.top_k, 20)]:
+        if semantic:
+            results.append(hit.evidence)
+            continue
         matches = [
             match
             for match in re.finditer(r"[a-z0-9]+", hit.card.text.lower())
