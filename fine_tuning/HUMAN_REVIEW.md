@@ -1,12 +1,15 @@
 ﻿# T06 human review of proposed labels
 
-The rubric in `rubrics/rubric-v1-proposed.md` is a draft. A hosted response is a proposed label, not a human decision or proof of evidence. A human must approve the exact rubric separately before training; no approval is supplied here. Resolve ambiguous criteria and evidence standards with the rubric owner before approving numeric judgments.
+The rubric in `rubrics/rubric-v1-proposed.md` has a genuine human approval recorded in `fine_tuning/rubric-approval.json`, bound to SHA-256 `54f3f77464c66fd292916d8466c926b87d669332d46559d74b3e52a69f66cb73`. Verify that hash before labeling or training. A hosted response remains a proposed label, not a human decision or proof that its cited evidence supports the conclusion. If the rubric bytes change, stop using this approval and obtain a fresh genuine decision.
 
-## Record a rubric decision
+## Existing rubric decision
 
-Live labeling and training require a separate approval of the exact rubric bytes.
-Only after an authorized human has reviewed and approved those bytes, record their
-actual decision and independently verifiable attestation in a UTF-8 JSON file.
+The current exact rubric bytes have a genuine human approval in
+`fine_tuning/rubric-approval.json` (reviewed 2026-12-04). Its recorded SHA-256 is
+`54f3f77464c66fd292916d8466c926b87d669332d46559d74b3e52a69f66cb73`. Verify
+that it still matches before labeling. Do not create a duplicate approval.
+If the rubric bytes change, stop and obtain a new human decision for those bytes.
+Only the human can create or attest to that decision.
 From the repository root, display the SHA-256 of the file the person reviewed:
 
 ```powershell
@@ -36,9 +39,9 @@ binding and requires a fresh human decision. The validator checks the hash,
 required fields, date and policy structure; it cannot establish that the human
 or attestation is genuine. Approval is distinct from authorization for paid calls.
 
-After you personally approve the exact file and create a real attestation,
-these PowerShell commands record your actual name and attestation reference.
-They refuse to replace an existing approval file:
+The following commands are for a future rubric version only, after the human
+has actually reviewed it and made a new decision. They refuse to replace an
+existing approval file:
 
 ```powershell
 $t06Reviewer = Read-Host 'Actual reviewer name'

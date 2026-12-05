@@ -15,6 +15,7 @@ import re
 import urllib.error
 import urllib.request
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Callable
 
@@ -117,9 +118,20 @@ def validate_answer(raw: bytes, request: ScoreRequest, version: str, *, check_mo
             if assessed >= 3 and not citations:
                 raise ValueError("scored dimensions require citations")
             score = min(assessed, math.floor(5 * supported / assessed + 0.5)) if assessed >= 3 else 0
-            confidence = 0.2 if assessed >= 3 else 0
-            reason = item["reason"] + (f" (Supported {supported}/{assessed}; score {score}; confidence 0.2, conservative heuristic.)" if assessed >= 3
-                                        else " (Fewer than three assessed checks; abstained.)")
+            if assessed >= 3:
+                base_confidence = 0.6 if assessed == 5 else 0.4
+                cited_sources = {e.source for e in request.evidence if e.evidence_id in citations}
+                # Single-source support is a documented narrow-scope limitation.
+                # The values remain heuristic evidence-strength labels, not
+                # calibrated probabilities; a human may downgrade further.
+                confidence = round(max(0.2, base_confidence - (0.2 if len(cited_sources) < 2 else 0.0)), 1)
+                confidence_note = ("downgraded one heuristic tier for single-source support" if len(cited_sources) < 2
+                                   else "no structural source-count downgrade")
+                reason = (item["reason"] + f" (Supported {supported}/{assessed}; score {score}; "
+                          f"uncalibrated evidence-strength heuristic {confidence:.1f}; {confidence_note}.)")
+            else:
+                confidence = 0
+                reason = item["reason"] + " (Fewer than three assessed checks; abstained.)"
             item = {**item, "score": score, "confidence": confidence,
                     "evidence_ids": citations if confidence else [], "reason": reason,
                     "rubric_version": request.rubric}
@@ -263,13 +275,18 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
             if provider_name == "together":
                 payload["reasoning"] = {"enabled": False}
             else:
-                payload["reasoning_effort"] = "none"
+                # Groq's GPT-OSS endpoint rejects `none`; low is the supported
+                # economical setting for its reasoning models. Keep Qwen's
+                # existing no-reasoning behavior unchanged.
+                payload["reasoning_effort"] = (
+                    "low" if version.startswith("openai/gpt-oss-") else "none"
+                )
             payload["response_format"] = {"type": "json_schema", "json_schema": {
                 "name": "score_response", "schema": groq_score_schema()}}
             if provider_name == "groq":
-                # Groq may reject a generation in strict mode; best effort still
-                # requires all status fields and is validated locally before use.
-                payload["response_format"]["json_schema"]["strict"] = False
+                # GPT-OSS advertises JSON Schema mode; require it for this pilot.
+                # Other Groq models retain the existing locally validated mode.
+                payload["response_format"]["json_schema"]["strict"] = version.startswith("openai/gpt-oss-")
         else:
             payload.pop("temperature")
             payload["max_completion_tokens"] = payload.pop("max_tokens")
@@ -343,29 +360,37 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         # Recheck approval immediately before every potentially billable request.
         if validate_rubric_approval(rubric, approval) != binding["rubric_approval"]:
             raise ValueError("rubric approval changed during run")
-        exclusive(reservation, canonical({"payload": payload, "token_reservation": cost}).encode())
-        key_name = {"together": "TOGETHER_API_KEY", "openai": "OPENAI_API_KEY", "groq": "GROQ_API_KEY"}[provider_name]
-        try:
-            raw = (provider(payload, endpoint) if provider else http_provider(payload, endpoint, key_name=key_name))
-        except urllib.error.HTTPError as error:
-            # Keep only operational rate-limit headers; never persist authorization.
-            headers = {key.lower(): value for key, value in (error.headers or {}).items()
-                       if key.lower() == "retry-after" or key.lower().startswith("x-ratelimit-")}
+        slot = nullcontext()
+        if provider_name == "groq" and provider is None:
+            # Reuse the dimension labeler's cross-journal Groq lock and pacing.
+            # This keeps each <=800-token response below the observed 1K OTPM.
+            from fine_tuning.groq_dimension_labeler import _global_request_slot
+
+            slot = _global_request_slot()
+        with slot:
+            exclusive(reservation, canonical({"payload": payload, "token_reservation": cost}).encode())
+            key_name = {"together": "TOGETHER_API_KEY", "openai": "OPENAI_API_KEY", "groq": "GROQ_API_KEY"}[provider_name]
             try:
-                body = error.read(4096).decode("utf-8", errors="replace") if error.fp else ""
-            except OSError:
-                body = ""
-            secret = os.environ.get(key_name, "")
-            if secret:
-                body = body.replace(secret, "[redacted]")
-            body = re.sub(r"gsk_[A-Za-z0-9_-]+", "[redacted]", body)
-            error_dir = journal / "errors"
-            error_dir.mkdir(exist_ok=True)
-            exclusive(error_dir / f"{index:06d}.json", canonical({
-                "status": error.code, "headers": headers, "body": body,
-            }).encode())
-            raise
-        exclusive(response, raw)
+                raw = (provider(payload, endpoint) if provider else http_provider(payload, endpoint, key_name=key_name))
+            except urllib.error.HTTPError as error:
+                # Keep only operational rate-limit headers; never persist authorization.
+                headers = {key.lower(): value for key, value in (error.headers or {}).items()
+                           if key.lower() == "retry-after" or key.lower().startswith("x-ratelimit-")}
+                try:
+                    body = error.read(4096).decode("utf-8", errors="replace") if error.fp else ""
+                except OSError:
+                    body = ""
+                secret = os.environ.get(key_name, "")
+                if secret:
+                    body = body.replace(secret, "[redacted]")
+                body = re.sub(r"gsk_[A-Za-z0-9_-]+", "[redacted]", body)
+                error_dir = journal / "errors"
+                error_dir.mkdir(exist_ok=True)
+                exclusive(error_dir / f"{index:06d}.json", canonical({
+                    "status": error.code, "headers": headers, "body": body,
+                }).encode())
+                raise
+            exclusive(response, raw)
         spent += cost
         sent += 1
         try:

@@ -1,0 +1,30 @@
+# T06 Resume State
+
+Use `fine_tuning/OVERNIGHT_PROGRESS.md` as the detailed continuity record.
+
+## Exact resume point
+
+The 10-example full-score GPT-OSS pilot was prepared, but the first live request
+was blocked before connection by Windows (`WinError 10013`). No request bytes
+were sent. Its exact reservation is preserved as `000000.unsent.request.json`
+with a `known_not_sent` reconciliation record. A network-enabled retry was
+requested from the automatic permission reviewer; the review timed out. Do not
+claim that a pilot response exists.
+
+- journal: `fine_tuning/gpt-oss-pilot-journal-20261205`
+- output: `fine_tuning/gpt-oss-pilot-20261205`
+- source: `fine_tuning/data/t06-hn-archived-title-corrected-rubric-source`
+- model: Groq `openai/gpt-oss-20b`
+- rubric: `rubrics/rubric-v1-proposed.md`, approved SHA-256 `54f3f77464c66fd292916d8466c926b87d669332d46559d74b3e52a69f66cb73`
+- output cap: 800 tokens/request; shared 90-second minimum pacing.
+
+Before resuming, inspect the journal. The known-unsent reservation may be retried
+only after the approved network-enabled execution is available; preserve its
+reconciliation and journal. A 429, truncation, schema failure, integrity
+problem, or unexpected charge stops live calls.
+
+After the pilot, if results are usable drafts and do not show zero numeric coverage, run the 300-target `fine_tuning.hosted_labeler` continuation with a persistent run directory and bounded batch size. Respect Groq free-tier limits and stop on 429. Existing reservations/raw responses are the source of truth. Export into a new output directory only after the journal is complete.
+
+Human review and official assignment fine-tuning remain blocked until genuine human checks exist. The user has authorized a separate full provisional QLoRA run on suitable non-test draft data; never label that run official.
+
+Do not commit model weights, secrets, virtual environments, or caches. The user authorized feature-branch commits and pushes; verify account and branch first and stage only reviewed project files.

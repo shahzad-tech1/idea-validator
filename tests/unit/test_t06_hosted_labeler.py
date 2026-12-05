@@ -325,6 +325,20 @@ def test_groq_requires_free_tier_confirmation_and_uses_structured_json(setup_run
     assert result["sent"] == 1 and not result["complete"]
 
 
+def test_groq_gpt_oss_uses_supported_low_reasoning(setup_run):
+    args = {**setup_run, "provider_name": "groq", "model": "openai/gpt-oss-20b",
+            "version": "openai/gpt-oss-20b", "confirm_free_tier": True}
+
+    def provider(payload, endpoint):
+        assert payload["reasoning_effort"] == "low"
+        assert payload["max_tokens"] == 800
+        assert payload["response_format"]["json_schema"]["strict"] is True
+        return response(payload, endpoint)
+
+    result = labeler.run(**args, provider=provider)
+    assert result["sent"] == 1 and not result["complete"]
+
+
 def test_cli_uses_documented_together_endpoint(monkeypatch, capsys):
     import sys
 
@@ -358,6 +372,26 @@ def test_three_example_pilot_and_computed_scores(tmp_path, setup_run):
     raw["choices"][0]["message"]["content"] = json.dumps(answer)
     abstained = json.loads(labeler.validate_answer(json.dumps(raw).encode(), req, args["version"]))["scores"][0]
     assert abstained["score"] == abstained["confidence"] == 0 and abstained["evidence_ids"] == []
+
+
+def test_confidence_uses_approved_coverage_tiers_and_single_source_downgrade(setup_run):
+    row = next(json.loads(line) for line in (DATA / "train.jsonl").read_bytes().splitlines()
+               if json.loads(line)["origin"] == "m9_rule_teacher")
+    req = labeler.ScoreRequest.model_validate_json(row["messages"][1]["content"])
+    payload = {"model": setup_run["version"], "messages": [{}, {"content": row["messages"][1]["content"]}]}
+    raw = json.loads(response(payload, ""))
+    answer = json.loads(raw["choices"][0]["message"]["content"])
+    for item in answer["scores"]:
+        item["features"] = {f"check_{i}": "supported" for i in range(1, 6)}
+        item["evidence_ids"] = [e.evidence_id for e in req.evidence[:2]]
+    raw["choices"][0]["message"]["content"] = json.dumps(answer)
+    result = json.loads(labeler.validate_answer(json.dumps(raw).encode(), req, setup_run["version"]))
+    assert all(score["score"] == 5 for score in result["scores"])
+    if len({e.source for e in req.evidence[:2]}) >= 2:
+        assert all(score["confidence"] == 0.6 for score in result["scores"])
+    else:
+        assert all(score["confidence"] == 0.4 for score in result["scores"])
+    assert all("uncalibrated evidence-strength heuristic" in score["reason"] for score in result["scores"])
 
 
 def test_output_limit_is_enforced(setup_run):
