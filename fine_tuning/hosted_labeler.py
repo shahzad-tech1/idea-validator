@@ -11,6 +11,8 @@ import hashlib
 import json
 import math
 import os
+import re
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -34,12 +36,43 @@ def prompt_rubric(text: str) -> str:
     if not separator:
         return text
     return policy + ("\nFor every dimension include features.check_1 through check_5 as "
-                     "supported, contradicted, or unknown. State citations, calculation, "
-                     "limitations and confidence rationale in reason.\n")
+                     "supported, contradicted, or unknown, including when abstaining. "
+                     "For example, features may be {\"check_1\":\"unknown\","
+                     "\"check_2\":\"unknown\",\"check_3\":\"unknown\","
+                     "\"check_4\":\"unknown\",\"check_5\":\"unknown\"}. "
+                     "State citations, calculation, limitations and confidence rationale in reason.\n")
+
+
+def compact_prompt_rubric(text: str) -> str:
+    """Send the approved checks and evidence rules; scoring stays in Python."""
+    sections = text.split("\n## demand_pain", 1)
+    if len(sections) != 2:
+        return text
+    checks = ("## demand_pain" + sections[1]).split("\n## Implementation and approval", 1)[0]
+    return ("For each dimension classify its five checks as supported, contradicted, or unknown. "
+            "Unknown means insufficient or conflicting evidence; silence is not a contradiction. "
+            "Negative claims require explicit scoped evidence. Cite supplied IDs and give concise reasons. "
+            "Do not calculate scores or confidence. Return the requested compact JSON.\n\n" + checks)
 
 
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def groq_score_schema() -> dict:
+    """Constrain required policy fields while remaining ScoreResponse compatible."""
+    statuses = {f"check_{i}": {"type": "string", "enum": ["supported", "contradicted", "unknown"]}
+                for i in range(1, 6)}
+    score = {"type": "object", "additionalProperties": False,
+             "description": "Report five check statuses, relevant evidence IDs and a concise reason with citations for each assessed check and material limitations. Do not calculate scores or confidence.",
+             "properties": {"dimension": {"type": "string", "enum": list(DIMENSION_NAMES)},
+                            "evidence_ids": {"type": "array", "items": {"type": "string"}},
+                            "features": {"type": "object", "properties": statuses,
+                                         "required": list(statuses), "additionalProperties": False},
+                            "reason": {"type": "string"}},
+             "required": ["dimension", "evidence_ids", "features", "reason"]}
+    return {"type": "object", "additionalProperties": False,
+            "properties": {"scores": {"type": "array", "items": score}}, "required": ["scores"]}
 
 
 def exclusive(path: Path, data: bytes) -> None:
@@ -58,10 +91,42 @@ def validate_answer(raw: bytes, request: ScoreRequest, version: str, *, check_mo
         raise ValueError("provider response is incomplete or ambiguous")
     content = choices[0]["message"]["content"]
     answer = json.loads(content)
-    result = ScoreResponse.model_validate(answer)
+    # Accept legacy journal responses as well as the compact hosted contract.
+    if not isinstance(answer, dict) or set(answer) != {"scores"} or not isinstance(answer["scores"], list):
+        raise ValueError("invalid response shape")
+    known = {e.evidence_id for e in request.evidence}
+    converted = []
+    compact = None
+    for item in answer["scores"]:
+        if not isinstance(item, dict):
+            raise ValueError("invalid dimension")
+        is_compact = set(item) == {"dimension", "evidence_ids", "features", "reason"}
+        if compact is not None and compact != is_compact:
+            raise ValueError("mixed response formats")
+        compact = is_compact
+        if is_compact:
+            features = item["features"]
+            citations = item["evidence_ids"]
+            if (not isinstance(features, dict) or set(features) != {f"check_{i}" for i in range(1, 6)}
+                    or any(v not in ("supported", "contradicted", "unknown") for v in features.values())
+                    or not isinstance(citations, list) or any(not isinstance(c, str) or c not in known for c in citations)
+                    or not isinstance(item["reason"], str) or not item["reason"].strip()):
+                raise ValueError("invalid checks, citations or reason")
+            assessed = sum(v != "unknown" for v in features.values())
+            supported = sum(v == "supported" for v in features.values())
+            if assessed >= 3 and not citations:
+                raise ValueError("scored dimensions require citations")
+            score = min(assessed, math.floor(5 * supported / assessed + 0.5)) if assessed >= 3 else 0
+            confidence = 0.2 if assessed >= 3 else 0
+            reason = item["reason"] + (f" (Supported {supported}/{assessed}; score {score}; confidence 0.2, conservative heuristic.)" if assessed >= 3
+                                        else " (Fewer than three assessed checks; abstained.)")
+            item = {**item, "score": score, "confidence": confidence,
+                    "evidence_ids": citations if confidence else [], "reason": reason,
+                    "rubric_version": request.rubric}
+        converted.append(item)
+    result = ScoreResponse.model_validate({"scores": converted})
     if len(result.scores) != 6 or {s.dimension for s in result.scores} != set(DIMENSION_NAMES):
         raise ValueError("expected exactly six unique dimensions")
-    known = {e.evidence_id for e in request.evidence}
     for score in result.scores:
         if (not math.isfinite(score.score) or not math.isfinite(score.confidence)
                 or score.rubric_version != request.rubric or not set(score.evidence_ids) <= known
@@ -70,6 +135,8 @@ def validate_answer(raw: bytes, request: ScoreRequest, version: str, *, check_mo
                 or not score.reason.strip() or not float(score.score).is_integer()):
             raise ValueError("invalid score, rubric, reason or evidence citation")
         validate_proposed_score(score)
+    if compact:
+        answer = {"scores": [score.model_dump() for score in result.scores]}
     return canonical(answer)
 
 
@@ -78,7 +145,8 @@ def http_provider(payload: dict, endpoint: str, *, key_name: str = "OPENAI_API_K
     if not key:
         raise ValueError(f"{key_name} is required for live requests")
     req = urllib.request.Request(endpoint, data=canonical(payload).encode(),
-        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json",
+                 "User-Agent": "IdeaValidator-T06/1.0"}, method="POST")
     # urllib does not retry POSTs; ambiguous failures remain reserved in the journal.
     with urllib.request.urlopen(req, timeout=120) as response:
         return response.read()
@@ -88,12 +156,23 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         approval: Path | None, model: str, version: str, split: str,
         batch_size: int, token_budget: int, max_output_tokens: int,
         endpoint: str, live: bool = False, provider_name: str = "openai",
-        pilot: bool = False, tokenizer_path: Path | None = None,
+        pilot: bool = False, tokenizer_path: Path | None = None, confirm_free_tier: bool = False,
+        exclude_example: str | None = None,
+        continue_after_invalid: bool = False, pilot_size: int = 10,
+        exclude_attempted_journals: list[Path] | None = None,
         provider: Callable[[dict, str], bytes] | None = None) -> dict:
     if split not in ("train", "validation", "test") or min(batch_size, token_budget, max_output_tokens) <= 0:
         raise ValueError("invalid split or budget")
-    if provider_name not in ("openai", "together"):
+    if max_output_tokens > 800:
+        raise ValueError("max output tokens cannot exceed 800")
+    if pilot_size not in (3, 10) or (pilot_size != 10 and not pilot):
+        raise ValueError("pilot size must be 3 or 10 and requires pilot mode")
+    if provider_name not in ("openai", "together", "groq"):
         raise ValueError("invalid provider")
+    if continue_after_invalid and not pilot:
+        raise ValueError("continuing past invalid responses is limited to the pilot")
+    if live and provider_name == "groq" and not confirm_free_tier:
+        raise ValueError("confirm the Groq account is on the free tier before running")
     if not model.strip() or not version.strip():
         raise ValueError("model and immutable model version are required")
     source = data_dir.resolve()
@@ -118,13 +197,19 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
             if row.get("content_sha256") != digest(canonical(row["messages"]).encode()):
                 raise ValueError("source row content hash mismatch")
     targets = [r for r in splits[split] if r.get("origin") == "m9_rule_teacher"]
+    for prior in exclude_attempted_journals or []:
+        binding_file = json.loads((prior / "binding.json").read_text(encoding="utf-8"))
+        prior_ids = binding_file.get("selection", {}).get("ids", [])
+        attempted = {prior_ids[i] for i in range(len(prior_ids))
+                     if (prior / f"{i:06d}.request.json").exists()}
+        targets = [row for row in targets if row["id"] not in attempted]
     if not targets:
         raise ValueError("selected split has no rule-teacher scorer rows")
     if pilot:
         if split != "train":
             raise ValueError("pilot must use training examples")
-        if len(targets) < 10:
-            raise ValueError("pilot requires at least 10 rule-teacher rows")
+        if len(targets) < pilot_size:
+            raise ValueError("pilot has too few rule-teacher rows")
         groups = {}
         for row in targets:
             request = ScoreRequest.model_validate_json(row["messages"][1]["content"])
@@ -133,12 +218,18 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         for rows in groups.values():
             rows.sort(key=lambda row: digest(row["id"].encode()))
         chosen = []
-        while len(chosen) < 10:
+        while len(chosen) < pilot_size:
             for key in sorted(groups):
-                if groups[key] and len(chosen) < 10:
+                if groups[key] and len(chosen) < pilot_size:
                     chosen.append(groups[key].pop(0))
         selected = {row["id"] for row in chosen}
         targets = [row for row in targets if row["id"] in selected]
+        if exclude_example:
+            if exclude_example not in selected:
+                raise ValueError("excluded example is not in the pilot selection")
+            targets = [row for row in targets if row["id"] != exclude_example]
+    elif exclude_example:
+        raise ValueError("example exclusion is supported only for the pilot")
     rubric_bytes = rubric.read_bytes()
     rubric_text = rubric_bytes.decode("utf-8")
     source_hashes = {name: digest(data) for name, data in raw_splits.items()}
@@ -164,18 +255,26 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         if req.rubric != row.get("rubric_version"):
             raise ValueError("source rubric mismatch")
         validate_evidence(req.evidence)
-        payload = {"model": version, "messages": [{"role": "system", "content": SYSTEM + prompt_rubric(rubric_text)},
+        payload = {"model": version, "messages": [{"role": "system", "content": SYSTEM + (compact_prompt_rubric(rubric_text) if provider_name == "groq" else prompt_rubric(rubric_text))},
                    {"role": "user", "content": messages[1]["content"]}],
                    "temperature": 0, "max_tokens": max_output_tokens}
-        if provider_name == "together":
+        if provider_name in ("together", "groq"):
             payload.pop("temperature")
-            payload["reasoning"] = {"enabled": False}
+            if provider_name == "together":
+                payload["reasoning"] = {"enabled": False}
+            else:
+                payload["reasoning_effort"] = "none"
             payload["response_format"] = {"type": "json_schema", "json_schema": {
-                "name": "score_response", "schema": ScoreResponse.model_json_schema()}}
+                "name": "score_response", "schema": groq_score_schema()}}
+            if provider_name == "groq":
+                # Groq may reject a generation in strict mode; best effort still
+                # requires all status fields and is validated locally before use.
+                payload["response_format"]["json_schema"]["strict"] = False
         else:
             payload.pop("temperature")
             payload["max_completion_tokens"] = payload.pop("max_tokens")
             payload["reasoning_effort"] = "none"
+            payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "score_response", "schema": groq_score_schema()}}
         # UTF-8 byte count is a conservative planning proxy, not a tokenizer guarantee.
         estimate = len(canonical(payload).encode()) + max_output_tokens
         requests.append((row, req, payload, estimate))
@@ -233,7 +332,11 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         if reservation.exists():
             if not response.exists():
                 raise RuntimeError(f"uncertain request {index}: manually reconcile journal before resuming")
-            validate_answer(response.read_bytes(), req, version, check_model=provider_name != "together")
+            try:
+                validate_answer(response.read_bytes(), req, version, check_model=provider_name != "together")
+            except (ValueError, TypeError, KeyError, IndexError):
+                if not continue_after_invalid:
+                    raise
             continue
         if sent >= batch_size or spent + cost > token_budget:
             break
@@ -241,18 +344,48 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         if validate_rubric_approval(rubric, approval) != binding["rubric_approval"]:
             raise ValueError("rubric approval changed during run")
         exclusive(reservation, canonical({"payload": payload, "token_reservation": cost}).encode())
-        raw = (provider(payload, endpoint) if provider else http_provider(
-            payload, endpoint, key_name="TOGETHER_API_KEY" if provider_name == "together" else "OPENAI_API_KEY"))
+        key_name = {"together": "TOGETHER_API_KEY", "openai": "OPENAI_API_KEY", "groq": "GROQ_API_KEY"}[provider_name]
+        try:
+            raw = (provider(payload, endpoint) if provider else http_provider(payload, endpoint, key_name=key_name))
+        except urllib.error.HTTPError as error:
+            # Keep only operational rate-limit headers; never persist authorization.
+            headers = {key.lower(): value for key, value in (error.headers or {}).items()
+                       if key.lower() == "retry-after" or key.lower().startswith("x-ratelimit-")}
+            try:
+                body = error.read(4096).decode("utf-8", errors="replace") if error.fp else ""
+            except OSError:
+                body = ""
+            secret = os.environ.get(key_name, "")
+            if secret:
+                body = body.replace(secret, "[redacted]")
+            body = re.sub(r"gsk_[A-Za-z0-9_-]+", "[redacted]", body)
+            error_dir = journal / "errors"
+            error_dir.mkdir(exist_ok=True)
+            exclusive(error_dir / f"{index:06d}.json", canonical({
+                "status": error.code, "headers": headers, "body": body,
+            }).encode())
+            raise
         exclusive(response, raw)
         spent += cost
         sent += 1
-        validate_answer(raw, req, version, check_model=provider_name != "together")
+        try:
+            validate_answer(raw, req, version, check_model=provider_name != "together")
+        except (ValueError, TypeError, KeyError, IndexError):
+            if not continue_after_invalid:
+                raise
     complete = all((journal / f"{i:06d}.response.json").exists() for i in range(len(requests)))
     if not complete:
         return {**estimate, "sent": sent, "reserved_tokens": spent, "complete": False}
+    invalid_ids = []
     for index, (row, req, _, _) in enumerate(requests):
         raw = (journal / f"{index:06d}.response.json").read_bytes()
-        answer = validate_answer(raw, req, version, check_model=provider_name != "together")
+        try:
+            answer = validate_answer(raw, req, version, check_model=provider_name != "together")
+        except (ValueError, TypeError, KeyError, IndexError):
+            if not continue_after_invalid:
+                raise
+            invalid_ids.append(row["id"])
+            continue
         source_content_sha256 = row["content_sha256"]
         row["messages"] = [*row["messages"][:2], {"role": "assistant", "content": answer}]
         row["content_sha256"] = digest(canonical(row["messages"]).encode())
@@ -270,13 +403,14 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         exclusive(output / f"{name}.jsonl", data)
     manifest = {"source_dataset_sha256": dataset_hash, "source_split_sha256": source_hashes,
                 "rubric_version": "rubric-v1", "labeling": binding,
-                "raw_responses_directory": str(journal), "splits": {}}
+                "raw_responses_directory": str(journal), "invalid_response_ids": invalid_ids, "splits": {}}
     for name, rows in splits.items():
         manifest["splits"][name] = {"count": len(rows), "origins": dict(Counter(r["origin"] for r in rows)),
                                     "reviewed": sum(bool(r.get("hand_checked")) for r in rows),
                                     "sha256": digest(output_data[name])}
     exclusive(output / "manifest.json", (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
-    return {**estimate, "sent": sent, "reserved_tokens": spent, "complete": True}
+    return {**estimate, "sent": sent, "reserved_tokens": spent, "complete": True,
+            "invalid_response_ids": invalid_ids}
 
 
 def run(**kwargs) -> dict:
@@ -309,9 +443,16 @@ def main() -> None:
     parser.add_argument("--split", choices=("train", "validation", "test"), required=True)
     parser.add_argument("--batch-size", type=int, required=True)
     parser.add_argument("--token-budget", type=int, required=True)
-    parser.add_argument("--max-output-tokens", type=int, default=2048)
-    parser.add_argument("--provider", choices=("openai", "together"), default="together")
+    parser.add_argument("--max-output-tokens", type=int, default=800)
+    parser.add_argument("--provider", choices=("openai", "together", "groq"), default="together")
+    parser.add_argument("--confirm-free-tier", action="store_true", help="confirm your Groq account is on its free tier")
     parser.add_argument("--pilot", action="store_true", help="select 10 source-balanced rule-teacher rows")
+    parser.add_argument("--pilot-size", type=int, choices=(3, 10), default=10)
+    parser.add_argument("--exclude-attempted-journal", action="append", type=Path, default=[],
+                        help="exclude attempted examples from a prior pilot journal")
+    parser.add_argument("--exclude-example", help="exclude one previously attempted pilot example")
+    parser.add_argument("--continue-after-invalid", action="store_true",
+                        help="pilot only: retain invalid responses, skip them, and continue")
     parser.add_argument("--endpoint", help="provider endpoint override")
     parser.add_argument("--tokenizer", type=Path, help="local model tokenizer.json for input estimates")
     parser.add_argument("--live", action="store_true")
@@ -319,10 +460,14 @@ def main() -> None:
     print(json.dumps(run(data_dir=args.data_dir, output_dir=args.output_dir, run_dir=args.run_dir,
         rubric=args.rubric, approval=args.rubric_approval, model=args.model, version=args.model_version,
         split=args.split, batch_size=args.batch_size, token_budget=args.token_budget,
-        max_output_tokens=args.max_output_tokens, endpoint=args.endpoint or (
-            "https://api.together.ai/v1/chat/completions" if args.provider == "together"
-            else "https://api.openai.com/v1/chat/completions"), live=args.live,
-        provider_name=args.provider, pilot=args.pilot, tokenizer_path=args.tokenizer), indent=2))
+        max_output_tokens=args.max_output_tokens, endpoint=args.endpoint or {
+            "together": "https://api.together.ai/v1/chat/completions",
+            "openai": "https://api.openai.com/v1/chat/completions",
+            "groq": "https://api.groq.com/openai/v1/chat/completions"}[args.provider], live=args.live,
+        provider_name=args.provider, pilot=args.pilot, tokenizer_path=args.tokenizer,
+        confirm_free_tier=args.confirm_free_tier, exclude_example=args.exclude_example,
+        continue_after_invalid=args.continue_after_invalid, pilot_size=args.pilot_size,
+        exclude_attempted_journals=args.exclude_attempted_journal), indent=2))
 
 
 if __name__ == "__main__":

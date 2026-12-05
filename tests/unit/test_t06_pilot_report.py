@@ -87,6 +87,30 @@ def test_invalid_json_missing_usage_and_abstention(journal):
     assert result["recorded_costs"] == []
 
 
+def test_invalid_original_schema_is_not_reported_as_valid_after_conversion(journal, monkeypatch):
+    data, run, targets = journal
+    reserve(run, targets[0], 0)
+    original = answer(targets[0])
+    converted = original["choices"][0]["message"]["content"]
+    original["choices"][0]["message"]["content"] = json.dumps({"draft": "compact"})
+    write_response(run, 0, original)
+    monkeypatch.setattr(pilot_report, "validate_answer", lambda *args, **kwargs: converted)
+    item = pilot_report.inspect(data, run)["items"][0]
+    assert item["schema_valid"] is False
+    assert item["labeler_valid"] is True
+
+
+def test_invalid_schema_and_conversion_record_both_failures(journal):
+    data, run, targets = journal
+    reserve(run, targets[0], 0)
+    raw = answer(targets[0])
+    raw["choices"][0]["message"]["content"] = json.dumps({"invalid": True})
+    write_response(run, 0, raw)
+    item = pilot_report.inspect(data, run)["items"][0]
+    assert item["schema_valid"] is False
+    assert item["labeler_valid"] is False
+
+
 def test_rejects_mismatched_source_and_orphan(journal):
     data, run, targets = journal
     write_response(run, 0, answer(targets[0]))

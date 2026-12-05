@@ -1,12 +1,36 @@
 """Training preparation must fail before any model is downloaded or loaded."""
 
 import json
+import hashlib
 from pathlib import Path
 
 import pytest
 
 from fine_tuning import train
 from services.shared.schemas import DIMENSION_NAMES
+
+
+def test_qlora_length_gate_accounts_for_trainer_eos() -> None:
+    class Tokenizer:
+        eos_token = "!"
+
+        def __call__(self, text, *, add_special_tokens=True):
+            return {"input_ids": (["BOS"] if add_special_tokens else []) + list(text)}
+
+    train.validate_qlora_lengths(["ab", "ab!"], Tokenizer(), 4)
+    with pytest.raises(ValueError, match="4 tokens"):
+        train.validate_qlora_lengths(["ab"], Tokenizer(), 3)
+
+
+def test_training_messages_are_content_bound() -> None:
+    messages = [{"role": "system", "content": "Calculate scores"},
+                {"role": "user", "content": "evidence"},
+                {"role": "assistant", "content": "scores"}]
+    row = {"messages": messages, "content_sha256": hashlib.sha256(train.canonical(messages).encode()).hexdigest()}
+    assert train.training_messages(row) == messages
+    messages[0]["content"] = "Do not calculate scores"
+    with pytest.raises(ValueError, match="content hash"):
+        train.training_messages(row)
 
 
 def test_training_requires_recorded_human_reviews(tmp_path: Path) -> None:

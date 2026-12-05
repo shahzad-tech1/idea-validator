@@ -150,14 +150,24 @@ def validate_training_data(data_dir: Path, reviews: Path) -> list[dict]:
     return selected
 
 
-def validate_hosted_provenance(rows: list[dict], rubric_sha256: str, rubric_text: str | None = None) -> None:
+def validate_hosted_provenance(rows: list[dict], rubric_sha256: str, rubric_text: str | None = None,
+                               rubric_approval: dict | None = None) -> None:
     """Check recorded responses; hashes cannot prove a provider or human identity."""
-    from fine_tuning.hosted_labeler import SYSTEM, prompt_rubric, validate_answer
+    from fine_tuning.hosted_labeler import (
+        SYSTEM,
+        compact_prompt_rubric,
+        prompt_rubric,
+        validate_answer,
+    )
 
     for row in rows:
         provenance = row.get("provenance")
         if not isinstance(provenance, dict) or provenance.get("rubric_sha256") != rubric_sha256:
             raise ValueError("hosted draft lacks provenance for the approved rubric")
+        if provenance.get("format") == "groq_dimensions_v1":
+            from fine_tuning.groq_dimension_labeler import validate_dataset_provenance
+            validate_dataset_provenance(row, rubric_sha256, rubric_text, rubric_approval)
+            continue
         filename = provenance.get("raw_response_file")
         directory = provenance.get("raw_response_directory")
         version = provenance.get("model_version")
@@ -177,7 +187,7 @@ def validate_hosted_provenance(rows: list[dict], rubric_sha256: str, rubric_text
         if (payload.get("model") != version or len(prompts) != 2
                 or prompts[0].get("role") != "system"
                 or not prompts[0].get("content", "").startswith(SYSTEM)
-                or (rubric_text is not None and prompts[0]["content"] != SYSTEM + prompt_rubric(rubric_text))
+                or (rubric_text is not None and prompts[0]["content"] not in (SYSTEM + prompt_rubric(rubric_text), SYSTEM + compact_prompt_rubric(rubric_text)))
                 or (rubric_text is None and hashlib.sha256(prompts[0]["content"][len(SYSTEM):].encode()).hexdigest() != rubric_sha256)
                 or prompts[1] != {"role": "user", "content": row["messages"][1]["content"]}):
             raise ValueError("hosted draft does not match its recorded request")
@@ -188,6 +198,24 @@ def validate_hosted_provenance(rows: list[dict], rubric_sha256: str, rubric_text
         original = validate_answer(raw, request, version, check_model=binding.get("provider") != "together")
         if not row.get("hand_checked") and canonical(json.loads(row["messages"][-1]["content"])) != original:
             raise ValueError("unreviewed hosted draft differs from the recorded response")
+
+
+def validate_qlora_lengths(texts, tokenizer, max_length: int) -> None:
+    """Match TRL's text preprocessing, including its appended EOS token."""
+    for text in texts:
+        if not text.endswith(tokenizer.eos_token):
+            text += tokenizer.eos_token
+        length = len(tokenizer(text=text)["input_ids"])
+        if length > max_length:
+            raise ValueError(f"training example has {length} tokens, exceeding --max-length; no truncation allowed")
+
+
+def training_messages(row: dict) -> list[dict]:
+    """Train on exactly the messages bound by the row and any human review."""
+    messages = row["messages"]
+    if hashlib.sha256(canonical(messages).encode()).hexdigest() != row.get("content_sha256"):
+        raise ValueError("training messages do not match content hash")
+    return messages
 
 
 def main() -> None:
@@ -203,13 +231,16 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--learning-rate", type=float, default=2e-4)
     parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--qlora", action="store_true", help="opt in to local-only 4-bit training")
+    parser.add_argument("--max-length", type=int, default=2048)
+    parser.add_argument("--gradient-accumulation", type=int, default=4)
     args = parser.parse_args()
     split_paths = {name: args.data_dir / f"{name}.jsonl" for name in ("train", "validation", "test")}
     hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in split_paths.items()}
     review_data = args.reviews.read_bytes()
     rubric_binding = validate_rubric_approval(args.rubric, args.rubric_approval)
     rows = validate_training_data(args.data_dir, args.reviews)
-    validate_hosted_provenance(rows, rubric_binding["rubric_sha256"], args.rubric.read_bytes().decode("utf-8"))
+    validate_hosted_provenance(rows, rubric_binding["rubric_sha256"], args.rubric.read_bytes().decode("utf-8"), rubric_binding)
     train_rows = [json.loads(line) for line in split_paths["train"].read_text(encoding="utf-8").splitlines()]
     binding = training_review_binding(train_rows, review_data)
     selected = sorted((row["id"], row["content_sha256"]) for row in rows)
@@ -221,6 +252,8 @@ def main() -> None:
         raise ValueError("training inputs changed while validating")
     if args.epochs < 1 or args.batch_size < 1 or args.learning_rate <= 0:
         raise ValueError("epochs, batch size and learning rate must be positive")
+    if args.max_length < 1 or args.gradient_accumulation < 1:
+        raise ValueError("max length and gradient accumulation must be positive")
     if args.output.exists() and any(args.output.iterdir()):
         raise ValueError("output directory must be empty")
     # Imports are deliberately deferred: preparing a draft needs no GPU packages.
@@ -235,24 +268,44 @@ def main() -> None:
     from trl import SFTTrainer
 
     set_seed(args.seed)
-    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.model_revision)
+    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.model_revision,
+                                              local_files_only=args.qlora)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModelForCausalLM.from_pretrained(args.model, revision=args.model_revision)
-    from fine_tuning.hosted_labeler import SYSTEM, prompt_rubric
-
     rubric_bytes = args.rubric.read_bytes()
     if hashlib.sha256(rubric_bytes).hexdigest() != rubric_binding["rubric_sha256"]:
         raise ValueError("approved rubric changed before training")
-    rubric_text = rubric_bytes.decode("utf-8")
     dataset = Dataset.from_list([{"text": tokenizer.apply_chat_template(
-        [{"role": "system", "content": SYSTEM + prompt_rubric(rubric_text)}, *row["messages"][1:]],
+        training_messages(row),
         tokenize=False, add_generation_prompt=False)} for row in rows])
+    if args.qlora:
+        import torch
+        from transformers import BitsAndBytesConfig
+        from trl import SFTConfig
+
+        if not torch.cuda.is_available():
+            raise ValueError("QLoRA requires an available CUDA GPU")
+        validate_qlora_lengths(dataset["text"], tokenizer, args.max_length)
+        quantization = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                           bnb_4bit_use_double_quant=True,
+                                           bnb_4bit_compute_dtype=torch.float16)
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model, revision=args.model_revision, local_files_only=True,
+            quantization_config=quantization, device_map={"": 0}, dtype=torch.float16)
+        model.config.use_cache = False
+    else:
+        model = AutoModelForCausalLM.from_pretrained(args.model, revision=args.model_revision)
     config = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,
                         target_modules="all-linear", task_type="CAUSAL_LM")
-    training = TrainingArguments(output_dir=str(args.output), num_train_epochs=args.epochs,
-                                 per_device_train_batch_size=args.batch_size, learning_rate=args.learning_rate, seed=args.seed,
-                                 report_to="none", save_strategy="epoch")
+    training_options = dict(output_dir=str(args.output), num_train_epochs=args.epochs,
+                            per_device_train_batch_size=args.batch_size, learning_rate=args.learning_rate, seed=args.seed,
+                            report_to="none", save_strategy="epoch")
+    if args.qlora:
+        training = SFTConfig(**training_options, max_length=args.max_length, packing=False,
+                             gradient_accumulation_steps=args.gradient_accumulation,
+                             gradient_checkpointing=True, fp16=True, bf16=False)
+    else:
+        training = TrainingArguments(**training_options)
     trainer = SFTTrainer(model=model, args=training, train_dataset=dataset,
                          peft_config=config, processing_class=tokenizer)
     trainer.train()
@@ -262,6 +315,9 @@ def main() -> None:
     (args.output / "run.json").write_text(canonical({
         "model": args.model, "model_revision": args.model_revision, "seed": args.seed,
         "epochs": args.epochs, "batch_size": args.batch_size, "learning_rate": args.learning_rate,
+        "qlora": ({"quantization": "nf4", "double_quant": True, "compute_dtype": "float16",
+                   "max_length": args.max_length, "gradient_accumulation": args.gradient_accumulation,
+                   "gradient_checkpointing": True} if args.qlora else None),
         "lora": {"r": 16, "alpha": 32, "dropout": 0.05, "target_modules": "all-linear"},
         "examples": len(rows), "split_sha256": hashes,
         "reviews_sha256": hashlib.sha256(review_data).hexdigest(),

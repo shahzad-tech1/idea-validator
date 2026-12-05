@@ -28,7 +28,7 @@ def setup_run(tmp_path, monkeypatch):
     monkeypatch.setattr(labeler, "validate_rubric_approval", lambda *args: {"approved": True})
     return dict(data_dir=source, output_dir=tmp_path / "output", run_dir=tmp_path / "run",
                 rubric=rubric, approval=approval, model="family", version="family-2026-01",
-                split="train", batch_size=1, token_budget=1000000, max_output_tokens=1000,
+                split="train", batch_size=1, token_budget=1000000, max_output_tokens=800,
                 endpoint="https://provider.invalid/v1/chat/completions", live=True)
 
 
@@ -36,11 +36,10 @@ def response(payload, endpoint):
     del endpoint
     request = json.loads(payload["messages"][1]["content"])
     evidence = request["evidence"]
-    scores = [{"dimension": dimension, "score": 1 if evidence else 0,
-               "confidence": 0.4 if evidence else 0,
+    scores = [{"dimension": dimension,
                "evidence_ids": [evidence[0]["evidence_id"]] if evidence else [],
                "features": {f"check_{i}": ("supported" if i == 1 else "contradicted") if evidence else "unknown" for i in range(1, 6)},
-               "reason": "Evidence-based draft", "rubric_version": "rubric-v1"}
+               "reason": "Evidence-based draft"}
               for dimension in DIMENSION_NAMES]
     return json.dumps({"model": payload["model"], "choices": [{"finish_reason": "stop",
                        "message": {"content": json.dumps({"scores": scores})}}]}).encode()
@@ -149,7 +148,50 @@ def test_uncertain_request_never_retried(setup_run):
     assert not args["output_dir"].exists()
 
 
-@pytest.mark.parametrize("bad", ["citation", "zero_citation", "zero_score", "nan", "model"])
+def test_rate_limit_stops_without_automatic_retry(setup_run):
+    from urllib.error import HTTPError
+
+    args = {**setup_run, "provider_name": "groq", "confirm_free_tier": True}
+    calls = []
+    def rate_limited(*_):
+        calls.append(1)
+        raise HTTPError("https://api.example.invalid", 429, "rate limited", {"Retry-After": "90"}, None)
+
+    with pytest.raises(HTTPError) as failure:
+        labeler.run(**args, provider=rate_limited)
+    assert failure.value.code == 429 and len(calls) == 1
+    assert (args["run_dir"] / "000000.request.json").exists()
+    assert json.loads((args["run_dir"] / "errors/000000.json").read_text())["headers"]["retry-after"] == "90"
+    assert not (args["run_dir"] / "000000.response.json").exists()
+    with pytest.raises(RuntimeError, match="manually reconcile"):
+        labeler.run(**args, provider=lambda *_: pytest.fail("must not resend"))
+
+
+def test_pilot_can_keep_invalid_response_and_continue_without_repeating(tmp_path, monkeypatch):
+    rubric = tmp_path / "rubric.md"
+    rubric.write_text("rubric", encoding="utf-8")
+    monkeypatch.setattr(labeler, "validate_rubric_approval", lambda *args: {"approved": True})
+    args = dict(data_dir=DATA, output_dir=tmp_path / "output", run_dir=tmp_path / "run",
+                rubric=rubric, approval=tmp_path / "approval", model="model", version="model",
+                split="train", batch_size=1, token_budget=10000000, max_output_tokens=800,
+                endpoint="https://example.invalid", pilot=True, live=True, continue_after_invalid=True)
+    calls = []
+    def provider(payload, endpoint):
+        calls.append(payload["messages"][1]["content"])
+        raw = json.loads(response(payload, endpoint))
+        if len(calls) == 1:
+            answer = json.loads(raw["choices"][0]["message"]["content"])
+            answer["scores"][0]["features"]["check_1"] = "invalid"
+            raw["choices"][0]["message"]["content"] = json.dumps(answer)
+        return json.dumps(raw).encode()
+    assert labeler.run(**args, provider=provider)["sent"] == 1
+    assert labeler.run(**args, provider=provider)["sent"] == 1
+    assert len(calls) == 2 and calls[0] != calls[1]
+    assert (args["run_dir"] / "000000.response.json").exists()
+    assert (args["run_dir"] / "000001.response.json").exists()
+
+
+@pytest.mark.parametrize("bad", ["citation", "missing_citation", "status", "truncated", "model"])
 def test_invalid_raw_response_is_preserved_and_not_retried(setup_run, bad):
     args = setup_run
     def provider(payload, endpoint):
@@ -157,13 +199,13 @@ def test_invalid_raw_response_is_preserved_and_not_retried(setup_run, bad):
         answer = json.loads(result["choices"][0]["message"]["content"])
         score = answer["scores"][0]
         if bad == "citation":
-            score.update(evidence_ids=["fabricated"], confidence=1)
-        elif bad == "zero_citation":
-            score.update(evidence_ids=["fabricated"], confidence=0, score=0)
-        elif bad == "zero_score":
-            score.update(evidence_ids=[], confidence=0, score=1)
-        elif bad == "nan":
-            score["score"] = float("nan")
+            score["evidence_ids"] = ["fabricated"]
+        elif bad == "missing_citation":
+            score["evidence_ids"] = []
+        elif bad == "status":
+            score["features"]["check_1"] = "invalid"
+        elif bad == "truncated":
+            result["choices"][0]["finish_reason"] = "length"
         else:
             result["model"] = "wrong"
         result["choices"][0]["message"]["content"] = json.dumps(answer)
@@ -199,11 +241,13 @@ def test_pilot_selection_and_together_resume_preserve_membership(tmp_path, monke
     args = dict(data_dir=DATA, output_dir=tmp_path / "output", run_dir=tmp_path / "run",
                 rubric=rubric, approval=tmp_path / "approval", model="Qwen/Qwen3.5-9B",
                 version="Qwen/Qwen3.5-9B", split="train", batch_size=4,
-                token_budget=10000000, max_output_tokens=1000, endpoint="https://example.invalid",
+                token_budget=10000000, max_output_tokens=800, endpoint="https://example.invalid",
                 provider_name="together", pilot=True, live=False)
     first = labeler.run(**args)
     assert first == labeler.run(**args)
     assert first["requests"] == 10 and len(first["source_counts"]) == 3
+    remaining = labeler.run(**{**args, "exclude_example": first["selection"]["ids"][0]})
+    assert remaining["requests"] == 9 and first["selection"]["ids"][0] not in remaining["selection"]["ids"]
     calls = []
     def provider(payload, endpoint):
         calls.append(payload)
@@ -235,11 +279,50 @@ def test_pilot_selection_and_together_resume_preserve_membership(tmp_path, monke
 
 def test_openai_payload_uses_completion_tokens(setup_run):
     def provider(payload, endpoint):
-        assert payload["max_completion_tokens"] == 1000
+        assert payload["max_completion_tokens"] == 800
         assert payload["reasoning_effort"] == "none"
         assert "temperature" not in payload and "max_tokens" not in payload
         return response(payload, endpoint)
     labeler.run(**setup_run, provider=provider)
+
+
+def test_http_client_identifies_application_without_exposing_key(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "fixture-secret")
+    class Reply:
+        def __enter__(self):
+            return self
+        def __exit__(self, *_):
+            pass
+        def read(self):
+            return b"{}"
+    def fake_urlopen(req, timeout):
+        assert req.get_header("User-agent") == "IdeaValidator-T06/1.0"
+        assert req.get_header("Authorization") == "Bearer fixture-secret"
+        assert timeout == 120
+        return Reply()
+    monkeypatch.setattr(labeler.urllib.request, "urlopen", fake_urlopen)
+    assert labeler.http_provider({}, "https://example.invalid", key_name="GROQ_API_KEY") == b"{}"
+
+
+def test_groq_requires_free_tier_confirmation_and_uses_structured_json(setup_run):
+    args = {**setup_run, "provider_name": "groq", "model": "qwen/qwen3.8-27b",
+            "version": "qwen/qwen3.8-27b"}
+    with pytest.raises(ValueError, match="free tier"):
+        labeler.run(**args, provider=lambda *_: pytest.fail("unexpected network call"))
+
+    def provider(payload, endpoint):
+        assert payload["model"] == "qwen/qwen3.8-27b"
+        assert payload["reasoning_effort"] == "none"
+        assert payload["response_format"]["type"] == "json_schema"
+        fmt = payload["response_format"]["json_schema"]
+        assert fmt["strict"] is False
+        score_schema = fmt["schema"]["properties"]["scores"]["items"]
+        assert "features" in score_schema["required"]
+        assert score_schema["properties"]["features"]["required"] == [f"check_{i}" for i in range(1, 6)]
+        return response(payload, endpoint)
+
+    result = labeler.run(**args, confirm_free_tier=True, provider=provider)
+    assert result["sent"] == 1 and not result["complete"]
 
 
 def test_cli_uses_documented_together_endpoint(monkeypatch, capsys):
@@ -252,3 +335,31 @@ def test_cli_uses_documented_together_endpoint(monkeypatch, capsys):
                         "--token-budget", "1000", "--provider", "together"])
     labeler.main()
     assert json.loads(capsys.readouterr().out)["endpoint"] == "https://api.together.ai/v1/chat/completions"
+
+
+def test_three_example_pilot_and_computed_scores(tmp_path, setup_run):
+    args = {**setup_run, "data_dir": DATA, "pilot": True, "pilot_size": 3, "live": False}
+    result = labeler.run(**args, provider=lambda *_: pytest.fail("network call"))
+    assert result["requests"] == 3
+    assert result == labeler.run(**args)
+    assert not args["run_dir"].exists() and not args["output_dir"].exists()
+    row = next(json.loads(line) for line in (DATA / "train.jsonl").read_bytes().splitlines()
+               if json.loads(line)["id"] == result["selection"]["ids"][0])
+    req = labeler.ScoreRequest.model_validate_json(row["messages"][1]["content"])
+    payload = {"model": args["version"], "messages": [{}, {"content": row["messages"][1]["content"]}]}
+    raw = json.loads(response(payload, ""))
+    answer = json.loads(raw["choices"][0]["message"]["content"])
+    for item in answer["scores"]:
+        item["features"] = {f"check_{i}": ("supported" if i <= 2 else "contradicted" if i == 3 else "unknown") for i in range(1, 6)}
+    raw["choices"][0]["message"]["content"] = json.dumps(answer)
+    scored = json.loads(labeler.validate_answer(json.dumps(raw).encode(), req, args["version"]))
+    assert all(x["score"] == 3 and x["confidence"] == 0.2 for x in scored["scores"])
+    answer["scores"][0]["features"]["check_3"] = "unknown"
+    raw["choices"][0]["message"]["content"] = json.dumps(answer)
+    abstained = json.loads(labeler.validate_answer(json.dumps(raw).encode(), req, args["version"]))["scores"][0]
+    assert abstained["score"] == abstained["confidence"] == 0 and abstained["evidence_ids"] == []
+
+
+def test_output_limit_is_enforced(setup_run):
+    with pytest.raises(ValueError, match="800"):
+        labeler.run(**{**setup_run, "live": False, "max_output_tokens": 801})

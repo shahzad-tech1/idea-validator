@@ -32,7 +32,7 @@ def inspect(data_dir: Path, run_dir: Path) -> dict:
     targets = [row for row in rows if row.get("origin") == "m9_rule_teacher"]
     if "selection" in binding:
         ids = binding["selection"].get("ids", [])
-        if len(ids) != 10 or len(set(ids)) != 10:
+        if not 1 <= len(ids) <= 10 or len(set(ids)) != len(ids):
             raise ValueError("invalid pilot selection")
         selected = set(ids)
         targets = [row for row in targets if row["id"] in selected]
@@ -115,22 +115,26 @@ def inspect(data_dir: Path, run_dir: Path) -> dict:
             item["issues"].append(f"invalid or missing answer JSON: {exc}")
             items.append(item)
             continue
+        parsed = None
         try:
             parsed = ScoreResponse.model_validate(answer)
             item["schema_valid"] = True
         except (ValueError, TypeError) as exc:
             item["schema_valid"] = False
-            item["issues"].append(f"schema validation failed: {exc}")
+            item["issues"].append(f"original schema validation failed: {exc}")
+        try:
+            converted = validate_answer(raw, request, binding["model_version"], check_model=binding.get("provider") != "together")
+            item["labeler_valid"] = True
+            if parsed is None:
+                parsed = ScoreResponse.model_validate_json(converted)
+        except (ValueError, TypeError, KeyError, IndexError) as exc:
+            item["labeler_valid"] = False
+            item["issues"].append(f"labeler validation failed: {exc}")
+        if parsed is None:
             items.append(item)
             continue
         answers.add(canonical(answer))
         score_vectors.add(tuple(sorted((s.dimension, s.score) for s in parsed.scores)))
-        try:
-            validate_answer(raw, request, binding["model_version"], check_model=binding.get("provider") != "together")
-            item["labeler_valid"] = True
-        except (ValueError, TypeError, KeyError, IndexError) as exc:
-            item["labeler_valid"] = False
-            item["issues"].append(f"labeler validation failed: {exc}")
         known = {e.evidence_id for e in request.evidence}
         item["grounding"] = {"unknown_evidence_ids": sorted({eid for score in parsed.scores for eid in score.evidence_ids if eid not in known}),
                              "positive_confidence_without_citations": sum(s.confidence > 0 and not s.evidence_ids for s in parsed.scores),
