@@ -1,28 +1,44 @@
-# T06 assignment compliance checklist
+# T06 / M10 assignment compliance checklist
 
-Sources: `PDF Project.pdf` (description), `PDF Project_Guide.pdf` (guide),
-and `tasks/06-agents-and-ai.md` (task). Page numbers are PDF pages. Statuses
-below are evidence-based and do not claim that implementation stubs work.
+This checklist was reconciled against `PDF Project.pdf`, `PDF Project_Guide.pdf`,
+and `tasks/06-agents-and-ai.md` on 2026-12-05. It reports repository evidence,
+not intended work. `Complete` means the requirement is demonstrated by an
+artifact or test; `Provisional` means the engineering step exists but the
+assignment gate is not satisfied; `Partial` means some implementation exists;
+`Blocked` means genuine external or human evidence is still required.
 
-| Requirement | Source | Status / evidence |
+| Requirement | Status | Evidence and limitation |
 |---|---|---|
-| M3 Discover/Validate state machines, retries, timeout, budget pause, selective rerun and tracing | Task, Requirements M3; description p. 3 | Partial; end-to-end acceptance remains to be verified. |
-| M8 debate, at most three rounds, evidence-backed gaps, discard defeated ideas | Task, M8 and Acceptance Criteria; description p. 3–4 | Partial; genuine debate and acceptance evidence remain to be verified. |
-| M9 four lanes and six dimensions, versioned rubrics, evidence citations or abstention | Task, M9 and Required Tests; description p. 4 | Partial; rule scoring abstains, trained scorer integration absent. |
-| One versioned rubric per dimension, 0–5 anchors and worked example per level | Guide p. 7 | Partial; proposed combined rubric exists, six separately versioned files and review needed. |
-| At least 300 training examples, covering dimensions and score levels | Description p. 4; guide p. 4 §6.1; task M10t | Not met in usable labels. 300 scorer drafts exist, but evidence is thin and outputs abstain. |
-| Hosted-model draft labels; at least 60 checked and corrected by humans | Guide p. 4 §6.1; task M10t | Not met. Pilot produced incomplete/invalid responses; no recorded human dataset reviews. |
-| Split by idea; separate human-checked test, exclude verdict-tuning ideas | Guide p. 4 §6.1, §6.3 and p. 7 §10 | Partial. Splits exist and mechanical checks run; human test reviews and semantic isolation remain. |
-| LoRA/QLoRA train 1B–3B open model, record settings, merge adapter | Description p. 4; guide p. 4 §6.2 | Not run. Requires reviewed data, authorized model download and training. |
-| M10 container with /score, /health, /ready; validate, retry once, hosted fallback | Description p. 4; guide pp. 3–4; task M10 | Partial: local and opt-in hosted paths implemented and fixture-tested; real model, hosted integration, container and readiness unverified. |
-| Compare base, fine-tuned, hosted on checked test: MAE, within one, JSON validity, real ID share, latency and cost per score; non-improvement example | Guide p. 4 §6.3; description p. 6; task deliverables | Not met. Evaluation scaffolding exists; no actual results. Cost per score and individual-ID share require verification. |
-| M12 claim verification, injection defense, input rail and budget approval | Task M12 and Required Tests; description p. 4 | Partial; integrated acceptance evidence remains to be verified. |
-| Submission report and required screenshots, decision records, AI-usage log, signed contribution table | Description p. 6; guide pp. 7–8 | Not complete; actual results and human signatures cannot be invented. |
+| M3 Discover/Validate state machines, retries, timeouts, budget pause, selective rerun and tracing | Partial | Local orchestration, budget and trace components exist; complete live acceptance remains unverified. |
+| M8 debate, maximum three rounds, evidence-backed gaps and defeated-idea removal | Partial | Components and tests exist; genuine end-to-end debate evidence remains unverified. |
+| M9 four scorer lanes, six dimensions, versioned rubrics and evidence-or-abstain | Partial | Schemas, rubrics, abstention and focused tests exist; the trained scorer has no assessed numeric targets. |
+| One rubric per dimension with 0–5 anchors and worked examples | Partial | Approved combined rubric is recorded; six separately reviewed rubric files and worked examples still need human cross-check. |
+| At least 300 training examples covering dimensions and score levels | Provisional | 300 scorer draft rows exist, but all 1,800 dimension targets are abstention placeholders; this is not a usable level-balanced labelled set. |
+| Hosted drafts and at least 60 checked/corrected by hand | Blocked | Six complete hosted drafts are preserved; one response is incomplete; no genuine human training reviews are recorded. |
+| Idea-disjoint train/validation/test split and separate checked test set | Partial | Mechanical ID/text/evidence checks show no exact cross-split overlap; semantic independence and human-checked references remain open. |
+| 1B–3B LoRA/QLoRA training with recorded settings and reusable adapter | Provisional | Qwen2.5-1.5B provisional run completed: 3 epochs, 90 steps, 513.92 seconds; it used unreviewed abstention-heavy drafts and is not official assignment training. |
+| M10 service with `/score`, `/health`, `/ready`, validation/retry/fallback | Partial | Real local adapter loading and in-process HTTP `/score` returned 200; container, hosted fallback and live deployment acceptance remain unverified. |
+| Base/fine-tuned/hosted comparison on checked test with MAE, within-one, validity, evidence IDs, latency and cost | Blocked | Base/tuned preliminary 60-row measurements exist; all references abstain, so numeric accuracy is N/A; hosted and human-grounded comparison is unavailable. |
+| M12 claim checks, injection defense, input rail and budget approval | Partial | Local implementations and tests exist; full deployed acceptance remains unverified. |
+| Report, required screenshots, AI log, three ADRs and signed contribution table | Blocked | Report, packet, historical captures and screenshot instructions exist; required current screenshots and both genuine signatures are not present. |
 
-The 300 **human-reviewed training examples** gate and a fixed 60-row test set
-are local engineering policies, not explicit assignment requirements. The
-assignment requires at least 300 training examples and at least 60 human checks,
-plus hand-checked, idea-disjoint test examples. The guide says to use checked
-examples for evaluation; review counts and test size must be reported honestly.
-All network model calls, model downloads, training, commits and pushes require
-the user's separate authorization. Pilot outputs are not human reviews.
+## Verified provisional model result
+
+Under identical 1,024-token generation conditions on 60 unreviewed held-out
+rows, the base model produced 0/60 schema-valid `ScoreResponse` objects and the
+provisional adapter produced 60/60. The tuned model abstained on all 360
+dimensions and cited no evidence IDs. These are contract-following results,
+not numeric accuracy results. The 128-token run was truncated; 1,024 tokens is
+the preserved configuration.
+
+## Honest count
+
+Across the 12 rows above, 0 are fully assignment-complete, 9 are provisional or
+partially evidenced implementation, and 3 are blocked at an assignment-gate
+level. This count is a transparent checklist count, not a claim
+that the whole project is 0% complete; the broader repository has additional
+verified module and test evidence.
+
+No human review, signature, hosted label, numeric metric, or deployment result
+is inferred from a draft, fixture, configuration, or model schema-validity
+result.

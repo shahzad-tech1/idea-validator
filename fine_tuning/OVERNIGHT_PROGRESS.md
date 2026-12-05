@@ -56,3 +56,13 @@ No reviewer approval or contribution signature was created.
 - Base and tuned prediction files were generated on the unchanged 60-row held-out draft split. Unofficial evaluator results are recorded under `.tmp-t06-provisional-qlora-v2/base-eval.json` and `tuned-eval.json`; both currently have 0 valid JSON/schema predictions against the unreviewed rule-teacher references, so no quality claim is made.
 - M10 was exercised with the real local adapter: model loading/readiness succeeded and generation returned text, but the provisional model did not emit the required `ScoreResponse` schema. M10 validation rejected it as designed; hosted fallback remains the path for production-quality scoring.
 - The full Groq hosted-labeling continuation is running separately from `fine_tuning/gpt-oss-full-journal` with durable checkpoints. It is not a prerequisite for the provisional run and remains subject to provider validity and free-tier limits.
+
+## Finalization snapshot (2026-12-05)
+
+- The completed provisional run is preserved under `models/artifacts/provisional-qlora-20261205/`; its adapter matches epoch 3 and its recorded run is 3 epochs, 90 optimizer steps and 513.92 seconds.
+- Matching 1,024-token evaluation is recorded: base 0/60 schema-valid, tuned 60/60 schema-valid; tuned dimensions 360/360 abstained with zero citations. These are unreviewed preliminary contract results, not accuracy metrics.
+- The bounded evidence-first improvement attempt found no defensible three-check numeric target. The two conditional pilot candidates remain drafts and no retraining was performed on them.
+- Six complete full-run hosted drafts and one incomplete response remain preserved; all are unreviewed and the complete recovered drafts abstain on all dimensions. No paid continuation was attempted.
+- Human-review worksheets remain worksheets only: genuine training reviews and held-out reviews recorded = 0.
+- The organized hand-off is `docs/submission/final/`, with a final checklist, artifact manifest, reproduction commands, hosted journal status and screenshot instructions. Current required screenshots and signatures remain human actions.
+- Next action is final verification, targeted staging, commit and push to `feat/t06-reviewable-data`; do not restart training or overwrite the journal.

@@ -37,4 +37,15 @@ Do not commit model weights, secrets, virtual environments, or caches. The user 
 - Preliminary predictions/evaluations: `.tmp-t06-provisional-qlora-v2/base-predictions.jsonl`, `tuned-predictions.jsonl`, `base-eval.json`, `tuned-eval.json`
 - The provisional run is explicitly not official: training data was unreviewed/draft and the 60-row test references were not human checked. Both generated models produced 0 valid structured predictions under the strict evaluator.
 - M10 local adapter loading and generation were exercised. Generation returned an incompatible object; schema validation rejected it, so fallback behavior remains necessary.
-- Hosted continuation: `fine_tuning/gpt-oss-full-journal` and `fine_tuning/gpt-oss-full-labeled`; the PowerShell process is resumable from the journal and must not be duplicated with a new journal.
+- Hosted continuation: `fine_tuning/gpt-oss-full-journal` and `fine_tuning/gpt-oss-full-recovered-partial`; preserve the journal and do not duplicate requests.
+
+## Superseding finalization note (2026-12-05)
+
+The authoritative preserved artifact is now
+`models/artifacts/provisional-qlora-20261205/`. It contains the real endpoint
+response and matching 1,024-token base/tuned evaluations: base 0/60 valid,
+tuned 60/60 valid, with 360/360 tuned dimensions abstaining. The endpoint
+response is HTTP 200 but abstaining and contains no supported numeric score.
+The older temporary paths above describe historical work and are not the final
+artifact location. Do not retrain, retry the incomplete hosted reservation, or
+represent draft worksheets as human reviews without new verified evidence.
