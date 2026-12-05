@@ -52,6 +52,16 @@ response also stops the run and remains preserved for investigation. Output
 creation interrupted partway leaves a partial directory that is never overwritten;
 choose another output directory and resume using the same journal.
 
+For offline partial recovery, use the original run arguments and approval with
+`--recover-partial` in place of `--live`, and choose a new output directory. The
+command checks the journal binding and saved requests, exports valid responses,
+and leaves invalid, uncertain, and unattempted rows unchanged. The manifest and
+command output list those IDs; the raw journal is preserved. This creates a
+snapshot for review, not a replacement journal: continue any authorized live
+run against the original source and journal, with a different output directory.
+An invalid or uncertain request still blocks ordinary resume and is never
+automatically retried. Recovery makes no provider requests.
+
 `source_dataset_sha256` hashes canonical JSON mapping the three split names to
 SHA-256 hashes of the original split bytes. Each hosted row records that mapping,
 the original row's `source_content_sha256`, raw response hash and filename,

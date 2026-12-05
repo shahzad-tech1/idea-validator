@@ -148,6 +148,42 @@ def test_uncertain_request_never_retried(setup_run):
     assert not args["output_dir"].exists()
 
 
+def test_offline_partial_recovery_preserves_invalid_and_unattempted(setup_run):
+    args = setup_run
+    labeler.run(**args, provider=response)
+    def invalid(payload, endpoint):
+        raw = json.loads(response(payload, endpoint))
+        raw["choices"][0]["finish_reason"] = "length"
+        return json.dumps(raw).encode()
+    with pytest.raises(ValueError):
+        labeler.run(**args, provider=invalid)
+    before = {p.name: p.read_bytes() for p in args["run_dir"].glob("*.json")}
+    result = labeler.run(**{**args, "live": False, "recover_partial": True},
+                         provider=lambda *_: pytest.fail("offline recovery called provider"))
+    assert result["sent"] == 0 and not result["complete"]
+    assert len(result["invalid_response_ids"]) == 1
+    assert before == {p.name: p.read_bytes() for p in args["run_dir"].glob("*.json")}
+    original = [json.loads(x) for x in (args["data_dir"] / "train.jsonl").read_bytes().splitlines()]
+    recovered = [json.loads(x) for x in (args["output_dir"] / "train.jsonl").read_bytes().splitlines()]
+    assert recovered[1]["origin"] == "hosted_draft"
+    assert recovered[2] == original[2]
+    train.validate_hosted_provenance([recovered[1]], labeler.digest(args["rubric"].read_bytes()))
+
+
+def test_offline_partial_recovery_reports_uncertain(setup_run):
+    args = setup_run
+    with pytest.raises(TimeoutError):
+        labeler.run(**args, provider=lambda *_: (_ for _ in ()).throw(TimeoutError()))
+    result = labeler.run(**{**args, "live": False, "recover_partial": True},
+                         provider=lambda *_: pytest.fail("offline recovery called provider"))
+    assert len(result["uncertain_request_ids"]) == 1
+    assert len(result["unattempted_ids"]) == 1
+    assert result["sent"] == 0 and not result["complete"]
+    with pytest.raises(RuntimeError, match="manually reconcile"):
+        labeler.run(**{**args, "output_dir": args["output_dir"].parent / "other"},
+                    provider=lambda *_: pytest.fail("uncertain request retried"))
+
+
 def test_rate_limit_stops_without_automatic_retry(setup_run):
     from urllib.error import HTTPError
 

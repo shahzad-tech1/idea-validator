@@ -172,7 +172,10 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         exclude_example: str | None = None,
         continue_after_invalid: bool = False, pilot_size: int = 10,
         exclude_attempted_journals: list[Path] | None = None,
-        provider: Callable[[dict, str], bytes] | None = None) -> dict:
+        provider: Callable[[dict, str], bytes] | None = None,
+        recover_partial: bool = False) -> dict:
+    if live and recover_partial:
+        raise ValueError("partial recovery is offline and cannot be combined with live")
     if split not in ("train", "validation", "test") or min(batch_size, token_budget, max_output_tokens) <= 0:
         raise ValueError("invalid split or budget")
     if max_output_tokens > 800:
@@ -254,7 +257,7 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
     if pilot:
         binding["selection"] = {"method": "source-round-robin-sha256-id-v1",
                                 "ids": [row["id"] for row in targets]}
-    if live:
+    if live or recover_partial:
         if approval is None:
             raise ValueError("live labeling requires rubric approval")
         binding["rubric_approval"] = validate_rubric_approval(rubric, approval)
@@ -321,14 +324,17 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
         estimate["estimated_schema_tokens_if_billed"] = schema_tokens
         estimate["output_token_limit"] = len(requests) * max_output_tokens
         estimate["token_estimate_note"] = "Model tokenizer with assumed chat framing; provider schema and framing billing may differ. Output is a maximum, not a forecast."
-    if not live:
+    if not live and not recover_partial:
         return estimate
-    journal.mkdir(parents=True, exist_ok=True)
+    if not recover_partial:
+        journal.mkdir(parents=True, exist_ok=True)
     config = journal / "binding.json"
     if config.exists():
         if json.loads(config.read_bytes()) != binding:
             raise ValueError("run journal binding mismatch")
     else:
+        if recover_partial:
+            raise ValueError("partial recovery requires an existing journal binding")
         if any(path.name != ".labeling.lock" for path in journal.iterdir()):
             raise ValueError("run directory is not empty")
         exclusive(config, canonical(binding).encode())
@@ -341,6 +347,9 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
                 raise ValueError("journal request mismatch")
             spent += cost
     sent = 0
+    invalid_ids = []
+    uncertain_ids = []
+    missing_ids = []
     for index, (row, req, payload, cost) in enumerate(requests):
         reservation = journal / f"{index:06d}.request.json"
         response = journal / f"{index:06d}.response.json"
@@ -348,12 +357,19 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
             raise ValueError("orphan response in journal")
         if reservation.exists():
             if not response.exists():
+                if recover_partial:
+                    uncertain_ids.append(row["id"])
+                    continue
                 raise RuntimeError(f"uncertain request {index}: manually reconcile journal before resuming")
             try:
                 validate_answer(response.read_bytes(), req, version, check_model=provider_name != "together")
             except (ValueError, TypeError, KeyError, IndexError):
-                if not continue_after_invalid:
+                if not (continue_after_invalid or recover_partial):
                     raise
+                invalid_ids.append(row["id"])
+            continue
+        if recover_partial:
+            missing_ids.append(row["id"])
             continue
         if sent >= batch_size or spent + cost > token_budget:
             break
@@ -399,15 +415,18 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
             if not continue_after_invalid:
                 raise
     complete = all((journal / f"{i:06d}.response.json").exists() for i in range(len(requests)))
-    if not complete:
+    if not complete and not recover_partial:
         return {**estimate, "sent": sent, "reserved_tokens": spent, "complete": False}
     invalid_ids = []
     for index, (row, req, _, _) in enumerate(requests):
-        raw = (journal / f"{index:06d}.response.json").read_bytes()
+        response_path = journal / f"{index:06d}.response.json"
+        if recover_partial and not response_path.exists():
+            continue
+        raw = response_path.read_bytes()
         try:
             answer = validate_answer(raw, req, version, check_model=provider_name != "together")
         except (ValueError, TypeError, KeyError, IndexError):
-            if not continue_after_invalid:
+            if not (continue_after_invalid or recover_partial):
                 raise
             invalid_ids.append(row["id"])
             continue
@@ -429,23 +448,30 @@ def _run(*, data_dir: Path, output_dir: Path, run_dir: Path, rubric: Path,
     manifest = {"source_dataset_sha256": dataset_hash, "source_split_sha256": source_hashes,
                 "rubric_version": "rubric-v1", "labeling": binding,
                 "raw_responses_directory": str(journal), "invalid_response_ids": invalid_ids, "splits": {}}
+    if recover_partial:
+        manifest["partial_recovery"] = {"uncertain_request_ids": uncertain_ids,
+                                        "unattempted_ids": missing_ids}
     for name, rows in splits.items():
         manifest["splits"][name] = {"count": len(rows), "origins": dict(Counter(r["origin"] for r in rows)),
                                     "reviewed": sum(bool(r.get("hand_checked")) for r in rows),
                                     "sha256": digest(output_data[name])}
     exclusive(output / "manifest.json", (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
-    return {**estimate, "sent": sent, "reserved_tokens": spent, "complete": True,
-            "invalid_response_ids": invalid_ids}
+    return {**estimate, "sent": sent, "reserved_tokens": spent,
+            "complete": complete and not invalid_ids and not uncertain_ids,
+            "invalid_response_ids": invalid_ids, **({"uncertain_request_ids": uncertain_ids,
+            "unattempted_ids": missing_ids} if recover_partial else {})}
 
 
 def run(**kwargs) -> dict:
     """Serialize live calls per journal; a stale lock requires investigation."""
-    if not kwargs.get("live", False):
+    if not kwargs.get("live", False) and not kwargs.get("recover_partial", False):
         return _run(**kwargs)
     if kwargs.get("approval") is None:
         raise ValueError("live labeling requires rubric approval")
     validate_rubric_approval(kwargs["rubric"], kwargs["approval"])
     journal = kwargs["run_dir"]
+    if kwargs.get("recover_partial", False) and not journal.is_dir():
+        raise ValueError("partial recovery requires an existing journal")
     journal.mkdir(parents=True, exist_ok=True)
     lock = journal / ".labeling.lock"
     try:
@@ -481,6 +507,8 @@ def main() -> None:
     parser.add_argument("--endpoint", help="provider endpoint override")
     parser.add_argument("--tokenizer", type=Path, help="local model tokenizer.json for input estimates")
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--recover-partial", action="store_true",
+                        help="offline: export valid journal responses and retain other source rows")
     args = parser.parse_args()
     print(json.dumps(run(data_dir=args.data_dir, output_dir=args.output_dir, run_dir=args.run_dir,
         rubric=args.rubric, approval=args.rubric_approval, model=args.model, version=args.model_version,
@@ -492,7 +520,8 @@ def main() -> None:
         provider_name=args.provider, pilot=args.pilot, tokenizer_path=args.tokenizer,
         confirm_free_tier=args.confirm_free_tier, exclude_example=args.exclude_example,
         continue_after_invalid=args.continue_after_invalid, pilot_size=args.pilot_size,
-        exclude_attempted_journals=args.exclude_attempted_journal), indent=2))
+        exclude_attempted_journals=args.exclude_attempted_journal,
+        recover_partial=args.recover_partial), indent=2))
 
 
 if __name__ == "__main__":
