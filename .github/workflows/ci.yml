@@ -170,4 +170,6 @@ jobs:
           cd "$dir"
           npm ci
           npm run lint --if-present
-          npm test -- --watchAll=false
+          npm run typecheck
+          npm test -- --run
+          npm run build
