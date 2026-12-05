@@ -73,6 +73,26 @@ def _historical_validator(binding: dict):
     # repository-safe evidence suffix is adapted in memory; the source bytes
     # and their recorded digest are still checked above.
     exec(compile(raw.replace(b".bin", b".body"), str(path), "exec"), module.__dict__)
+    historical_check = module._check_v2_binding
+
+    def replay_check(binding, request_text):
+        replay_binding = dict(binding)
+        proof = binding.get("archive_proof")
+        if (
+            isinstance(proof, dict)
+            and isinstance(proof.get("manifest_path"), str)
+        ):
+            manifest = Path(proof["manifest_path"])
+            if not manifest.is_file():
+                manifest = path.parent / "evidence_pilot_public" / manifest.name
+            if manifest.is_file():
+                replay_binding["archive_proof"] = {
+                    **proof,
+                    "manifest_path": str(manifest.resolve()),
+                }
+        return historical_check(replay_binding, request_text)
+
+    module._check_v2_binding = replay_check
     # The historical journal pins an earlier hosted_labeler.py whose bytes are
     # no longer in this checkout. Its exact digest remains in the journal; the
     # deterministic response parser is replayed with the current compatible

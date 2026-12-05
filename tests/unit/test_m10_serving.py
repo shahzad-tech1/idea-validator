@@ -12,8 +12,10 @@ m10 = importlib.import_module("services.m10-scorer.main")
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda request: response())
-    monkeypatch.setattr(m10.app.state, "hosted_provider", None)
+    monkeypatch.setattr(
+        m10.app.state, "local_provider", lambda request: response(), raising=False
+    )
+    monkeypatch.setattr(m10.app.state, "hosted_provider", None, raising=False)
     return TestClient(m10.app)
 
 
