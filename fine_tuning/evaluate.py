@@ -19,6 +19,10 @@ from fine_tuning.train import training_review_binding, validate_rows
 from services.shared.schemas import DIMENSION_NAMES, ScoreResponse
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"invalid JSON constant: {value}")
+
+
 def _ids(rows: list[dict]) -> set[str]:
     ids = [r.get("id") for r in rows]
     if any(not isinstance(i, str) or not i for i in ids) or len(set(ids)) != len(ids):
@@ -78,6 +82,7 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
     assessed_by_dimension = dict.fromkeys(DIMENSION_NAMES, 0)
     missed_by_dimension = dict.fromkeys(DIMENSION_NAMES, 0)
     missed_invalid = missed_abstained = invalid_references = 0
+    cited_ids = real_cited_ids = scored_dimensions = 0
     measurements = {"latency_ms": [], "cost_usd": []}
     for prediction in predictions:
         for name, values in measurements.items():
@@ -104,7 +109,7 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
             for name in assessed:
                 assessed_by_dimension[name] += 1
         try:
-            response = json.loads(actual[key]["response"])
+            response = json.loads(actual[key]["response"], parse_constant=_reject_json_constant)
         except (ValueError, TypeError, KeyError):
             invalid += 1
             missed_invalid += len(assessed)
@@ -117,10 +122,12 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
             names = [s.dimension for s in parsed.scores]
             if len(names) != 6 or set(names) != set(DIMENSION_NAMES):
                 raise ValueError("prediction must contain six dimensions")
-            if gold_by_name is None:
-                raise ValueError("invalid reference")
+            scored_dimensions += sum(s.confidence > 0 for s in parsed.scores)
             payload = json.loads(example["messages"][-2]["content"])
             supplied = {e["evidence_id"] for e in payload.get("evidence", [])}
+            for score in parsed.scores:
+                cited_ids += len(score.evidence_ids)
+                real_cited_ids += sum(evidence_id in supplied for evidence_id in score.evidence_ids)
         except (ValidationError, ValueError, KeyError, TypeError):
             missed_invalid += len(assessed)
             for name in assessed:
@@ -129,6 +136,12 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
         schema_valid += 1
         citations_valid += all(set(s.evidence_ids) <= supplied and
                                (s.confidence == 0 or bool(s.evidence_ids)) for s in parsed.scores)
+        for score in parsed.scores:
+            if score.confidence > 0 and not score.evidence_ids:
+                missing_citations += 1
+                missing_by_dimension[score.dimension] += 1
+        if gold_by_name is None:
+            continue
         for score in parsed.scores:
             ref = gold_by_name[score.dimension]
             # A zero score with zero confidence is an abstention sentinel, not
@@ -145,15 +158,16 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
             confidence_n += 1
             confidence_error += abs(score.confidence - ref.confidence)
             abstain_equal += (score.confidence == 0) == (ref.confidence == 0)
-            if score.confidence > 0 and not score.evidence_ids:
-                missing_citations += 1
-                missing_by_dimension[score.dimension] += 1
     return {"metric": "exact_structured_match", "total": len(expected), "correct": correct,
             "invalid_json": invalid, "accuracy": correct / len(expected),
             "valid_json_rate": (len(expected) - invalid) / len(expected),
             "schema_valid": schema_valid, "citation_membership_valid": citations_valid,
             "valid_citation_rate": citations_valid / len(expected),
             "citation_rate_denominator": "all predictions; invalid JSON and schema count as failures",
+            "real_evidence_id_percentage": 100 * real_cited_ids / cited_ids if cited_ids else None,
+            "real_evidence_id_count": real_cited_ids,
+            "cited_evidence_id_count": cited_ids,
+            "real_evidence_id_method": "percentage of cited ID occurrences in schema-valid responses present in the supplied evidence; duplicates count separately; not proof of entailment",
             "missing_citations_positive_confidence": missing_citations,
             "missing_citations_by_dimension": missing_by_dimension,
             "dimension_score_exact_agreement": score_equal / score_n if score_n else None,
@@ -175,9 +189,13 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
             "evaluation_mode": "unofficial_draft" if unofficial else "human_reviewed_test",
             "mean_latency_ms": sum(measurements["latency_ms"]) / len(expected) if len(measurements["latency_ms"]) == len(expected) else None,
             "total_cost_usd": sum(measurements["cost_usd"]) if len(measurements["cost_usd"]) == len(expected) else None,
+            "cost_per_score_usd": (sum(measurements["cost_usd"]) / scored_dimensions
+                                   if len(measurements["cost_usd"]) == len(expected) and scored_dimensions else None),
+            "scored_dimensions": scored_dimensions,
+            "cost_per_score_method": "total cost of all predictions divided by positive-confidence dimensions in schema-valid responses; requires complete cost measurements",
             "measurement_counts": {name: len(values) for name, values in measurements.items()},
             "method": "citation membership and nonempty citations for positive confidence; no semantic entailment or factual verification",
-            "evaluation_config": "score-response-v4-assessed-reference-coverage"}
+            "evaluation_config": "score-response-v6-strict-json-independent-validity"}
 
 
 def main() -> None:

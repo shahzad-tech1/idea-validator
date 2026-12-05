@@ -292,6 +292,10 @@ def build_expanded_splits(cards: list[IdeaCard]) -> dict[str, list[Row]]:
         existing = sum(row["origin"] == "m9_rule_teacher" and by_id[row["id"]].source == source
                        for row in splits["train"])
         needed = 100 - existing
+        if needed < 0:
+            raise ValueError(f"too many existing scorer rows for {source}: {existing}")
+        if needed == 0:
+            continue
         added = 0
         for index, card in enumerate(pool):
             if card.id in used:
