@@ -72,6 +72,27 @@ def test_run_ownership_and_profile_version_are_enforced(gateway: TestClient) -> 
     assert gateway.get(f"/runs/{run_id}", headers=owner_headers).status_code == 409
 
 
+def test_workflow_rejects_forged_or_stale_profile(gateway: TestClient) -> None:
+    headers = _auth(gateway)
+    payload = _workflow_payload(headers)
+    payload["profile"]["user_id"] = "someone-else"
+    response = gateway.post("/discover", headers=headers, json=payload)
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "profile_not_owned"
+
+    fresh = _workflow_payload(headers)
+    fresh["profile"]["profile_version"] = 99
+    response = gateway.post("/validate", headers=headers, json=fresh)
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "profile_stale"
+
+    canonical = _workflow_payload(headers)
+    canonical["profile"]["hours_per_week"] = 99
+    run = gateway.post("/validate", headers=headers, json=canonical)
+    assert run.status_code == 202
+    assert run.json()["profile_version"] == 1
+
+
 def test_unimplemented_version_routes_are_explicit_boundaries(gateway: TestClient) -> None:
     headers = _auth(gateway)
     assert gateway.post("/ideas/example/challenge", headers=headers).status_code == 501

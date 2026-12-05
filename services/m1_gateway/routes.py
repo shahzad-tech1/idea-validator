@@ -93,12 +93,21 @@ async def update_profile(update: ProfileUpdate, user_id: str = Depends(current_u
 
 @router.post("/discover", response_model=RunResponse, status_code=202)
 async def discover(request: WorkflowRequest, user_id: str = Depends(current_user)) -> RunResponse:
-    return service.start_run(user_id, "discover", request)
+    return service.start_run(user_id, "discover", _canonical_workflow_request(request, user_id))
 
 
 @router.post("/validate", response_model=RunResponse, status_code=202)
 async def validate(request: WorkflowRequest, user_id: str = Depends(current_user)) -> RunResponse:
-    return service.start_run(user_id, "validate", request)
+    return service.start_run(user_id, "validate", _canonical_workflow_request(request, user_id))
+
+
+def _canonical_workflow_request(request: WorkflowRequest, user_id: str) -> WorkflowRequest:
+    stored = service.profile(user_id)
+    if str(request.profile.user_id) != user_id:
+        raise _error("profile_not_owned", "workflow profile does not belong to this user", status.HTTP_403_FORBIDDEN)
+    if request.profile.profile_version != stored.profile_version:
+        raise _error("profile_stale", "workflow profile version is stale", status.HTTP_409_CONFLICT)
+    return request.model_copy(update={"profile": stored})
 
 
 def _owned_run(run_id: str, user_id: str) -> RunResponse:

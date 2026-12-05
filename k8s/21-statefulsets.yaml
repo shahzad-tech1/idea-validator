@@ -48,7 +48,7 @@ spec:
       containers:
         - name: redis
           image: redis:7-alpine
-          args: [redis-server, --appendonly, yes]
+          args: [redis-server, --appendonly, "yes"]
           ports: [{name: redis, containerPort: 6379}]
           resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: 500m, memory: 512Mi}}
           livenessProbe: {exec: {command: [redis-cli, ping]}, initialDelaySeconds: 10, periodSeconds: 10}

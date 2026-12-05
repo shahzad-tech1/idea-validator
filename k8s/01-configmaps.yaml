@@ -37,5 +37,6 @@ metadata:
 data:
   APP_ENV: production
   LOG_LEVEL: info
+  CORS_ALLOW_ORIGINS: http://api.idea-validator.local,http://localhost:3000
   M5_ALLOWED_DOMAINS: ""
   M5_RESPECT_ROBOTS_TXT: "true"
