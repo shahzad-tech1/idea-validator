@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 
 class WeightPreset(BaseModel):
@@ -48,6 +48,17 @@ class VerdictConfig(BaseModel):
             risk=10, learning=20
         ),
     }
+
+    @model_validator(mode="after")
+    def validate_rules(self) -> "VerdictConfig":
+        if not 0 <= self.t_no <= self.t_go <= 100:
+            raise ValueError("thresholds must satisfy 0 <= t_no <= t_go <= 100")
+        if self.floor < 0 or self.floor > 5 or self.min_evidence_sources < 1:
+            raise ValueError("invalid floor or evidence threshold")
+        for name, preset in self.presets.items():
+            if abs(sum(preset.model_dump().values()) - 100) > 1e-6:
+                raise ValueError(f"weights for {name} must sum to 100")
+        return self
 
 
 _CFG: VerdictConfig | None = None

@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Optional
-
 try:
     from shared.schemas import (
         DIMENSION_NAMES,
@@ -125,6 +123,17 @@ def _gate_feasibility(
         return HardGateResult(
             gate="Feasibility", passed=False, reason="Feasibility score missing"
         )
+    estimated_hours = score.features.get("estimated_hours")
+    available_hours = profile.hours_per_week * profile.weeks_available
+    if isinstance(estimated_hours, (int, float)) and estimated_hours > available_hours:
+        return HardGateResult(
+            gate="Feasibility",
+            passed=False,
+            reason=(
+                f"Estimated effort ({estimated_hours:g}h) exceeds "
+                f"available hours ({available_hours:g}h)"
+            ),
+        )
     passed = score.score >= 1.0
     return HardGateResult(
         gate="Feasibility",
@@ -141,6 +150,10 @@ def _gate_risk(scores: list[DimensionScore]) -> HardGateResult:
     score = _scores_by_dim(scores).get("risk")
     if score is None:
         return HardGateResult(gate="Risk", passed=False, reason="Risk score missing")
+    if score.features.get("legal_safety_blocker") is True:
+        return HardGateResult(
+            gate="Risk", passed=False, reason="Legal or safety blocker detected"
+        )
     passed = score.score >= 1.0
     return HardGateResult(
         gate="Risk",
@@ -157,9 +170,12 @@ def _gate_duplicate(scores: list[DimensionScore]) -> HardGateResult:
         return HardGateResult(
             gate="Duplicate", passed=False, reason="Competition score missing"
         )
+    duplicate = competition.features.get("duplicate_product") is True
     passed = competition.score >= 1.0 or (
         differentiation is not None and differentiation.score >= 3.0
     )
+    if duplicate:
+        passed = differentiation is not None and differentiation.score >= 3.0
     return HardGateResult(
         gate="Duplicate",
         passed=passed,

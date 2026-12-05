@@ -19,7 +19,12 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from uuid import uuid4
-from services.m11_verdict.engine import compute_verdict, _weighted_score, _confidence  # noqa: F401
+from services.m11_verdict.engine import (
+    _confidence,
+    _perturb_weights,
+    _weighted_score,
+    compute_verdict,
+)
 from services.m11_verdict.config import VerdictConfig, get_config  # noqa: F401
 from services.shared.schemas import (
     DimensionScore,
@@ -124,6 +129,19 @@ class TestWorkedExample:
         assert result.verdict == VerdictLabel.GO
         assert result.borderline is True  # sensitivity analysis finds flip
 
+    def test_minus20_feasibility_weight_scores_69_9(self):
+        scores = self._portfolio_scores()
+        weights = {
+            "demand_pain": 15,
+            "competition": 15,
+            "differentiation": 15,
+            "feasibility": 25,
+            "risk": 10,
+            "learning": 20,
+        }
+        adjusted = _perturb_weights(weights, "feasibility", -0.20)
+        assert round(_weighted_score(scores, adjusted), 1) == 69.9
+
     def test_competition_3_0_stable_go(self):
         """Competition 2.0 -> 3.0 should give ~73.5, stable GO (no BORDERLINE)."""
         scores = self._portfolio_scores(competition=3.0)
@@ -157,8 +175,23 @@ class TestHardGates:
         gate = next(g for g in result.hard_gate_results if g.gate == "Feasibility")
         assert not gate.passed
 
+    def test_feasibility_gate_uses_explicit_hours(self):
+        scores = make_scores(feasibility=5.0)
+        scores[3].features["estimated_hours"] = 241
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Feasibility")
+        assert not gate.passed
+        assert "241h" in (gate.reason or "")
+
     def test_risk_gate_fail(self):
         scores = make_scores(risk=0.0)
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
+        assert not gate.passed
+
+    def test_risk_gate_honors_explicit_blocker(self):
+        scores = make_scores(risk=5.0)
+        scores[4].features["legal_safety_blocker"] = True
         result = compute_verdict(make_input(scores))
         gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
         assert not gate.passed
@@ -174,6 +207,13 @@ class TestHardGates:
         gate_result = compute_verdict(make_input(scores))
         gate = next(g for g in gate_result.hard_gate_results if g.gate == "Duplicate")
         assert gate.passed
+
+    def test_duplicate_gate_requires_differentiation_for_explicit_duplicate(self):
+        scores = make_scores(competition=5.0, differentiation=2.9)
+        scores[1].features["duplicate_product"] = True
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Duplicate")
+        assert not gate.passed
 
 
 # ---------------------------------------------------------------------------
