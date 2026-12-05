@@ -63,7 +63,8 @@ class LocalModel:
             import torch
 
             inputs = self._tokenizer.apply_chat_template(
-                scoring_messages(payload), tokenize=True, add_generation_prompt=True, return_tensors="pt"
+                scoring_messages(payload), tokenize=True, add_generation_prompt=True,
+                return_tensors="pt", return_dict=False
             ).to(self._model.device)
             with torch.inference_mode():
                 output = self._model.generate(inputs, max_new_tokens=2048, do_sample=False)
@@ -111,7 +112,8 @@ class LocalModel:
             if any((adapter_dir / name).is_file() for name in tokenizer_files):
                 tokenizer_path = self.adapter_path
         tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, local_files_only=True)
-        model = AutoModelForCausalLM.from_pretrained(self.model_path, local_files_only=True)
+        model = AutoModelForCausalLM.from_pretrained(self.model_path, local_files_only=True,
+                                                     use_kernels=False)
         if self.adapter_path:
             from peft import PeftModel
 

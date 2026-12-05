@@ -28,3 +28,13 @@ After the pilot, if results are usable drafts and do not show zero numeric cover
 Human review and official assignment fine-tuning remain blocked until genuine human checks exist. The user has authorized a separate full provisional QLoRA run on suitable non-test draft data; never label that run official.
 
 Do not commit model weights, secrets, virtual environments, or caches. The user authorized feature-branch commits and pushes; verify account and branch first and stage only reviewed project files.
+
+## Provisional run state
+
+- Completed adapter: `.tmp-t06-provisional-qlora-v2/adapter`
+- Checkpoints: `.tmp-t06-provisional-qlora-v2/checkpoint-epoch-1`, `checkpoint-epoch-2`, `checkpoint-epoch-3`
+- Run metadata: `.tmp-t06-provisional-qlora-v2/run.json`
+- Preliminary predictions/evaluations: `.tmp-t06-provisional-qlora-v2/base-predictions.jsonl`, `tuned-predictions.jsonl`, `base-eval.json`, `tuned-eval.json`
+- The provisional run is explicitly not official: training data was unreviewed/draft and the 60-row test references were not human checked. Both generated models produced 0 valid structured predictions under the strict evaluator.
+- M10 local adapter loading and generation were exercised. Generation returned an incompatible object; schema validation rejected it, so fallback behavior remains necessary.
+- Hosted continuation: `fine_tuning/gpt-oss-full-journal` and `fine_tuning/gpt-oss-full-labeled`; the PowerShell process is resumable from the journal and must not be duplicated with a new journal.

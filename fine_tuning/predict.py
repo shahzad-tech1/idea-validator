@@ -34,8 +34,11 @@ def main() -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.model_revision)
-    model = AutoModelForCausalLM.from_pretrained(args.model, revision=args.model_revision, device_map="auto")
+    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.model_revision,
+                                              local_files_only=True)
+    model = AutoModelForCausalLM.from_pretrained(args.model, revision=args.model_revision,
+                                                 device_map="auto", local_files_only=True,
+                                                 use_kernels=False)
     if args.adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, args.adapter)
@@ -44,7 +47,7 @@ def main() -> None:
     for row in examples:
         inputs = tokenizer.apply_chat_template(row["messages"][:-1], tokenize=True,
                                                add_generation_prompt=True,
-                                               return_tensors="pt").to(model.device)
+                                               return_tensors="pt", return_dict=False).to(model.device)
         if torch.cuda.is_available():
             torch.cuda.synchronize()
         started = time.perf_counter()

@@ -118,7 +118,8 @@ def test_local_loader_uses_only_local_files(tmp_path, monkeypatch):
     model = m10.LocalModel(str(tmp_path))
     model._load()
     assert len(calls) == 2
-    assert all(kwargs == {"local_files_only": True} for _, kwargs in calls)
+    assert calls[0][1] == {"local_files_only": True}
+    assert calls[1][1] == {"local_files_only": True, "use_kernels": False}
 
 
 def test_lora_adapter_without_tokenizer_uses_base_tokenizer(tmp_path, monkeypatch):

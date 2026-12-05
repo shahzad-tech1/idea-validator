@@ -48,3 +48,11 @@ Updated: 2026-12-05 (Asia/Karachi)
 - M10 implementation and focused tests: Volta.
 
 No reviewer approval or contribution signature was created.
+
+## Provisional full run completed (2026-12-05)
+
+- A separate provisional QLoRA run completed on the non-test `.tmp-t06-draft/train.jsonl` mix: 237 eligible examples (60 curated claim examples and 180 rule-teacher scorer drafts), 3 epochs, 90 optimizer steps, rank 16, alpha 32, NF4, bfloat16 compute, gradient checkpointing, batch size 1, gradient accumulation 8, learning rate 2e-4, max length 1024.
+- Adapter and resumable checkpoints are local under `.tmp-t06-provisional-qlora-v2/`; `run.json` records 513.92 seconds, 3,304.59 MiB peak allocated and 8,672 MiB peak reserved. This is provisional AI/draft training evidence, not official human-reviewed training evidence.
+- Base and tuned prediction files were generated on the unchanged 60-row held-out draft split. Unofficial evaluator results are recorded under `.tmp-t06-provisional-qlora-v2/base-eval.json` and `tuned-eval.json`; both currently have 0 valid JSON/schema predictions against the unreviewed rule-teacher references, so no quality claim is made.
+- M10 was exercised with the real local adapter: model loading/readiness succeeded and generation returned text, but the provisional model did not emit the required `ScoreResponse` schema. M10 validation rejected it as designed; hosted fallback remains the path for production-quality scoring.
+- The full Groq hosted-labeling continuation is running separately from `fine_tuning/gpt-oss-full-journal` with durable checkpoints. It is not a prerequisite for the provisional run and remains subject to provider validity and free-tier limits.
