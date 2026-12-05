@@ -37,7 +37,9 @@ def test_retry_trace_and_selective_rerun_are_replayable() -> None:
 def test_exhausted_timeout_replay_fails_deterministically() -> None:
     context = WorkflowContext[str](run_id="timeout-1")
     with pytest.raises(TimeoutError):
-        run_with_retry(lambda: (_ for _ in ()).throw(TimeoutError()), context, max_retries=1)
+        run_with_retry(
+            lambda: (_ for _ in ()).throw(TimeoutError()), context, max_retries=1
+        )
     assert context.state == RunState.FAILED
     assert context.attempts == 2
     assert [event["attempt"] for event in context.events] == [1, 2]

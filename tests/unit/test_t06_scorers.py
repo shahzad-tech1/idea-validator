@@ -5,7 +5,17 @@ from services.shared.schemas import DimensionScore
 
 
 def scorer(lane: str, evidence_ids: list[str], rubric: str) -> list[DimensionScore]:
-    return [DimensionScore(dimension=dimension, score=3, confidence=0.8, evidence_ids=evidence_ids, reason=lane, rubric_version=rubric) for dimension in LANE_DIMENSIONS[lane]]
+    return [
+        DimensionScore(
+            dimension=dimension,
+            score=3,
+            confidence=0.8,
+            evidence_ids=evidence_ids,
+            reason=lane,
+            rubric_version=rubric,
+        )
+        for dimension in LANE_DIMENSIONS[lane]
+    ]
 
 
 def test_four_lanes_cover_each_dimension_once() -> None:
@@ -24,7 +34,9 @@ def test_missing_evidence_abstains_all_lanes() -> None:
 
 
 def test_invalid_lane_output_fails_closed() -> None:
-    def invalid(lane: str, evidence_ids: list[str], rubric: str) -> list[DimensionScore]:
+    def invalid(
+        lane: str, evidence_ids: list[str], rubric: str
+    ) -> list[DimensionScore]:
         return []
 
     with pytest.raises(ValueError, match="returned dimensions"):
@@ -32,7 +44,9 @@ def test_invalid_lane_output_fails_closed() -> None:
 
 
 def test_unknown_citation_fails_closed() -> None:
-    def invalid(lane: str, evidence_ids: list[str], rubric: str) -> list[DimensionScore]:
+    def invalid(
+        lane: str, evidence_ids: list[str], rubric: str
+    ) -> list[DimensionScore]:
         return scorer(lane, ["not-retrieved"], rubric)
 
     with pytest.raises(ValueError, match="invalid evidence"):

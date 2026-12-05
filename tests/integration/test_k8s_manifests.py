@@ -26,13 +26,19 @@ WORKLOADS = {
 def _objects() -> list[dict]:
     objects = []
     for path in K8S.glob("*.yaml"):
-        objects.extend(item for item in yaml.safe_load_all(path.read_text(encoding="utf-8")) if item)
+        objects.extend(
+            item
+            for item in yaml.safe_load_all(path.read_text(encoding="utf-8"))
+            if item
+        )
     return objects
 
 
 def test_manifest_names_are_unique_and_namespaced() -> None:
     objects = _objects()
-    keys = [(item["apiVersion"], item["kind"], item["metadata"]["name"]) for item in objects]
+    keys = [
+        (item["apiVersion"], item["kind"], item["metadata"]["name"]) for item in objects
+    ]
     assert len(keys) == len(set(keys))
     for item in objects:
         if item["kind"] != "Namespace":
@@ -40,7 +46,11 @@ def test_manifest_names_are_unique_and_namespaced() -> None:
 
 
 def test_every_application_deployment_has_probes_resources_and_expected_port() -> None:
-    deployments = {item["metadata"]["name"]: item for item in _objects() if item["kind"] == "Deployment"}
+    deployments = {
+        item["metadata"]["name"]: item
+        for item in _objects()
+        if item["kind"] == "Deployment"
+    }
     assert set(WORKLOADS) <= set(deployments)
     for name, port in WORKLOADS.items():
         container = deployments[name]["spec"]["template"]["spec"]["containers"][0]
@@ -54,13 +64,31 @@ def test_every_application_deployment_has_probes_resources_and_expected_port() -
 
 def test_config_network_policy_and_cronjob_invariants() -> None:
     objects = _objects()
-    config = next(item for item in objects if item["kind"] == "ConfigMap" and item["metadata"]["name"] == "m11-verdict-rules")
+    config = next(
+        item
+        for item in objects
+        if item["kind"] == "ConfigMap"
+        and item["metadata"]["name"] == "m11-verdict-rules"
+    )
     rules = config["data"]["verdict_rules.yaml"]
-    assert all(key in rules for key in ("t_go", "t_no", "floor", "demand_pain", "learning"))
-    policies = {item["metadata"]["name"]: item for item in objects if item["kind"] == "NetworkPolicy"}
+    assert all(
+        key in rules for key in ("t_go", "t_no", "floor", "demand_pain", "learning")
+    )
+    policies = {
+        item["metadata"]["name"]: item
+        for item in objects
+        if item["kind"] == "NetworkPolicy"
+    }
     assert "default-deny-ingress-egress" in policies
     assert "m5-tool-layer-external-egress" in policies
-    assert policies["m5-tool-layer-external-egress"]["spec"]["podSelector"]["matchLabels"]["app.kubernetes.io/name"] == "m5-tool-layer"
+    assert (
+        policies["m5-tool-layer-external-egress"]["spec"]["podSelector"]["matchLabels"][
+            "app.kubernetes.io/name"
+        ]
+        == "m5-tool-layer"
+    )
     cronjobs = [item for item in objects if item["kind"] == "CronJob"]
     assert {job["spec"]["concurrencyPolicy"] for job in cronjobs} == {"Forbid"}
-    assert all(job["spec"]["jobTemplate"]["spec"]["backoffLimit"] <= 2 for job in cronjobs)
+    assert all(
+        job["spec"]["jobTemplate"]["spec"]["backoffLimit"] <= 2 for job in cronjobs
+    )

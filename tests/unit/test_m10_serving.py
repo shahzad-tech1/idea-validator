@@ -18,15 +18,36 @@ def client(monkeypatch):
 
 
 def response():
-    return {"scores": [{"dimension": name, "score": 2, "confidence": 0.5,
-                        "evidence_ids": ["e1"], "reason": "Evidence", "rubric_version": "r1"}
-                       for name in m10.DIMENSION_NAMES]}
+    return {
+        "scores": [
+            {
+                "dimension": name,
+                "score": 2,
+                "confidence": 0.5,
+                "evidence_ids": ["e1"],
+                "reason": "Evidence",
+                "rubric_version": "r1",
+            }
+            for name in m10.DIMENSION_NAMES
+        ]
+    }
 
 
 def request():
-    return {"rubric": "r1", "idea": "An idea", "evidence": [{
-        "evidence_id": "e1", "card_id": "c1", "quote": "Evidence", "source": "source",
-        "url": "https://example.com", "retrieved_at": "2026-01-01T00:00:00Z"}]}
+    return {
+        "rubric": "r1",
+        "idea": "An idea",
+        "evidence": [
+            {
+                "evidence_id": "e1",
+                "card_id": "c1",
+                "quote": "Evidence",
+                "source": "source",
+                "url": "https://example.com",
+                "retrieved_at": "2026-01-01T00:00:00Z",
+            }
+        ],
+    }
 
 
 def test_local_response_and_existing_routes(client):
@@ -41,11 +62,15 @@ def test_local_response_and_existing_routes(client):
 
 def test_invalid_local_output_retries_then_uses_fallback(client, monkeypatch):
     calls = []
+
     def local(payload):
         calls.append(payload.idea)
         return "not json"
+
     monkeypatch.setattr(m10.app.state, "local_provider", local)
-    monkeypatch.setattr(m10.app.state, "hosted_provider", lambda payload: json.dumps(response()))
+    monkeypatch.setattr(
+        m10.app.state, "hosted_provider", lambda payload: json.dumps(response())
+    )
     result = client.post("/score", json=request())
     assert result.status_code == 200
     assert result.json()["fallback_used"] is True
@@ -60,8 +85,18 @@ def test_local_retry_recovers(client, monkeypatch):
     assert result.json()["fallback_used"] is False
 
 
-@pytest.mark.parametrize("change", ["unknown_citation", "no_citation", "out_of_range", "empty",
-                                    "missing_dimension", "duplicate_dimension", "wrong_rubric"])
+@pytest.mark.parametrize(
+    "change",
+    [
+        "unknown_citation",
+        "no_citation",
+        "out_of_range",
+        "empty",
+        "missing_dimension",
+        "duplicate_dimension",
+        "wrong_rubric",
+    ],
+)
 def test_rejects_invalid_fallback(client, monkeypatch, change):
     bad = response()
     if change == "unknown_citation":
@@ -90,7 +125,9 @@ def test_unconfigured_providers_and_invalid_request(client, monkeypatch):
     assert client.get("/ready").status_code == 503
 
 
-def test_readiness_requires_local_model_artifacts_or_hosted_fallback(client, tmp_path, monkeypatch):
+def test_readiness_requires_local_model_artifacts_or_hosted_fallback(
+    client, tmp_path, monkeypatch
+):
     model_dir = tmp_path / "model"
     model_dir.mkdir()
     (model_dir / "config.json").write_text("{}", encoding="utf-8")
@@ -108,13 +145,18 @@ def test_readiness_requires_local_model_artifacts_or_hosted_fallback(client, tmp
 
 def test_local_loader_uses_only_local_files(tmp_path, monkeypatch):
     calls = []
+
     class Loader:
         @staticmethod
         def from_pretrained(path, **kwargs):
             calls.append((path, kwargs))
             return SimpleNamespace(eval=lambda: None)
-    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(
-        AutoTokenizer=Loader, AutoModelForCausalLM=Loader))
+
+    monkeypatch.setitem(
+        sys.modules,
+        "transformers",
+        SimpleNamespace(AutoTokenizer=Loader, AutoModelForCausalLM=Loader),
+    )
     model = m10.LocalModel(str(tmp_path))
     model._load()
     assert len(calls) == 2
@@ -135,10 +177,20 @@ def test_lora_adapter_without_tokenizer_uses_base_tokenizer(tmp_path, monkeypatc
             calls.append((str(path), kwargs))
             return SimpleNamespace(eval=lambda: None)
 
-    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(
-        AutoTokenizer=Loader, AutoModelForCausalLM=Loader))
-    monkeypatch.setitem(sys.modules, "peft", SimpleNamespace(
-        PeftModel=SimpleNamespace(from_pretrained=lambda model, path, **kwargs: model)))
+    monkeypatch.setitem(
+        sys.modules,
+        "transformers",
+        SimpleNamespace(AutoTokenizer=Loader, AutoModelForCausalLM=Loader),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "peft",
+        SimpleNamespace(
+            PeftModel=SimpleNamespace(
+                from_pretrained=lambda model, path, **kwargs: model
+            )
+        ),
+    )
     m10.LocalModel(str(base), str(adapter))._load()
 
     assert calls[0][0] == str(base)
@@ -159,10 +211,20 @@ def test_lora_adapter_tokenizer_is_used_when_present(tmp_path, monkeypatch):
             calls.append(str(path))
             return SimpleNamespace(eval=lambda: None)
 
-    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(
-        AutoTokenizer=Loader, AutoModelForCausalLM=Loader))
-    monkeypatch.setitem(sys.modules, "peft", SimpleNamespace(
-        PeftModel=SimpleNamespace(from_pretrained=lambda model, path, **kwargs: model)))
+    monkeypatch.setitem(
+        sys.modules,
+        "transformers",
+        SimpleNamespace(AutoTokenizer=Loader, AutoModelForCausalLM=Loader),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "peft",
+        SimpleNamespace(
+            PeftModel=SimpleNamespace(
+                from_pretrained=lambda model, path, **kwargs: model
+            )
+        ),
+    )
     m10.LocalModel(str(base), str(adapter))._load()
 
     assert calls == [str(adapter), str(base)]
@@ -176,16 +238,21 @@ def test_configured_hosted_http_fallback(client, monkeypatch):
 
     def handler(http_request):
         captured.append(http_request)
-        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(response())}}]})
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(response())}}]}
+        )
 
     transport = httpx.MockTransport(handler)
+
     def post(url, **kwargs):
         with httpx.Client(transport=transport) as mocked:
             return mocked.post(url, **kwargs)
 
     monkeypatch.setattr(m10.httpx, "post", post)
     monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: "invalid")
-    monkeypatch.setattr(m10.app.state, "hosted_provider", m10.configured_hosted_provider())
+    monkeypatch.setattr(
+        m10.app.state, "hosted_provider", m10.configured_hosted_provider()
+    )
     result = client.post("/score", json=request())
     assert result.status_code == 200
     assert result.json()["fallback_used"] is True
@@ -211,7 +278,11 @@ def test_hosted_http_failure_returns_503(client, monkeypatch, failure):
 
     monkeypatch.setattr(m10.httpx, "post", post)
     monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: "invalid")
-    monkeypatch.setattr(m10.app.state, "hosted_provider", m10.HostedModel("https://provider.example", "model", "key"))
+    monkeypatch.setattr(
+        m10.app.state,
+        "hosted_provider",
+        m10.HostedModel("https://provider.example", "model", "key"),
+    )
     assert client.post("/score", json=request()).status_code == 503
 
 

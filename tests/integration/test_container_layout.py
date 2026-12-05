@@ -55,6 +55,9 @@ def test_compose_declares_all_images_and_runtime_frontend_config() -> None:
     services = compose["services"]
     assert EXPECTED_IMAGES <= services.keys()
     assert {"postgres", "redis", "frontend"} <= services.keys()
-    assert services["frontend"]["environment"]["M1_API_BASE_URL"] == "http://localhost:8000"
+    assert (
+        services["frontend"]["environment"]["M1_API_BASE_URL"]
+        == "http://localhost:8000"
+    )
     assert services["postgres"]["healthcheck"]["test"]
     assert services["redis"]["healthcheck"]["test"]

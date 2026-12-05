@@ -3,7 +3,16 @@ from services.shared.schemas import DimensionScore
 
 
 def score() -> list[DimensionScore]:
-    return [DimensionScore(dimension="risk", score=2, confidence=0.7, evidence_ids=["e1"], reason="test", rubric_version="r1")]
+    return [
+        DimensionScore(
+            dimension="risk",
+            score=2,
+            confidence=0.7,
+            evidence_ids=["e1"],
+            reason="test",
+            rubric_version="r1",
+        )
+    ]
 
 
 def test_local_provider_is_preferred() -> None:

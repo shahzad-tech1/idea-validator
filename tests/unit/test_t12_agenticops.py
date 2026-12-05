@@ -10,8 +10,32 @@ from services.shared.schemas import AgentTraceEvent
 
 def test_trace_store_summarizes_cost_latency_cache_and_rubric() -> None:
     store = TraceStore()
-    store.record(AgentTraceEvent(run_id="run-1", step_id=1, agent="scout", kind="tool_call", cost_usd=0.2, latency_ms=100, cache_hit=True, rubric_version="r1"))
-    store.record(AgentTraceEvent(run_id="run-1", step_id=2, agent="judge", kind="decision", tokens_in=10, tokens_out=5, cost_usd=0.3, latency_ms=200, retries=1, rubric_version="r1"))
+    store.record(
+        AgentTraceEvent(
+            run_id="run-1",
+            step_id=1,
+            agent="scout",
+            kind="tool_call",
+            cost_usd=0.2,
+            latency_ms=100,
+            cache_hit=True,
+            rubric_version="r1",
+        )
+    )
+    store.record(
+        AgentTraceEvent(
+            run_id="run-1",
+            step_id=2,
+            agent="judge",
+            kind="decision",
+            tokens_in=10,
+            tokens_out=5,
+            cost_usd=0.3,
+            latency_ms=200,
+            retries=1,
+            rubric_version="r1",
+        )
+    )
     assert store.summary("run-1") == {
         "events": 2,
         "steps": 2,

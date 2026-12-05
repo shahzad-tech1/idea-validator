@@ -35,7 +35,10 @@ def test_timeout_retries_are_bounded() -> None:
 
 
 def test_debate_drops_evidence_free_and_skeptic_defeated_ideas() -> None:
-    ideas = [CandidateIdea("supported", "summary", ("e1",)), CandidateIdea("unsupported", "summary", ())]
+    ideas = [
+        CandidateIdea("supported", "summary", ("e1",)),
+        CandidateIdea("unsupported", "summary", ()),
+    ]
     result = debate(ideas, lambda idea: idea.title == "supported")
     assert [idea.title for idea in result.accepted] == ["supported"]
     assert [idea.title for idea in result.dropped] == ["unsupported"]
@@ -44,4 +47,7 @@ def test_debate_drops_evidence_free_and_skeptic_defeated_ideas() -> None:
 
 def test_selective_rerun_only_marks_changed_components() -> None:
     context = WorkflowContext[None](run_id="run-3")
-    assert selective_rerun(context, {"competition", "rubric"}) == {"competition", "rubric"}
+    assert selective_rerun(context, {"competition", "rubric"}) == {
+        "competition",
+        "rubric",
+    }

@@ -13,7 +13,9 @@ def main() -> None:
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--id", required=True)
-    parser.add_argument("--answer", type=Path, required=True, help="corrected JSON answer file")
+    parser.add_argument(
+        "--answer", type=Path, required=True, help="corrected JSON answer file"
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("output already exists; choose a new file")
@@ -22,7 +24,10 @@ def main() -> None:
     if len(selected) != 1:
         parser.error("example ID must identify exactly one row")
     row = selected[0]
-    if row.get("content_sha256") != sha256(canonical(row["messages"]).encode()).hexdigest():
+    if (
+        row.get("content_sha256")
+        != sha256(canonical(row["messages"]).encode()).hexdigest()
+    ):
         parser.error("input content hash does not match")
     answer = json.loads(args.answer.read_text(encoding="utf-8"))
     if not isinstance(answer, dict):

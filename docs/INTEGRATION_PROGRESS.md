@@ -44,6 +44,9 @@ left untouched.
 6. Normalized content-bound rubric handling across Windows line endings while
    retaining the recorded provenance digest. This keeps approved rubric
    verification reproducible on Windows and CI.
+7. Redacted one credential-like Mapbox token found inside a retained public HN
+   archive body. The archive body was re-hashed and every receipt/provenance
+   reference was updated; the archive verifier still matches all 300 comments.
 
 ## Verification so far
 
@@ -60,6 +63,8 @@ left untouched.
   `yaml.safe_load_all`.
 - Verdict tuning, AgenticOps replay, and retrieval gates passed in the existing
   local evidence run.
+- HN archive verification: 100/100 threads and 300/300 comments matched after
+  the documented redaction.
 
 ## Environment blockers and next action
 

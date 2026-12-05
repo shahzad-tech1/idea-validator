@@ -185,4 +185,3 @@ def test_all_application_skeletons_use_shared_probe_factory() -> None:
         source = service_main.read_text(encoding="utf-8")
         assert "create_app" in source, service_main
         assert "/health" in source or "shared.app_factory" in source, service_main
-

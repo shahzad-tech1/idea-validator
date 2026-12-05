@@ -38,6 +38,10 @@ changed or that GitHub Actions has passed.
   tracked without adding model weights, credentials, or fabricated labels.
 - Windows/CI rubric provenance handling accepts exact or line-ending-normalized
   content while returning the recorded approval binding.
+- One credential-like Mapbox token embedded in a public HN archive response was
+  explicitly redacted; its digest, receipt, and provenance references were
+  updated, and archive verification remains 100/100 threads and 300/300
+  comments. No secret was bypassed or committed.
 
 ## Verification matrix
 

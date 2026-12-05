@@ -19,18 +19,28 @@ def isolate_gateway(monkeypatch: pytest.MonkeyPatch) -> None:
         run = service.repository.runs[run_id]
         run.status = "failed"
         run.error = "Contract test dependency unavailable"
-        service.repository.event(run_id, {
-            "event": "failed", "run_id": run_id, "step_id": 1,
-            "agent": "test", "status": "failed", "cost_usd": 0,
-            "message": run.error,
-        })
+        service.repository.event(
+            run_id,
+            {
+                "event": "failed",
+                "run_id": run_id,
+                "step_id": 1,
+                "agent": "test",
+                "status": "failed",
+                "cost_usd": 0,
+                "message": run.error,
+            },
+        )
 
     monkeypatch.setattr(service, "execute_run", finish_locally)
 
 
 def test_gateway_auth_profile_version_and_rate_limit() -> None:
     client = TestClient(app)
-    registered = client.post("/auth/register", json={"email": "gateway@example.com", "password": "correct horse"})
+    registered = client.post(
+        "/auth/register",
+        json={"email": "gateway@example.com", "password": "correct horse"},
+    )
     assert registered.status_code == 201
     token = registered.json()["token"]
     headers = {"Authorization": f"Bearer {token}"}
@@ -38,7 +48,11 @@ def test_gateway_auth_profile_version_and_rate_limit() -> None:
     first = client.get("/profile", headers=headers)
     assert first.status_code == 200
     assert first.json()["profile_version"] == 1
-    updated = client.put("/profile", headers=headers, json={"hours_per_week": 10, "weeks_available": 4, "team_size": 2})
+    updated = client.put(
+        "/profile",
+        headers=headers,
+        json={"hours_per_week": 10, "weeks_available": 4, "team_size": 2},
+    )
     assert updated.status_code == 200
     assert updated.json()["profile_version"] == 2
 
@@ -49,8 +63,14 @@ def test_gateway_auth_profile_version_and_rate_limit() -> None:
 def test_gateway_requires_auth_and_rejects_duplicate_registration() -> None:
     client = TestClient(app)
     assert client.get("/profile").status_code == 401
-    client.post("/auth/register", json={"email": "duplicate@example.com", "password": "correct horse"})
-    duplicate = client.post("/auth/register", json={"email": "duplicate@example.com", "password": "correct horse"})
+    client.post(
+        "/auth/register",
+        json={"email": "duplicate@example.com", "password": "correct horse"},
+    )
+    duplicate = client.post(
+        "/auth/register",
+        json={"email": "duplicate@example.com", "password": "correct horse"},
+    )
     assert duplicate.status_code == 409
 
 
@@ -71,9 +91,15 @@ def test_gateway_allows_configured_frontend_cors_preflight() -> None:
 
 def test_gateway_run_and_sse_contract() -> None:
     client = TestClient(app)
-    auth = client.post("/auth/register", json={"email": "runs@example.com", "password": "correct horse"}).json()
+    auth = client.post(
+        "/auth/register",
+        json={"email": "runs@example.com", "password": "correct horse"},
+    ).json()
     headers = {"Authorization": f"Bearer {auth['token']}"}
-    request = {"profile": client.get("/profile", headers=headers).json(), "niche_wish": "Student planning tools"}
+    request = {
+        "profile": client.get("/profile", headers=headers).json(),
+        "niche_wish": "Student planning tools",
+    }
     run = client.post("/discover", headers=headers, json=request)
     assert run.status_code == 202
     assert run.json()["status"] == "queued"
@@ -82,6 +108,8 @@ def test_gateway_run_and_sse_contract() -> None:
     events = client.get(f"/runs/{run_id}/events", headers=headers)
     assert events.status_code == 200
     assert "run_id" in events.text
-    data_line = next(line for line in events.text.splitlines() if line.startswith("data: "))
+    data_line = next(
+        line for line in events.text.splitlines() if line.startswith("data: ")
+    )
     assert json.loads(data_line.removeprefix("data: "))["run_id"] == run_id
     assert "event: failed\n" in events.text

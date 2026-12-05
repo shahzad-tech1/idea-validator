@@ -6,7 +6,9 @@ from services.agentic.replay import evaluate_replays, load_replay_cases
 def test_replay_evaluation_reports_exact_behavior_and_mismatch() -> None:
     cases = load_replay_cases(Path("tests/eval/replay_cases.json"))
 
-    results = evaluate_replays(cases, lambda payload: [{"event": "score", "value": payload["value"] * 2}])
+    results = evaluate_replays(
+        cases, lambda payload: [{"event": "score", "value": payload["value"] * 2}]
+    )
     assert [result.passed for result in results] == [True, True]
     assert all(result.mismatch_index is None for result in results)
 

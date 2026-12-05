@@ -32,21 +32,30 @@ def audit(data_dir: Path, reviews: Path) -> dict:
                 validate_rows({split: [row]})
                 if row["origin"] in SCORER_ORIGINS:
                     answer = json.loads(row["messages"][-1]["content"])
-                    has_evidence = bool(json.loads(row["messages"][1]["content"]).get("evidence"))
+                    has_evidence = bool(
+                        json.loads(row["messages"][1]["content"]).get("evidence")
+                    )
                     for score in answer["scores"]:
                         score_distribution[str(score["score"])] += 1
                         confidence_distribution[str(score["confidence"])] += 1
-                        counts = dimension_coverage[split].setdefault(score["dimension"], Counter())
+                        counts = dimension_coverage[split].setdefault(
+                            score["dimension"], Counter()
+                        )
                         counts["total"] += 1
                         counts["assessed"] += int(score["confidence"] > 0)
                         counts["abstained"] += int(score["confidence"] == 0)
                         counts["positive_confidence_cited"] += int(
-                            score["confidence"] > 0 and bool(score["evidence_ids"]))
+                            score["confidence"] > 0 and bool(score["evidence_ids"])
+                        )
                         counts["evidence_present_rows"] += int(has_evidence)
             except (ValueError, TypeError, KeyError) as exc:
-                issues.append({"split": split, "example_id": row.get("id"), "error": str(exc)})
+                issues.append(
+                    {"split": split, "example_id": row.get("id"), "error": str(exc)}
+                )
     return {
-        "coverage": coverage, "origins": dict(origins), "mechanical_issues": issues,
+        "coverage": coverage,
+        "origins": dict(origins),
+        "mechanical_issues": issues,
         "split_distributions": split_distributions,
         "dimension_coverage": dimension_coverage,
         "dimension_coverage_definition": "assessed means confidence > 0; abstained means confidence = 0; evidence presence is measured on the input row",
@@ -67,7 +76,9 @@ def main() -> None:
         parser.error("output exists; choose a new file")
     report = audit(args.data_dir, args.reviews)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     if report["mechanical_issues"]:
         raise SystemExit("dataset audit found mechanical issues")
 

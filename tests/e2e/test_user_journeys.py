@@ -35,7 +35,9 @@ def _scores(*, evidence: int = 5, estimated_hours: int = 1000) -> list[Dimension
         ("risk", 4.0),
         ("learning", 4.5),
     ):
-        features = {"estimated_hours": estimated_hours} if dimension == "feasibility" else {}
+        features = (
+            {"estimated_hours": estimated_hours} if dimension == "feasibility" else {}
+        )
         result.append(
             DimensionScore(
                 dimension=dimension,
@@ -89,4 +91,7 @@ def test_what_if_journey_returns_actionable_v2_suggestion() -> None:
     result = compute_verdict(_input(_profile(200), scores), what_if=True)
     assert result.verdict in {VerdictLabel.GO, VerdictLabel.PIVOT, VerdictLabel.NO_GO}
     assert result.what_if_suggestions
-    assert any(suggestion.new_verdict == VerdictLabel.GO for suggestion in result.what_if_suggestions)
+    assert any(
+        suggestion.new_verdict == VerdictLabel.GO
+        for suggestion in result.what_if_suggestions
+    )

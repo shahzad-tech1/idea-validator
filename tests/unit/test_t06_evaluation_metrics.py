@@ -8,29 +8,44 @@ from services.shared.schemas import DIMENSION_NAMES
 
 
 def response(citations=None, assessed=1):
-    return {"scores": [
-        {"dimension": name, "score": 2 if i < assessed else 0,
-         "confidence": 0.5 if i < assessed else 0,
-         "evidence_ids": (citations or []) if i == 0 else [],
-         "reason": "fixture", "rubric_version": "v1"}
-        for i, name in enumerate(DIMENSION_NAMES)
-    ]}
+    return {
+        "scores": [
+            {
+                "dimension": name,
+                "score": 2 if i < assessed else 0,
+                "confidence": 0.5 if i < assessed else 0,
+                "evidence_ids": (citations or []) if i == 0 else [],
+                "reason": "fixture",
+                "rubric_version": "v1",
+            }
+            for i, name in enumerate(DIMENSION_NAMES)
+        ]
+    }
 
 
 def example(key):
-    return {"id": key, "messages": [
-        {"content": json.dumps({"evidence": [{"evidence_id": "real"}]})},
-        {"content": json.dumps(response(["real"]))},
-    ]}
+    return {
+        "id": key,
+        "messages": [
+            {"content": json.dumps({"evidence": [{"evidence_id": "real"}]})},
+            {"content": json.dumps(response(["real"]))},
+        ],
+    }
 
 
 def test_id_percentage_and_cost_include_failed_predictions():
     predictions = [
-        {"id": "a", "response": json.dumps(response(["real", "invented", "real"], 2)), "cost_usd": 0.03},
+        {
+            "id": "a",
+            "response": json.dumps(response(["real", "invented", "real"], 2)),
+            "cost_usd": 0.03,
+        },
         {"id": "b", "response": "not json", "cost_usd": 0.02},
         {"id": "c", "response": json.dumps({"scores": []}), "cost_usd": 0.01},
     ]
-    report = evaluate([example(p["id"]) for p in predictions], predictions, unofficial=True)
+    report = evaluate(
+        [example(p["id"]) for p in predictions], predictions, unofficial=True
+    )
     assert report["real_evidence_id_count"] == 2
     assert report["cited_evidence_id_count"] == 3
     assert report["real_evidence_id_percentage"] == pytest.approx(200 / 3)
@@ -51,7 +66,10 @@ def test_missing_cost_and_empty_denominators_are_not_zero():
     assert report["real_evidence_id_percentage"] == 100
     assert report["cost_per_score_usd"] is None
     prediction["cost_usd"] = 0
-    assert evaluate([example("a")], [prediction], unofficial=True)["cost_per_score_usd"] == 0
+    assert (
+        evaluate([example("a")], [prediction], unofficial=True)["cost_per_score_usd"]
+        == 0
+    )
 
 
 def test_partial_cost_coverage_and_invalid_reference():
@@ -88,7 +106,10 @@ def test_evidence_id_metric_excludes_schema_invalid_prediction():
 
 
 def test_nonstandard_json_constants_are_invalid():
-    prediction = {"id": "a", "response": json.dumps(response(["real"]))[:-1] + ', "extra": NaN}'}
+    prediction = {
+        "id": "a",
+        "response": json.dumps(response(["real"]))[:-1] + ', "extra": NaN}',
+    }
     report = evaluate([example("a")], [prediction], unofficial=True)
     assert report["invalid_json"] == 1
     assert report["valid_json_rate"] == 0
@@ -97,18 +118,32 @@ def test_nonstandard_json_constants_are_invalid():
 def test_missing_citations_counted_with_invalid_reference():
     row = example("a")
     row["messages"][-1]["content"] = "{}"
-    report = evaluate([row], [{"id": "a", "response": json.dumps(response())}], unofficial=True)
+    report = evaluate(
+        [row], [{"id": "a", "response": json.dumps(response())}], unofficial=True
+    )
     assert report["schema_valid"] == 1
     assert report["missing_citations_positive_confidence"] == 1
 
 
 def test_comparison_rejects_old_metric_definition():
-    prediction = {"id": "a", "response": json.dumps(response(["real"])), "cost_usd": 0.1}
+    prediction = {
+        "id": "a",
+        "response": json.dumps(response(["real"])),
+        "cost_usd": 0.1,
+    }
     report = evaluate([example("a")], [prediction], unofficial=True)
-    report.update(examples_sha256="a" * 64, predictions_sha256="b" * 64,
-                  rubric_version="v1", reviews_sha256=None, train_sha256=None, validation_sha256=None)
+    report.update(
+        examples_sha256="a" * 64,
+        predictions_sha256="b" * 64,
+        rubric_version="v1",
+        reviews_sha256=None,
+        train_sha256=None,
+        validation_sha256=None,
+    )
     reports = {name: dict(report) for name in ("base", "finetuned", "hosted")}
     validate_reports(reports)
-    reports["hosted"]["evaluation_config"] = "score-response-v4-assessed-reference-coverage"
+    reports["hosted"]["evaluation_config"] = (
+        "score-response-v4-assessed-reference-coverage"
+    )
     with pytest.raises(ValueError, match="same"):
         validate_reports(reports)

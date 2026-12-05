@@ -4,7 +4,9 @@ from services.m1_gateway.routes import RateLimiter
 from services.m2_backend.services.backend import BackendService
 
 
-@pytest.mark.parametrize("secret", [None, "", "   ", "local-development-only", "changeme", "x" * 31])
+@pytest.mark.parametrize(
+    "secret", [None, "", "   ", "local-development-only", "changeme", "x" * 31]
+)
 def test_production_rejects_missing_or_weak_secret(monkeypatch, secret) -> None:
     monkeypatch.setenv("APP_ENV", " Production ")
     monkeypatch.delenv("API_TOKEN_SECRET", raising=False)

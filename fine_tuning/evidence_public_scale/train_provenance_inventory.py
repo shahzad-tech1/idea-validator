@@ -43,21 +43,35 @@ def inventory(train: Path, manifest: Path, assessment: Path, context: Path) -> d
             decision = decisions.get(row["id"])
             if not decision or row["id"] in seen:
                 raise ValueError(f"missing or duplicate YC gap decision: {row['id']}")
-            expected_content = decision.get("restored_content_sha256", decision.get("original_content_sha256"))
-            if (row["content_sha256"] != expected_content or
-                    evidence.get("url") != decision["company_url"]):
+            expected_content = decision.get(
+                "restored_content_sha256", decision.get("original_content_sha256")
+            )
+            if (
+                row["content_sha256"] != expected_content
+                or evidence.get("url") != decision["company_url"]
+            ):
                 raise ValueError(f"YC gap no longer matches decision: {row['id']}")
             seen.add(row["id"])
-            gaps.append({"example_id": row["id"], "content_sha256": row["content_sha256"],
-                         "evidence_id": evidence["evidence_id"], "url": evidence["url"],
-                         "reason": decision["reason"]})
-    return {"train_sha256": sha(raw), "assessment_sha256": sha(assessment.read_bytes()),
-            "context_assessment_sha256": sha(context.read_bytes()), "scorer_rows": scorer_rows,
-            "evidence_records_by_source": dict(sorted(counts.items())),
-            "unverified_original_yc_listing_evidence": gaps,
-            "limitations": "Source categories do not verify quotes, relevance, truth or labels. "
-            "Gap reasons are prior agent assessments, not human reviews. This reads train only; "
-            "it does not assess semantic or cross-site heldout overlap."}
+            gaps.append(
+                {
+                    "example_id": row["id"],
+                    "content_sha256": row["content_sha256"],
+                    "evidence_id": evidence["evidence_id"],
+                    "url": evidence["url"],
+                    "reason": decision["reason"],
+                }
+            )
+    return {
+        "train_sha256": sha(raw),
+        "assessment_sha256": sha(assessment.read_bytes()),
+        "context_assessment_sha256": sha(context.read_bytes()),
+        "scorer_rows": scorer_rows,
+        "evidence_records_by_source": dict(sorted(counts.items())),
+        "unverified_original_yc_listing_evidence": gaps,
+        "limitations": "Source categories do not verify quotes, relevance, truth or labels. "
+        "Gap reasons are prior agent assessments, not human reviews. This reads train only; "
+        "it does not assess semantic or cross-site heldout overlap.",
+    }
 
 
 def main() -> None:
@@ -66,8 +80,12 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     here = Path(__file__).parent / "yc_alternative"
-    result = inventory(args.data_dir / "train.jsonl", args.data_dir / "manifest.json",
-                       here / "assessment-v3.jsonl", here / "context-assessment-v4.jsonl")
+    result = inventory(
+        args.data_dir / "train.jsonl",
+        args.data_dir / "manifest.json",
+        here / "assessment-v3.jsonl",
+        here / "context-assessment-v4.jsonl",
+    )
     with args.output.open("x", encoding="utf-8", newline="\n") as out:
         json.dump(result, out, indent=2, ensure_ascii=True)
         out.write("\n")

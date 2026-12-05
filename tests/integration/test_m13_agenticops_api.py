@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 def _client() -> TestClient:
     import os
+
     os.environ["M13_TRACE_DB_PATH"] = ":memory:"
     path = Path("services/m13-agenticops/main.py")
     spec = importlib.util.spec_from_file_location("m13_main", path)
@@ -43,10 +44,23 @@ def test_trace_budget_registry_drift_and_dashboard_api() -> None:
     assert dashboard["cache_hit_rate"] == 1.0
     assert "raw" not in str(dashboard)
 
-    budget = client.post("/budget/check", json={"spend_usd": 0.9, "estimated_cost_usd": 0.2, "budget_usd": 1.0}).json()
+    budget = client.post(
+        "/budget/check",
+        json={"spend_usd": 0.9, "estimated_cost_usd": 0.2, "budget_usd": 1.0},
+    ).json()
     assert budget["paused"] is True
-    registered = client.post("/registry/prompts", json={"key": "judge", "version": "v1", "template": "Judge {idea}", "rubric_version": "rubric-v1"})
+    registered = client.post(
+        "/registry/prompts",
+        json={
+            "key": "judge",
+            "version": "v1",
+            "template": "Judge {idea}",
+            "rubric_version": "rubric-v1",
+        },
+    )
     assert registered.status_code == 200
     assert client.get("/registry/prompts").json()["prompts"][0]["key"] == "judge"
-    drift = client.post("/drift", json={"baseline": [{"score": 70}], "current": [{"score": 75}]}).json()
+    drift = client.post(
+        "/drift", json={"baseline": [{"score": 70}], "current": [{"score": 75}]}
+    ).json()
     assert drift["metrics"]["score"]["absolute_delta"] == 5
