@@ -5,6 +5,7 @@ import { loadToken, ApiClient, Profile } from "./client";
 import { ProfileForm } from "./components/ProfileForm";
 import { WorkflowPanel } from "./components/WorkflowPanel";
 import { ComparisonView } from "./components/ComparisonView";
+import { AgenticOpsDashboard } from "./components/AgenticOpsDashboard";
 import "./styles.css";
 
 export function App() {
@@ -29,6 +30,7 @@ export function App() {
 
 function Workspace({ token }: { token: string }) {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [showOps, setShowOps] = useState(false);
   if (!profile) { void new ApiClient(token).request<Profile>("/profile").then(setProfile); return <section className="card"><p className="muted">Loading your profile…</p></section>; }
-  return <section className="workspace"><aside className="card nav-card"><p className="eyebrow">Workspace</p><button className="nav-active">Profile</button><button>Discover</button><button>Validate</button><button>History</button></aside><div className="main-column"><ProfileForm token={token} profile={profile} onSaved={setProfile} /><WorkflowPanel token={token} /><ComparisonView ideas={[]} /></div></section>;
+  return <section className="workspace"><aside className="card nav-card"><p className="eyebrow">Workspace</p><button className={!showOps ? "nav-active" : ""} onClick={() => setShowOps(false)}>Profile</button><button>Discover</button><button>Validate</button><button>History</button><button className={showOps ? "nav-active" : ""} onClick={() => setShowOps(true)}>AgenticOps</button></aside><div className="main-column">{showOps ? <AgenticOpsDashboard token={token} /> : <><ProfileForm token={token} profile={profile} onSaved={setProfile} /><WorkflowPanel token={token} /><ComparisonView ideas={[]} /></>}</div></section>;
 }

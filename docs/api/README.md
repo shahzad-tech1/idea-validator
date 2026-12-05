@@ -74,6 +74,15 @@ TraceRecord contains run_id, step_id, parent_step, agent, kind, tool, input, out
 - Evidence IDs are mandatory for evidence-backed scores; scorers abstain when evidence is unavailable.
 - M11 is deterministic and contains no LLM call path.
 
+## AgenticOps endpoints
+
+M13 exposes `POST /trace`, `GET /runs/{run_id}/trace`,
+`GET /runs/{run_id}/summary`, `POST /budget/check`,
+`POST/GET /registry/prompts`, `POST /drift`, and `GET /dashboard`. The trace
+contract records cost, latency, tokens, retries, cache hits, errors, and
+`rubric_version`; the dashboard returns aggregate metrics without raw prompt
+or tool payloads.
+
 ## T04 gateway behavior
 
 The runnable gateway is `services/m1_gateway/main.py`; it is the public entry

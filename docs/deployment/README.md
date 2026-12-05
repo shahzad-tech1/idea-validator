@@ -48,6 +48,9 @@ kubectl rollout undo deployment/m1-gateway -n idea-validator
 
 The `m5-tool-layer-external-egress` policy is the only public egress policy;
 all other pods are restricted to same-namespace traffic and cluster DNS.
+M13 can be configured with `M13_TRACE_DB_PATH` for durable trace storage. Its
+dashboard and trace endpoints should remain internal or be exposed through an
+authenticated gateway proxy.
 Resource values are initial estimates and must be recalibrated using
 `kubectl top pods -n idea-validator` under representative workload.
 
