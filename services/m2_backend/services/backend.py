@@ -67,4 +67,4 @@ class BackendService:
 
     def start_run(self, user_id: str, workflow_type: Literal["discover", "validate"], request: WorkflowRequest) -> RunResponse:
         run = RunResponse(run_id=str(uuid4()), workflow_type=workflow_type, status="queued", profile_version=self.profile(user_id).profile_version)
-        return self.repository.save_run(run)
+        return self.repository.save_run(run, user_id)

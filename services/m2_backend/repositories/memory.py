@@ -24,6 +24,7 @@ class Account:
 class MemoryRepository:
     accounts: dict[str, Account] = field(default_factory=dict)
     runs: dict[str, RunResponse] = field(default_factory=dict)
+    run_owners: dict[str, str] = field(default_factory=dict)
     events: dict[str, list[dict[str, object]]] = field(default_factory=dict)
 
     def account_by_email(self, email: str) -> Account | None:
@@ -44,10 +45,14 @@ class MemoryRepository:
         self.accounts[user_id].profile = profile
         return profile
 
-    def save_run(self, run: RunResponse) -> RunResponse:
+    def save_run(self, run: RunResponse, user_id: str) -> RunResponse:
         self.runs[run.run_id] = run
+        self.run_owners[run.run_id] = user_id
         self.events[run.run_id] = [{"event": "queued", "run_id": run.run_id, "step_id": 0, "agent": "gateway", "status": run.status, "cost_usd": 0.0, "message": "Run queued"}]
         return run
+
+    def run_owner(self, run_id: str) -> str | None:
+        return self.run_owners.get(run_id)
 
     def event(self, run_id: str, event: dict[str, object]) -> None:
         self.events.setdefault(run_id, []).append(event)

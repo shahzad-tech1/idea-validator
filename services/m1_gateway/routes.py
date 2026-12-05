@@ -105,6 +105,8 @@ def _owned_run(run_id: str, user_id: str) -> RunResponse:
     run = service.repository.runs.get(run_id)
     if not run:
         raise _error("run_not_found", "run does not exist", status.HTTP_404_NOT_FOUND)
+    if service.repository.run_owner(run_id) != user_id:
+        raise _error("run_not_owned", "run does not belong to this user", status.HTTP_403_FORBIDDEN)
     if run.profile_version != service.profile(user_id).profile_version:
         raise _error("run_stale", "run belongs to an older profile version", status.HTTP_409_CONFLICT)
     return run
