@@ -89,6 +89,12 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: pytest -q tests/integration tests/security tests/eval tests/e2e
       - run: python eval/verdict_tuning.py --cases eval/verdict_cases.jsonl
+      - run: python eval/agenticops_eval.py --cases tests/eval/replay_cases.json --output eval/results/agenticops-ci.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: behavior-evaluation-results
+          path: eval/results/*json
+          if-no-files-found: error
 
   retrieval-quality:
     name: CI / retrieval-quality
@@ -160,6 +166,10 @@ jobs:
       - uses: azure/setup-kubectl@v4
         with:
           version: v1.30.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
       - name: Install pinned kubeconform
         run: |
           curl -fsSL -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz

@@ -13,7 +13,7 @@ pipeline {
     }
 
     environment {
-        IMAGE_TAG = "${env.GIT_COMMIT ?: 'workspace'}"
+        IMAGE_TAG = "${env.GIT_COMMIT ?: ''}"
         KUBECONFIG_CREDENTIALS = 'idea-validator-kubeconfig'
     }
 
@@ -21,7 +21,10 @@ pipeline {
         stage('Checkout exact commit') {
             steps {
                 checkout scm
-                script { currentBuild.description = "commit ${env.GIT_COMMIT}" }
+                script {
+                    env.IMAGE_TAG = env.GIT_COMMIT
+                    currentBuild.description = "commit ${env.GIT_COMMIT}"
+                }
             }
         }
 
@@ -34,6 +37,25 @@ pipeline {
                 stage('Retrieval quality') {
                     steps { sh 'python eval/retrieval_gate.py --cases eval/retrieval_cases.jsonl --min-recall-at-k 0.80 --min-citation-rate 0.95' }
                 }
+                stage('Behavior and AgenticOps') {
+                    steps {
+                        sh 'pytest -q tests/integration tests/security tests/eval tests/e2e'
+                        sh 'python eval/agenticops_eval.py --cases tests/eval/replay_cases.json --output eval/results/jenkins-agenticops.json'
+                    }
+                }
+                stage('Manifest invariants') { steps { sh 'pytest -q tests/integration/test_k8s_manifests.py' } }
+                stage('Compose config') { steps { sh 'docker compose -f docker-compose.yml config --quiet' } }
+                stage('Frontend') {
+                    steps {
+                        dir('frontend') {
+                            sh 'npm ci'
+                            sh 'npm run lint'
+                            sh 'npm run typecheck'
+                            sh 'npm test -- --run'
+                            sh 'npm run build'
+                        }
+                    }
+                }
             }
         }
 
@@ -43,7 +65,12 @@ pipeline {
         }
 
         stage('Push images') {
-            when { not { triggeredBy 'TimerTrigger' } }
+            when {
+                allOf {
+                    not { triggeredBy 'TimerTrigger' }
+                    anyOf { branch 'dev'; branch 'main' }
+                }
+            }
             steps {
                 withCredentials([usernamePassword(credentialsId: 'idea-validator-registry', usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_PASSWORD')]) {
                     sh './scripts/ci/push_images.sh "${IMAGE_TAG}"'
@@ -66,7 +93,7 @@ pipeline {
                         }
                     } catch (err) {
                         withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
-                            sh 'kubectl rollout undo deployment/idea-validator || true'
+                            sh './scripts/ci/rollback.sh'
                         }
                         throw err
                     }
@@ -75,12 +102,22 @@ pipeline {
         }
 
         stage('Smoke tests') {
-            when { not { triggeredBy 'TimerTrigger' } }
+            when {
+                allOf {
+                    not { triggeredBy 'TimerTrigger' }
+                    anyOf { branch 'dev'; branch 'main' }
+                }
+            }
             steps { sh './scripts/ci/smoke_test.sh' }
         }
 
         stage('Nightly AgenticOps evaluation') {
-            when { triggeredBy 'TimerTrigger' }
+            when {
+                allOf {
+                    triggeredBy 'TimerTrigger'
+                    anyOf { branch 'dev'; branch 'main' }
+                }
+            }
             steps {
                 sh './scripts/ci/nightly_eval.sh'
                 archiveArtifacts artifacts: 'eval/results/nightly/*.json', fingerprint: true

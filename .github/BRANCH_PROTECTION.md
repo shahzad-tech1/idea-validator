@@ -34,9 +34,25 @@ Go to **Settings -> Branches -> Add branch protection rule** (or Rulesets) for *
     - `CI / retrieval-quality`
     - `CI / docker-build-scan`
     - `CI / manifest-validation`
+    - `CI / integration-security-eval-e2e`
+    - `CI / compose-config`
+    - `CI / frontend`
 - [ ] **Require conversation resolution before merging**
 - [ ] **Do not allow bypassing the above settings** (include administrators if applicable, or ensure neither student pushes directly)
 - [ ] **Block force pushes** and **block branch deletions**
 
 ## 4. Merge Conflict Evidence Exercise (Required for Submission)
 Follow the exact steps in [CONTRIBUTING.md](../CONTRIBUTING.md#L51-L58) to intentionally produce, resolve in the task branch, and screenshot one merge-conflict PR.
+
+## 5. Read-only verification
+
+After an administrator configures the rules, verify both branches without
+printing credentials:
+
+```bash
+GITHUB_REPOSITORY=shahzad-tech1/idea-validator ./scripts/ci/verify_branch_protection.sh
+```
+
+The command fails closed when either branch lacks one approval or any required
+status check. Hosted GitHub/Jenkins runs and screenshots must be captured by a
+repository administrator and are not represented by local test output.
