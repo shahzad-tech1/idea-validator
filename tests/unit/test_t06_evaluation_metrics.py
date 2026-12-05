@@ -71,6 +71,22 @@ def test_partial_cost_coverage_and_invalid_reference():
     assert report["cost_per_score_usd"] is None
 
 
+def test_evidence_id_metric_excludes_schema_invalid_prediction():
+    malformed = response(["real", "invented"])
+    malformed["scores"][-1]["dimension"] = malformed["scores"][0]["dimension"]
+    report = evaluate(
+        [example("a")],
+        [{"id": "a", "response": json.dumps(malformed)}],
+        unofficial=True,
+    )
+
+    assert report["schema_valid"] == 0
+    assert report["real_evidence_id_count"] == 0
+    assert report["cited_evidence_id_count"] == 0
+    assert report["real_evidence_id_percentage"] is None
+    assert report["scored_dimensions"] == 0
+
+
 def test_nonstandard_json_constants_are_invalid():
     prediction = {"id": "a", "response": json.dumps(response(["real"]))[:-1] + ', "extra": NaN}'}
     report = evaluate([example("a")], [prediction], unofficial=True)

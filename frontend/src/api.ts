@@ -1,5 +1,6 @@
 export function apiBaseUrl(): string {
-  return window.__APP_CONFIG__?.M1_API_BASE_URL?.replace(/\/$/, "") ?? "";
+  const value = window.__APP_CONFIG__?.M1_API_BASE_URL ?? "";
+  return value === "__M1_API_BASE_URL__" ? "" : value.replace(/\/$/, "");
 }
 
 export function apiUrl(path: string): string {

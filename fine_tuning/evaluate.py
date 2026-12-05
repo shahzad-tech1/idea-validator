@@ -122,18 +122,18 @@ def evaluate(examples: list[dict], predictions: list[dict], *, unofficial: bool 
             names = [s.dimension for s in parsed.scores]
             if len(names) != 6 or set(names) != set(DIMENSION_NAMES):
                 raise ValueError("prediction must contain six dimensions")
-            scored_dimensions += sum(s.confidence > 0 for s in parsed.scores)
             payload = json.loads(example["messages"][-2]["content"])
             supplied = {e["evidence_id"] for e in payload.get("evidence", [])}
-            for score in parsed.scores:
-                cited_ids += len(score.evidence_ids)
-                real_cited_ids += sum(evidence_id in supplied for evidence_id in score.evidence_ids)
         except (ValidationError, ValueError, KeyError, TypeError):
             missed_invalid += len(assessed)
             for name in assessed:
                 missed_by_dimension[name] += 1
             continue
         schema_valid += 1
+        scored_dimensions += sum(s.confidence > 0 for s in parsed.scores)
+        for score in parsed.scores:
+            cited_ids += len(score.evidence_ids)
+            real_cited_ids += sum(evidence_id in supplied for evidence_id in score.evidence_ids)
         citations_valid += all(set(s.evidence_ids) <= supplied and
                                (s.confidence == 0 or bool(s.evidence_ids)) for s in parsed.scores)
         for score in parsed.scores:

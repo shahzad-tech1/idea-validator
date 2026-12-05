@@ -12,6 +12,25 @@ from fine_tuning.prepare_rubric_source import prepare
 from services.shared.schemas import DIMENSION_NAMES, ScoreRequest, ScoreResponse
 
 
+@pytest.fixture(autouse=True)
+def fake_clock(monkeypatch, tmp_path):
+    class Clock:
+        now = 0.0
+        sleeps = []
+
+        def monotonic(self):
+            return self.now
+
+        def sleep(self, seconds):
+            self.sleeps.append(seconds)
+            self.now += seconds
+
+    clock = Clock()
+    monkeypatch.setattr(labeler, "time", clock)
+    monkeypatch.setattr(labeler, "GLOBAL_PACING_DIR", tmp_path / "global-pacing")
+    return clock
+
+
 @pytest.fixture
 def args(tmp_path):
     row = next(json.loads(line) for line in Path("fine_tuning/data/t06-scorer-300-evidence/train.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(line)["origin"] == "m9_rule_teacher")
@@ -40,6 +59,74 @@ def test_dry_run_no_writes_or_calls(args):
     result = labeler.run(**{**args, "live": False}, provider=lambda *_: pytest.fail("called provider"))
     assert result["requests"] == 6 and result["estimated_token_reservation"] > 0
     assert not args["run_dir"].exists() and not args["output"].exists()
+
+
+def test_pacing_across_batch_and_resume(args, fake_clock):
+    starts = []
+    def timed_provider(payload, endpoint):
+        starts.append(fake_clock.now)
+        fake_clock.now += 12
+        return provider(payload, endpoint)
+
+    labeler.run(**args, provider=timed_provider)
+    assert starts == [90, 192]
+    binding = (args["run_dir"] / "binding.json").read_bytes()
+    labeler.run(**args, provider=timed_provider)
+    assert starts == [90, 192, 294, 396]
+    assert (args["run_dir"] / "binding.json").read_bytes() == binding
+    assert fake_clock.sleeps == [90, 90, 90, 90]
+
+
+def test_no_wait_when_budget_prevents_sending(args, fake_clock):
+    labeler.run(**{**args, "batch_size": 1}, provider=provider)
+    labeler.run(**{**args, "token_budget": 1}, provider=lambda *_: pytest.fail("called provider"))
+    assert fake_clock.sleeps == [90]
+
+
+def test_global_pacing_across_journals_and_concurrent_attempt(args, fake_clock, tmp_path):
+    other = {**args, "run_dir": tmp_path / "other", "output": tmp_path / "other.json", "batch_size": 1}
+    starts = []
+    def first(payload, endpoint):
+        starts.append(fake_clock.now)
+        with pytest.raises(RuntimeError, match="global Groq pacing lock"):
+            labeler.run(**other, provider=lambda *_: pytest.fail("concurrent call"))
+        return provider(payload, endpoint)
+    labeler.run(**{**args, "batch_size": 1}, provider=first)
+    labeler.run(**other, provider=lambda p, e: (starts.append(fake_clock.now), provider(p, e))[1])
+    assert starts == [90, 180]
+
+
+def test_interrupted_global_lock_fails_closed(args, fake_clock):
+    labeler.GLOBAL_PACING_DIR.mkdir()
+    lock = labeler.GLOBAL_PACING_DIR / "request.lock"
+    lock.write_text("interrupted", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="global Groq pacing lock"):
+        labeler.run(**args, provider=lambda *_: pytest.fail("called provider"))
+    assert lock.read_text(encoding="utf-8") == "interrupted"
+    assert not list(args["run_dir"].glob("*.request.json"))
+
+
+def test_interrupted_wait_does_not_reserve(args, fake_clock, monkeypatch):
+    def interrupted(_seconds):
+        raise KeyboardInterrupt()
+    monkeypatch.setattr(fake_clock, "sleep", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        labeler.run(**args, provider=lambda *_: pytest.fail("called provider"))
+    assert not list(args["run_dir"].glob("*.request.json"))
+    assert not (labeler.GLOBAL_PACING_DIR / "request.lock").exists()
+
+
+def test_failure_in_one_journal_paces_another(args, fake_clock, tmp_path):
+    def failed(*_):
+        raise TimeoutError("uncertain")
+    with pytest.raises(TimeoutError):
+        labeler.run(**args, provider=failed)
+    other = {**args, "run_dir": tmp_path / "other", "output": tmp_path / "other.json", "batch_size": 1}
+    starts = []
+    labeler.run(**other, provider=lambda p, e: (starts.append(fake_clock.now), provider(p, e))[1])
+    assert starts == [180]
+    with pytest.raises(RuntimeError, match="uncertain request"):
+        labeler.run(**args, provider=lambda *_: pytest.fail("resent"))
 
 
 def test_gpt_oss_requires_supported_reasoning_before_any_write(args):
@@ -349,6 +436,11 @@ def test_dataset_export_and_training_provenance(args, tmp_path):
     rubric_text = args["rubric"].read_bytes().decode("utf-8")
     rubric_hash = labeler.digest(rubric_text.encode())
     train.validate_hosted_provenance([row], rubric_hash, rubric_text, train.validate_rubric_approval(args["rubric"], args["approval"]))
+    hold = args["run_dir"] / "review-hold.json"
+    hold.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="evidence-review hold"):
+        train.validate_hosted_provenance([row], rubric_hash, rubric_text, train.validate_rubric_approval(args["rubric"], args["approval"]))
+    hold.unlink()
     generation["dimensions"]["risk"]["validation"]["status"] = "failed"
     with pytest.raises(ValueError, match="generation metadata mismatch"):
         train.validate_hosted_provenance([row], rubric_hash, rubric_text, train.validate_rubric_approval(args["rubric"], args["approval"]))
@@ -543,3 +635,147 @@ def test_partial_or_invalid_provider_metadata():
     for bad in ({"usage": {"total_tokens": -1}}, {"usage": {"prompt_tokens": True}}, {"created": "2026-01-01"}):
         with pytest.raises(ValueError, match="invalid provider"):
             labeler._response_metadata(json.dumps(bad).encode())
+
+def test_v2_two_user_check_requires_scoped_report():
+    assert labeler._scope_abstention('demand_pain', 'check_3', 'supported', 'One user reports a problem.') == 'missing_two_independent_reports'
+    assert labeler._scope_abstention('demand_pain', 'check_3', 'supported', 'Two independent users report this problem.') is None
+
+
+def test_evidence_review_hold_blocks_resume_and_export(args, tmp_path):
+    labeler.run(**{**args, 'batch_size': 1}, provider=provider)
+    (args['run_dir'] / 'review-hold.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(ValueError, match='evidence-review hold'):
+        labeler.run(**args, provider=lambda *_: pytest.fail('provider must not be called'))
+    with pytest.raises(ValueError, match='evidence-review hold'):
+        labeler.export_dataset(source_dir=Path('fine_tuning/data/t06-scorer-300-evidence'),
+                               example_id='unused', rubric=args['rubric'], approval=args['approval'],
+                               run_dir=args['run_dir'], output_dir=tmp_path / 'blocked-export')
+
+
+def test_v2_quote_and_scope_abstentions(args):
+    request = ScoreRequest.model_validate_json(args["request_path"].read_text(encoding="utf-8"))
+    evidence = request.evidence[0]
+    checks = {f"check_{i}": {"status": "unknown", "evidence_id": "", "quote": "", "rationale": "Insufficient evidence", "basis": "direct"} for i in range(1, 6)}
+    checks["check_1"] = {"status": "supported", "evidence_id": evidence.evidence_id, "quote": evidence.quote, "rationale": "Direct statement", "basis": "direct"}
+    checks["check_2"] = {**checks["check_1"], "quote": "invented quote"}
+    checks["check_3"] = {**checks["check_1"], "basis": "inference"}
+    checks["check_4"] = {**checks["check_1"], "evidence_id": "outside-request"}
+    item = {"dimension": DIMENSION_NAMES[0], "checks": checks, "reason": "Assessment"}
+    def envelope():
+        return json.dumps({"model": "example-model", "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(item)}}]}).encode()
+    with pytest.raises(ValueError, match="citation or quotation"):
+        labeler._parse(envelope(), request, "example-model", DIMENSION_NAMES[0], check_evidence_v2=True)
+    checks["check_2"] = {"status": "unknown", "evidence_id": "", "quote": "", "rationale": "Insufficient", "basis": "direct"}
+    with pytest.raises(ValueError, match="citation or quotation"):
+        labeler._parse(envelope(), request, "example-model", DIMENSION_NAMES[0], check_evidence_v2=True)
+    checks["check_4"] = {"status": "unknown", "evidence_id": "", "quote": "", "rationale": "Insufficient", "basis": "direct"}
+    changes = []
+    result = labeler._parse(envelope(), request, "example-model", DIMENSION_NAMES[0], check_evidence_v2=True, transformations=changes)
+    assert result["features"] == {"check_1": "supported", "check_2": "unknown", "check_3": "unknown", "check_4": "unknown", "check_5": "unknown"}
+    assert len(changes) == 6 and changes[2]["original"]["basis"] == "inference"
+    assert changes[-1]["reason"] == "replaced_unverified_summary"
+    assert "invented quote" not in result["reason"]
+
+@pytest.mark.parametrize("dimension,check,quote,reason", [
+    ("competition", "check_2", "There are two alternatives", "missing_explicit_scoped_review"),
+    ("competition", "check_3", "No alternative meets all needs", "missing_explicit_scoped_review"),
+    ("competition", "check_4", "No exclusive barrier exists", "missing_explicit_scoped_review"),
+    ("risk", "check_1", "There is no legal concern", "missing_explicit_scoped_review"),
+    ("demand_pain", "check_4", "The creator spent hours developing the product", "missing_user_workaround_spending"),
+])
+def test_v2_scope_rules(dimension, check, quote, reason):
+    assert labeler._scope_abstention(dimension, check, "supported", quote) == reason
+    assert labeler._scope_abstention(dimension, check, "unknown", quote) is None
+
+
+def test_v2_scope_markers_are_necessary_only():
+    assert labeler._scope_abstention("competition", "check_3", "supported", "A scoped review assessed alternatives") is None
+    assert labeler._scope_abstention("risk", "check_2", "supported", "A scoped privacy review found no concern") is None
+    assert labeler._scope_abstention("demand_pain", "check_4", "supported", "Users spent hours on a manual process") is None
+
+
+def test_v2_live_fails_closed_before_call_or_journal(args):
+    with pytest.raises(ValueError, match="verifiable archive proof"):
+        labeler.run(**args, check_evidence_v2=True, provider=lambda *_: pytest.fail("provider called"))
+    assert not args["run_dir"].exists()
+    assert not args["output"].exists()
+
+
+def test_v2_validator_binding_and_archive_fail_closed():
+    request = Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json").read_text(encoding="utf-8")
+    binding = {"check_evidence_v2": True, "validator": labeler._v2_validator_binding(),
+               "archive_proof": labeler._require_v2_archive_proof(request)}
+    labeler._check_v2_binding(binding, request)
+    binding["validator"]["sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="validator binding"):
+        labeler._check_v2_binding(binding, request)
+    with pytest.raises(ValueError, match="validator binding"):
+        labeler._check_v2_binding({"check_evidence_v2": True}, request)
+    labeler._check_v2_binding({}, request)
+
+
+def test_v2_archive_tampering_fails(monkeypatch):
+    request = Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json").read_text(encoding="utf-8")
+    original = Path.read_bytes
+    def altered(path):
+        raw = original(path)
+        return raw + b"tamper" if path.name.startswith("239b357d9af3") else raw
+    monkeypatch.setattr(Path, "read_bytes", altered)
+    with pytest.raises(ValueError, match="archive body hash mismatch"):
+        labeler._require_v2_archive_proof(request)
+
+
+def test_v2_verified_pilot_binding_with_mock_provider(args):
+    args["request_path"] = Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json")
+    def fake(payload, endpoint):
+        dim = payload["response_format"]["json_schema"]["schema"]["properties"]["dimension"]["enum"][0]
+        checks = {f"check_{i}": {"status": "unknown", "evidence_id": "", "quote": "", "rationale": "Insufficient", "basis": "direct"} for i in range(1, 6)}
+        return json.dumps({"model": payload["model"], "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"dimension": dim, "checks": checks, "reason": "Insufficient"})}}]}).encode()
+    result = labeler.run(**{**args, "batch_size": 1}, check_evidence_v2=True, provider=fake)
+    assert result["sent"] == 1
+    binding = json.loads((args["run_dir"] / "binding.json").read_bytes())
+    assert binding["validator"] == labeler._v2_validator_binding()
+    labeler._check_v2_binding(binding, args["request_path"].read_text(encoding="utf-8"))
+
+
+def test_v2_independent_auth_archive_and_hold(args, monkeypatch):
+    request_path = Path("fine_tuning/evidence_pilot_public/openapi-auth-independent.request.json")
+    request = request_path.read_text(encoding="utf-8")
+    proof = labeler._require_v2_archive_proof(request)
+    assert len(proof["body_sha256"]) == 4
+    original = Path.read_bytes
+    def corrupt(path):
+        raw = original(path)
+        return raw + b"changed" if path.name.startswith("e32839af") else raw
+    monkeypatch.setattr(Path, "read_bytes", corrupt)
+    with pytest.raises(ValueError, match="archive body hash mismatch"):
+        labeler._require_v2_archive_proof(request)
+    monkeypatch.setattr(Path, "read_bytes", original)
+    args["run_dir"].mkdir()
+    hold = args["run_dir"] / "review-hold.json"
+    hold.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="evidence-review hold"):
+        labeler.run(**{**args, "request_path": request_path}, check_evidence_v2=True, provider=lambda *_: pytest.fail("called"))
+    assert hold.read_text(encoding="utf-8") == "{}"
+    assert sorted(p.name for p in args["run_dir"].iterdir()) == ["review-hold.json"]
+
+
+def test_v2_export_replay_checks_proof_and_hold(args, tmp_path):
+    source = Path("fine_tuning/evidence_pilot_public/source-openapi-auth-demand-v4")
+    args["request_path"] = Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json")
+    def fake(payload, _):
+        dim = payload["response_format"]["json_schema"]["schema"]["properties"]["dimension"]["enum"][0]
+        checks = {f"check_{i}": {"status": "unknown", "evidence_id": "", "quote": "", "rationale": "Insufficient", "basis": "direct"} for i in range(1, 6)}
+        return json.dumps({"model": payload["model"], "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"dimension": dim, "checks": checks, "reason": "Insufficient"})}}]}).encode()
+    labeler.run(**{**args, "batch_size": 6}, check_evidence_v2=True, provider=fake)
+    output = tmp_path / "v2-export"
+    labeler.export_dataset(source_dir=source, example_id="a93404eb4d8c1b2c265d22dd", rubric=args["rubric"], approval=args["approval"], run_dir=args["run_dir"], output_dir=output)
+    row = next(json.loads(line) for line in (output / "train.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(line)["id"] == "a93404eb4d8c1b2c265d22dd")
+    text = args["rubric"].read_bytes().decode("utf-8")
+    approval = train.validate_rubric_approval(args["rubric"], args["approval"])
+    labeler.validate_dataset_provenance(row, labeler.digest(text.encode()), text, approval)
+    assert sum("check" in entry for entry in row["provenance"]["transformations"]) == 30
+    hold = args["run_dir"] / "review-hold.json"
+    hold.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="evidence-review hold"):
+        labeler.validate_dataset_provenance(row, labeler.digest(text.encode()), text, approval)

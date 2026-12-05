@@ -12,6 +12,11 @@ The browser loads `/config.js` before the application bundle. Set
 same build can therefore be promoted between environments without rebuilding.
 An empty value uses the current origin.
 
+For Vite development, the unexpanded container placeholder also uses the current
+origin. Vite proxies API paths to `http://127.0.0.1:8000` by default. Start the
+gateway separately and set `VITE_GATEWAY_URL` before `npm run dev` to use a
+different gateway, for example `http://127.0.0.1:18765` for an isolated instance.
+
 ## Validation
 
 ```bash

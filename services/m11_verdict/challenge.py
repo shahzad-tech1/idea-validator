@@ -13,6 +13,7 @@ def apply_challenge(
     scores: list[DimensionScore],
     objections: Iterable[dict[str, object]],
     cfg: VerdictConfig | None = None,
+    previous_counts: dict[str, int] | None = None,
 ) -> list[DimensionScore]:
     """Apply only accepted, evidence-backed objections, capped per dimension."""
 
@@ -29,6 +30,8 @@ def apply_challenge(
     for score in adjusted:
         count = penalties.get(score.dimension, 0)
         if count:
-            score.score = max(0.0, score.score - min(config.challenge_max_penalty, config.challenge_score_penalty * count))
+            used = (previous_counts or {}).get(score.dimension, 0) * config.challenge_score_penalty
+            remaining = max(0.0, config.challenge_max_penalty - used)
+            score.score = max(0.0, score.score - min(remaining, config.challenge_score_penalty * count))
             score.confidence = max(0.0, score.confidence - config.challenge_confidence_penalty * count)
     return adjusted

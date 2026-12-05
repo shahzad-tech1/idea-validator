@@ -29,5 +29,6 @@ python eval/retrieval_gate.py \
 
 The committed fixture is explicitly synthetic and exists to validate the
 pipeline contract. It must not be reported as live public-source evidence.
-Production completion still requires archived, provenance-backed snapshots
-from three permitted sources and the project’s 1,500-card evidence count.
+The public metadata snapshot and reproducible card conversion are described in
+`data/kb/README.md`. The original response bodies were not retained; the
+manifest therefore cannot independently establish historical source contents.

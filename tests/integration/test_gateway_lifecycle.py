@@ -111,9 +111,8 @@ def test_workflow_rejects_forged_or_stale_profile(gateway: TestClient) -> None:
     assert run.json()["profile_version"] == 1
 
 
-def test_unimplemented_version_routes_are_explicit_boundaries(gateway: TestClient) -> None:
+def test_version_routes_validate_payloads_and_comparison_ids(gateway: TestClient) -> None:
     headers = _auth(gateway)
-    assert gateway.post("/ideas/example/challenge", headers=headers).status_code == 501
-    assert gateway.post("/ideas/example/whatif", headers=headers).status_code == 501
-    assert gateway.get("/ideas/example/versions", headers=headers).json() == {"idea_id": "example", "versions": []}
-    assert gateway.get("/compare?idea_ids=a,b", headers=headers).json() == {"idea_ids": ["a", "b"], "dimensions": []}
+    assert gateway.post("/ideas/not-a-uuid/challenge", headers=headers).status_code == 422
+    assert gateway.post("/ideas/not-a-uuid/whatif", headers=headers).status_code == 422
+    assert gateway.get("/compare?idea_ids=a,b", headers=headers).status_code == 422

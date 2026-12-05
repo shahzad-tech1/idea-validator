@@ -23,8 +23,11 @@
 | Docker & Kubernetes (M14 infra, T10, T11) | Shahzad Ahmad | Muhammad Ali | `4cff022`, `7d57b7e` | 70% / 30% |
 | AgenticOps (M13, T12) | Muhammad Ali | Shahzad Ahmad | `b0e9024` | 70% / 30% |
 | CI/CD & Jenkins (M14 pipelines, T13) | Muhammad Ali (coord.) / Shared | Shahzad Ahmad | `2e7c995` | 60% / 40% |
-| Documentation & Final Report (T14) | Shared | Shared | TBD | 50% / 50% |
-| Final Integration & Demo (T15) | Shared (Ali lead) | Shared | TBD | 50% / 50% |
+| Documentation & Final Report (T14) | Shared | Shared | `c4e7d7d`, `c80f5c3` | 50% / 50% |
+| Final Integration & Demo (T15) | Shared (Ali lead) | Shared | `2c56f80`, `fab4718`, `28a0a18`, `337f7ab`; PRs [#26](https://github.com/shahzad-tech1/idea-validator/pull/26) and [#29](https://github.com/shahzad-tech1/idea-validator/pull/29) | 50% / 50% |
+
+The matrix records planned roles and estimated splits. The cited commits and PRs
+are references for the team to reconcile with the final release history before signing.
 
 ## Signatures
 - **Muhammad Ali (24i-3158):** ________________________ Date: ____________ *(signature pending)*

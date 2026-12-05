@@ -105,7 +105,6 @@ class TestWorkedExample:
 
     def test_base_case_70_5_go(self):
         scores = self._portfolio_scores()
-        cfg = VerdictConfig()
         weights = {"demand_pain": 15, "competition": 15, "differentiation": 15,
                    "feasibility": 25, "risk": 10, "learning": 20}
         ws = _weighted_score(scores, weights)
@@ -188,6 +187,15 @@ class TestHardGates:
         result = compute_verdict(make_input(scores))
         gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
         assert not gate.passed
+        assert gate.reason == "Risk score is below the minimum threshold; review required"
+
+    def test_low_risk_with_no_evidence_abstains(self):
+        result = compute_verdict(make_input(make_scores(risk=0.8, conf=0, n_evidence=0)))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
+        assert result.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE
+        assert not gate.passed
+        assert "blocker" not in gate.reason.lower()
+        assert result.sensitivity.runs == 0
 
     def test_risk_gate_honors_explicit_blocker(self):
         scores = make_scores(risk=5.0)
@@ -195,6 +203,14 @@ class TestHardGates:
         result = compute_verdict(make_input(scores))
         gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
         assert not gate.passed
+        assert gate.reason == "Legal or safety blocker detected"
+
+    def test_explicit_blocker_is_not_hidden_by_missing_evidence(self):
+        scores = make_scores(conf=0, n_evidence=0)
+        scores[4].features["legal_safety_blocker"] = True
+        result = compute_verdict(make_input(scores))
+        assert result.verdict == VerdictLabel.NO_GO
+        assert result.confidence == 0
 
     def test_duplicate_gate_fail(self):
         scores = make_scores(competition=0.0, differentiation=2.5)
@@ -273,6 +289,11 @@ class TestThresholds:
 # ---------------------------------------------------------------------------
 
 class TestConfidenceAbstention:
+    def test_floor_breach_with_low_confidence_abstains(self):
+        result = compute_verdict(make_input(make_scores(demand=1, conf=0, n_evidence=3)))
+        assert result.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE
+        assert result.sensitivity.runs == 0
+
     def test_low_confidence_insufficient(self):
         # Must pass evidence gate (>=3 evidence) so confidence gate is reached.
         # With conf=0.3 and 3 sources: confidence = 0.7*0.3 + 0.3*min(1,3/5) = 0.21+0.18 = 0.39 < 0.5

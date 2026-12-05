@@ -21,7 +21,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: m1-gateway, namespace: idea-validator}
 spec:
-  # Gateway account/run storage is process-local until the SQL adapter is wired.
+  # Live run streams remain process-local; keep one replica until shared.
   replicas: 1
   selector: {matchLabels: {app.kubernetes.io/name: m1-gateway}}
   template:
@@ -32,7 +32,7 @@ spec:
           image: idea-validator/m1-gateway:dev
           imagePullPolicy: IfNotPresent
           ports: [{name: http, containerPort: 8000}]
-          envFrom: [{configMapRef: {name: platform-config}}, {secretRef: {name: idea-validator-secrets, optional: true}}]
+          envFrom: [{configMapRef: {name: platform-config}}, {secretRef: {name: idea-validator-secrets}}]
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 250m, memory: 256Mi}}
           livenessProbe: {httpGet: {path: /health, port: http}, initialDelaySeconds: 5, periodSeconds: 10}
           readinessProbe: {httpGet: {path: /ready, port: http}, initialDelaySeconds: 3, periodSeconds: 5}

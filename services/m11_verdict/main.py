@@ -1,14 +1,13 @@
 """M11 — Deterministic Verdict Engine (zero LLM calls)."""
-import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import sys
 
-from shared.app_factory import create_app
-from shared.schemas import VerdictInput, VerdictOutput
-try:
-    from .engine import compute_verdict
-except ImportError:  # Supports uvicorn main:app from the service directory.
-    from engine import compute_verdict
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+
+from services.m11_verdict.challenge import apply_challenge
+from services.m11_verdict.engine import compute_verdict
+from services.shared.app_factory import create_app
+from services.shared.schemas import ChallengeEvaluation, VerdictInput, VerdictOutput
 
 app = create_app("M11 Verdict Engine", version="0.1.0")
 
@@ -23,6 +22,15 @@ async def verdict(payload: VerdictInput):
 async def whatif(payload: VerdictInput):
     """Return what-if suggestions for flipping verdict to GO."""
     return compute_verdict(payload, what_if=True)
+
+
+@app.post("/challenge", response_model=VerdictOutput)
+async def challenge(request: ChallengeEvaluation):
+    objection = request.objection
+    scores = apply_challenge(request.payload.scores, [
+        {"dimension": objection.dimension, "evidence_ids": objection.evidence_ids, "accepted": True}
+    ], previous_counts={objection.dimension: request.previous_count})
+    return compute_verdict(request.payload.model_copy(update={"scores": scores}))
 
 
 @app.get("/")

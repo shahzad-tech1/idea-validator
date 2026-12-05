@@ -41,6 +41,18 @@ verify model availability, provider compatibility, account billing, or limits.
 Each invocation sends at most the batch size, counted in dimension requests. The
 token budget applies to all reservations in the journal and uses request bytes
 plus the output limit as a planning proxy, not a provider billing guarantee.
+Live dimension requests from this checkout share `.groq-dimension-pacing/request.lock`
+at the project root. The runner holds this lock while waiting a full 90 seconds
+before every request, including the first, and until the call and its journal
+writes finish. This conservatively spaces calls across journals, restarts and
+legacy journals without relying on wall-clock timestamps. A concurrent attempt
+fails before reserving a request; run it again after the lock is released. A
+leftover global lock after interruption requires investigation of the process
+and its journal before manual recovery. Never remove an active lock. Uncertain
+requests still require reconciliation and are never automatically retried.
+Dry runs and runs that cannot send do not wait. Pacing does not modify journal
+bindings or provenance. Other checkouts, machines, and clients are not coordinated;
+use one shared checkout for all dimension-labeler requests for the account.
 
 Repeat the same command to resume. An interrupted request with a reservation
 and no response has an uncertain outcome; investigate and recover its original
@@ -105,3 +117,30 @@ validates provenance, and the training run records split and review hashes; thes
 checks do not establish that a reviewer inspected that provenance or verify an
 attestation's identity. A human correction is accepted only through the existing
 content-bound review gate; its review record does not itself bind the journal.
+
+The opt-in `--check-evidence-v2` format asks for a status, evidence ID, exact
+quote, rationale and direct/inference basis for each check. The journal binding
+records the version; earlier journal formats retain their legacy replay behavior.
+Invalid citations, non-substring quotes and inferences become unknown. Supported
+competition checks 2?4 and risk checks 1?4 additionally require explicit review
+and scope words in the quote; demand check 4 requires user, workaround and
+spending language. These lexical gates are necessary conditions only: they do
+not verify relevance, scope, or entailment. Human review remains necessary.
+Export provenance records each original check and its resulting status and
+transformation reason, and replay verifies those records. Dry runs make no calls.
+
+V2 live calls and exports support exactly two pinned OpenAPI authentication
+pilot inputs: `openapi-auth-demand-v4.request.json` (SHA-256 prefix `4f18b914`)
+and `openapi-auth-independent.request.json` (SHA-256 prefix `c57ec8ab`).
+The verifier accepts only those exact request bytes. It does not provide archive
+verification for the full 300-example dataset: v2 calls and exports for other
+inputs are blocked, so the current implementation is not ready for labeling
+the full dataset. Supporting additional inputs requires source-specific archive
+verification and tests; no dataset-wide proof is implied. The verifier hashes the archived bodies and checks each quote
+against its specific Hacker News item or README. Other requests fail closed.
+The independent-auth request additionally requires its separately archived
+comment. V2 journals bind the verifier implementation and archive proof; replay
+rechecks both and rejects missing or changed bindings. Existing unbound v2
+journals cannot be exported or replayed as verified. Earlier formats remain
+legacy. A journal review hold also blocks provenance validation. Archive checks
+establish content matching, not source authenticity or semantic support.

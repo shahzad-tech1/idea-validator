@@ -20,7 +20,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git ls-files | grep -E '(^|/)(\.env($|\.)|.*\.(pem|key|p12|safetensors|bin|pt|pth|gguf|ckpt)$)'; then
+          tracked=$(git ls-files)
+          if grep -E '(^|/)(\.env($|\.)|.*\.(pem|key|p12|safetensors|bin|pt|pth|gguf|ckpt)$)' <<< "$tracked" | grep -Fxv '.env.example'; then
             echo 'Forbidden secret or model artifact is tracked.'
             exit 1
           fi
@@ -36,9 +37,9 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r requirements.txt ruff==0.8.4
-      - run: ruff check .
+          cache-dependency-path: requirements-quality.txt
+      - run: python -m pip install -r requirements-quality.txt
+      - run: python -m ruff check .
 
   typecheck:
     name: CI / typecheck
@@ -49,9 +50,11 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r requirements.txt mypy==1.13.0
-      - run: mypy services
+          cache-dependency-path: |
+            requirements.txt
+            requirements-quality.txt
+      - run: python -m pip install -r requirements.txt -r requirements-quality.txt
+      - run: python -m mypy services
 
   unit-tests:
     name: CI / unit-tests
@@ -163,9 +166,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: azure/setup-kubectl@v4
+      - uses: helm/kind-action@v1.12.0
         with:
-          version: v1.30.0
+          cluster_name: manifest-validation
+          node_image: kindest/node:v1.30.0
+          kubectl_version: v1.30.0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -176,18 +181,29 @@ jobs:
           tar -xzf kubeconform.tar.gz kubeconform
           sudo install kubeconform /usr/local/bin/kubeconform
       - name: Require and validate manifests
+        shell: bash
         run: |
+          set -euo pipefail
           shopt -s nullglob
           manifests=(k8s/*.yaml k8s/*.yml)
           test "${#manifests[@]}" -gt 0
-          kubeconform -strict -summary "${manifests[@]}"
-          kubectl apply --dry-run=client --validate=strict -f k8s/
-      - name: Check deployment and NetworkPolicy invariants
-        run: pytest -q tests/integration/test_k8s_manifests.py
+          mkdir -p eval/results
+          {
+            printf 'Commit %s\n' "$GITHUB_SHA"
+            kubectl --context kind-manifest-validation version
+            kubeconform -kubernetes-version 1.30.0 -strict -summary "${manifests[@]}"
+            kubectl --context kind-manifest-validation apply --dry-run=client --validate=strict -f k8s/
+            pytest -q tests/integration/test_k8s_manifests.py
+          } 2>&1 | tee eval/results/manifest-validation.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kubernetes-manifest-validation
+          path: eval/results/manifest-validation.txt
+          if-no-files-found: warn
 
   frontend:
     name: CI / frontend
-    if: ${{ hashFiles('frontend/package.json', 'services/m1-ui/package.json') != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -195,14 +211,12 @@ jobs:
         with:
           node-version: '20'
           cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - name: Run frontend checks
-        shell: bash
+        working-directory: frontend
         run: |
-          set -euo pipefail
-          if test -f frontend/package.json; then dir=frontend; else dir=services/m1-ui; fi
-          cd "$dir"
           npm ci
-          npm run lint --if-present
+          npm run lint
           npm run typecheck
           npm test -- --run
           npm run build
