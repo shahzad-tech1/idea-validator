@@ -18,3 +18,22 @@
   `retrieval:{query_hash}:filters_{filter_hash}:kb_v{kb_version}`
 - **M5 Tool Layer HTTP Cache:**
   Cached external fetches honoring TTL and `robots.txt` rules.
+
+## 3. Local development
+
+Start only the database dependencies:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d
+alembic upgrade head
+```
+
+The defaults are development-only credentials. Set `DATABASE_URL` for another
+PostgreSQL instance; do not commit credentials or production connection URLs.
+To verify the migration is reversible, run `alembic downgrade base` followed by
+`alembic upgrade head` against a disposable database.
+
+`services/m2_backend/cache.py` returns `CacheLookup(value, cache_hit)` for every
+verdict read. Its key is exactly
+`verdict:{idea_hash}:profile_v{profile_version}:rubric_v{rubric_version}`;
+changing either version therefore cannot read a stale verdict.
