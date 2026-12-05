@@ -37,6 +37,8 @@ metadata:
 data:
   APP_ENV: production
   M3_URL: http://m3-orchestrator:8002
+  M10_URL: http://m10-scorer:8010
+  M13_URL: http://m13-agenticops:8013
   LOG_LEVEL: info
   CORS_ALLOW_ORIGINS: http://api.idea-validator.local,http://localhost:3000
   M5_ALLOWED_DOMAINS: ""

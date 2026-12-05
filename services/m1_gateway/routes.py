@@ -12,7 +12,6 @@ from pathlib import Path
 from uuid import UUID
 
 import httpx
-
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -24,8 +23,8 @@ from fastapi import (
 )
 from fastapi.responses import StreamingResponse
 
-from services.m2_backend.services.backend import BackendService, token_secret
 from services.m2_backend.repositories.sql import SqlRepository, VersionConflict
+from services.m2_backend.services.backend import BackendService, token_secret
 from services.shared.schemas import (
     AuthCredentials,
     AuthResponse,
@@ -249,3 +248,19 @@ async def compare(user_id: str = Depends(current_user), idea_ids: str = "") -> d
 @router.get("/metrics")
 async def metrics() -> dict[str, int]:
     return {"registered_users": service.repository.account_count(), "active_runs": len(service.repository.runs)}
+
+
+@router.get("/ops/dashboard")
+async def ops_dashboard(_user_id: str = Depends(current_user)) -> dict[str, object]:
+    """Expose M13's operational dashboard through the public gateway."""
+    url = os.getenv("M13_URL", "http://m13-agenticops:8013").rstrip("/") + "/dashboard"
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            response = await client.get(url)
+            response.raise_for_status()
+            payload = response.json()
+            if not isinstance(payload, dict):
+                raise ValueError("M13 returned a non-object dashboard")
+            return payload
+    except (httpx.HTTPError, ValueError) as exc:
+        raise _error("agenticops_unavailable", "The operational dashboard is unavailable.", 502) from exc

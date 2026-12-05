@@ -46,6 +46,10 @@ def prompt_rubric(text: str) -> str:
 
 def compact_prompt_rubric(text: str) -> str:
     """Send the approved checks and evidence rules; scoring stays in Python."""
+    # Repository text files may be checked out with CRLF on Windows. Normalize
+    # before locating rubric headings so the same approved bytes are parsed
+    # consistently across local and CI environments.
+    text = text.replace("\r\n", "\n")
     sections = text.split("\n## demand_pain", 1)
     if len(sections) != 2:
         return text

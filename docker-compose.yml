@@ -55,6 +55,7 @@ services:
       API_TOKEN_SECRET: ${API_TOKEN_SECRET:-}
       CORS_ALLOW_ORIGINS: http://localhost:3000,http://localhost:5173
       M3_URL: http://m3-orchestrator:8002
+      M13_URL: http://m13-agenticops:8013
     networks: [internal]
 
   m2-backend:
@@ -70,6 +71,8 @@ services:
   m3-orchestrator:
     build: {context: ., dockerfile: docker/m3-orchestrator.Dockerfile}
     depends_on: {m2-backend: {condition: service_healthy}, m11-verdict: {condition: service_healthy}}
+    environment:
+      M10_URL: http://m10-scorer:8010
     networks: [internal]
 
   m4-scouts:
@@ -115,6 +118,13 @@ services:
 
   m10-scorer:
     build: {context: ., dockerfile: docker/m10-scorer.Dockerfile}
+    environment:
+      M10_MODEL_PATH: ${M10_MODEL_PATH:-}
+      M10_ADAPTER_PATH: ${M10_ADAPTER_PATH:-}
+      M10_RUBRIC_PATH: ${M10_RUBRIC_PATH:-}
+      M10_HOSTED_URL: ${M10_HOSTED_URL:-}
+      M10_HOSTED_MODEL: ${M10_HOSTED_MODEL:-}
+      M10_HOSTED_API_KEY: ${M10_HOSTED_API_KEY:-}
     networks: [internal]
 
   m11-verdict:

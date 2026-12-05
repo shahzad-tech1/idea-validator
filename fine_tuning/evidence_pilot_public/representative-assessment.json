@@ -1,0 +1,10 @@
+﻿{
+  "cases": [
+    {
+      "id": "representative-openapi-demand",
+      "dimension": "demand_pain",
+      "request": "representative-gpt-oss-openapi-journal/demand_pain.request.json",
+      "response": "representative-gpt-oss-openapi-journal/demand_pain.response.json"
+    }
+  ]
+}

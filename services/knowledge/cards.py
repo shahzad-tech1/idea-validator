@@ -43,12 +43,24 @@ def card_id(record: RawRecord) -> str:
 
 def chunk_text(text: str, size: int = 400) -> tuple[str, ...]:
     words = normalize(text).split()
-    return tuple(" ".join(words[index:index + size]) for index in range(0, len(words), size)) or ("",)
+    return tuple(
+        " ".join(words[index : index + size]) for index in range(0, len(words), size)
+    ) or ("",)
 
 
 def to_card(record: RawRecord, retrieved_at: datetime | None = None) -> Card:
     retrieved_at = retrieved_at or datetime.now(UTC)
-    return Card(card_id(record), record.source, record.source_id, record.url, record.title.strip(), record.text.strip(), record.published_at, retrieved_at, chunks=chunk_text(record.text))
+    return Card(
+        card_id(record),
+        record.source,
+        record.source_id,
+        record.url,
+        record.title.strip(),
+        record.text.strip(),
+        record.published_at,
+        retrieved_at,
+        chunks=chunk_text(record.text),
+    )
 
 
 @dataclass
@@ -57,7 +69,8 @@ class CardStore:
 
     def upsert(self, record: RawRecord) -> bool:
         card = to_card(record)
-        if card.card_id in self.cards: return False
+        if card.card_id in self.cards:
+            return False
         self.cards[card.card_id] = card
         return True
 

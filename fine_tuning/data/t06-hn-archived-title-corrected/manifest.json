@@ -1,0 +1,21 @@
+{
+  "source_dataset": "fine_tuning/data/t06-public-hn-replacement-v7",
+  "source_split_sha256": {
+    "train": "cb2e02cc556bbe893da9a7be7c5ef995659333dc1e2912f4d08114a234efddd3",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "split_sha256": {
+    "train": "045e1fc4c67c1002b5ab38d237d33bd88439065e7ffc3a6194da53bf9cc21960",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "train_scorer_count": 300,
+  "corrected_hn_titles": 100,
+  "candidates_sha256": "43a573e83d0780abc3a9842f881c70c748f4399e7d4878c42a8e16a5428c88ee",
+  "receipts_sha256": "602c8b74636aa91ac8d607079592fc5d68b8dad7611020fdbf094a1bba6c1c32",
+  "correction_ledger_sha256": "2ddf5f3bf361f183ce5070f5e45529c9715a8484302576b6a25980acfb403233",
+  "builder_sha256": "93c675952ddb3115b6c54c019338eafee7f0a99e3c1bfc7db9a904c2bbfeb947",
+  "source_enrichment_ledger_sha256": "05a4f23b74e10d38beaf0dc7635462a0d90836e64761bbef96452709ba66624b",
+  "label_policy": "Existing zero-confidence rule-scorer abstentions preserved verbatim; no model calls or human reviews."
+}

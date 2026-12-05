@@ -1,6 +1,7 @@
+import pytest
+
 from services.m1_gateway.routes import RateLimiter
 from services.m2_backend.services.backend import BackendService
-import pytest
 
 
 @pytest.mark.parametrize("secret", [None, "", "   ", "local-development-only", "changeme", "x" * 31])

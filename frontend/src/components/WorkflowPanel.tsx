@@ -14,7 +14,9 @@ export type VerdictOutput = {
   hard_gate_results?: { gate: string; passed: boolean; reason?: string | null }[];
   what_would_make_go?: { dimension: string; new_score: number; change: string }[];
 };
-export type EvidenceItem = { evidence_id: string; url: string; source: string; quote: string };
+export type EvidenceItem = {
+  evidence_id: string; card_id?: string; url: string; source: string; quote: string; retrieved_at?: string;
+};
 type WorkflowResult = {
   ideas: { title: string; summary: string; verdict: VerdictOutput }[];
   evidence: EvidenceItem[]; limitations: string[];

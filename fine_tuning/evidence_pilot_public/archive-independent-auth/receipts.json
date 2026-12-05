@@ -1,0 +1,14 @@
+[
+  {
+    "url": "https://hn.algolia.com/api/v1/items/38612627",
+    "retrieved_utc": "2026-12-05T01:40:49+00:00",
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ETag": null,
+      "Last-Modified": null
+    },
+    "sha256": "e32839af5e60f0f7ee8be5ccd755bb8ac4659beb354af5ae31665e0fd2518ffc",
+    "bytes": 507
+  }
+]

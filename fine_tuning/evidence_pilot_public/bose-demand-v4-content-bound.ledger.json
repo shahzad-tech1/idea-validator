@@ -1,0 +1,64 @@
+{
+  "parent_dataset": "fine_tuning/data/t06-public-yc-context-corrected-v4",
+  "example_id": "97f9d81e1e758a7a448b47d8",
+  "receipt": {
+    "comment_results": [
+      {
+        "comment_id": "27034961",
+        "observation_id": "2fc50a861d523afbd4631a2d",
+        "outcome": "matched_normalized_text_and_attribution"
+      },
+      {
+        "comment_id": "27035387",
+        "observation_id": "bdd808899d9511cb34d9d642",
+        "outcome": "matched_normalized_text_and_attribution"
+      },
+      {
+        "comment_id": "27035431",
+        "observation_id": "7234d1310ad3fc5bba6d1790",
+        "outcome": "matched_normalized_text_and_attribution"
+      }
+    ],
+    "kind": "thread",
+    "observation_ids": [
+      "2fc50a861d523afbd4631a2d",
+      "bdd808899d9511cb34d9d642",
+      "7234d1310ad3fc5bba6d1790"
+    ],
+    "outcome": "archived",
+    "raw_bytes": 124462,
+    "raw_sha256": "5cf6c5c918856f1b17e50b7593d8703f00bbf7eed593ee8566d24ce2d3de1cdb",
+    "request_url": "https://hn.algolia.com/api/v1/items/27034904",
+    "response_headers": {
+      "Content-Type": "application/json",
+      "ETag": null,
+      "Last-Modified": null
+    },
+    "retrieved_utc": "2026-12-04T11:57:30+00:00",
+    "status_code": 200,
+    "train_example_id": "97f9d81e1e758a7a448b47d8"
+  },
+  "items": [
+    {
+      "prior_evidence_id": "97f9d81e1e758a7a448b47d8#9662c53d62588894",
+      "evidence_id": "hn-archive-073a75f39be009ca87b1104ec075d1719477aba147ee311b0de0d0ff74f69270",
+      "url": "https://news.ycombinator.com/item?id=27034904",
+      "quote": "Show HN: Control your Bose headphones from your Mac's menubar",
+      "archive_sha256": "5cf6c5c918856f1b17e50b7593d8703f00bbf7eed593ee8566d24ce2d3de1cdb"
+    },
+    {
+      "prior_evidence_id": "hn:2fc50a861d523afbd4631a2d",
+      "evidence_id": "hn-archive-2db8ff14ca9016c7da845303d85808da41fb21c5372943d311103ee7d67077c1",
+      "url": "https://news.ycombinator.com/item?id=27034961",
+      "quote": "I really love my Bose headphones and in the past year I've used them almost exclusively on my Mac. Started running into problems where because I didn't have visibility on the battery level they would die on me during focused work or meetings I know there's some way to get the voice assistant to tell me the battery level but that's not as useful as being able to glance in the top-right hand corner and having to move from my keyboard to press some buttons I can't see on my head is a bit silly? So thanks to this repo ( https://github.com/Denton-L/based-connect ) and the ability to dump Bluetooth logs from Android to Wireshark I was able to figure out how the official Bose app communicates to the headphones not just to get information but also to send commands such as Connecting/Disconnecting paired devices, changing the noise canceling level and media control It wasn't all easy, there's not great support for Bluetooth in the JS world and I wanted it to be cross-platform one day so Swift was off the table but it turns out to use the SPP protocol on Macos you have to go through the IOBluetooth APIs - Thanks to Pyobjc I was able to call the native Objective-C api's from Python and thanks to Pybluez I was able to use an interface that was a complete replica of Python's built-in sockets Would to head some feedback",
+      "archive_sha256": "5cf6c5c918856f1b17e50b7593d8703f00bbf7eed593ee8566d24ce2d3de1cdb"
+    },
+    {
+      "prior_evidence_id": null,
+      "evidence_id": "hn-archive-8917ef1f46be73fcce4bd6b0e9085b1931fb0e6a7d22e00e0f8d4d9aaac36f0a",
+      "url": "https://news.ycombinator.com/item?id=27037658",
+      "quote": "It's neat that it shows the Bose devices' battery level.",
+      "archive_sha256": "5cf6c5c918856f1b17e50b7593d8703f00bbf7eed593ee8566d24ce2d3de1cdb"
+    }
+  ]
+}

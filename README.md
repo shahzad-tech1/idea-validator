@@ -3,7 +3,7 @@
 **CS4032 – Software Construction and Development (FAST-NUCES)**
 **Project:** Idea Generator with Go / No-Go — An interactive multi-agent system, built and deployed end to end.
 
-> **Current Phase:** Implementation branches T02-T13 are prepared; T14 documentation is being assembled. Merge/release and hosted evidence remain pending.
+> **Current Phase:** The feature chain is integrated on `integrate/t06-dev` for PR into `dev`. Local Python/frontend checks pass; Docker/Kubernetes execution and external hosted evidence remain environment-dependent and are reported honestly in the integration reports.
 
 ## Team
 | Student | Roll Number | Primary Focus |

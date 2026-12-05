@@ -102,6 +102,20 @@ def test_execution_delivers_cited_six_dimension_verdict_and_ranks(kind):
     assert Counter(path for path, _ in calls)["/generate"] == (kind == "discover")
 
 
+def test_configured_m10_is_attempted_before_m9_fallback(monkeypatch):
+    monkeypatch.setenv("M10_URL", "http://m10-scorer")
+    hosts = []
+    fallback = downstream_handler([])
+
+    def handler(request):
+        hosts.append(request.url.host)
+        return fallback(request)
+
+    events = collect(handler)
+    assert events[-1]["event"] == "completed"
+    assert hosts == ["m6-knowledge-base", "m10-scorer", "m11-verdict"]
+
+
 @pytest.mark.parametrize("kind", ["discover", "validate"])
 def test_no_evidence_abstains_without_generator_or_scorer(kind):
     calls = []

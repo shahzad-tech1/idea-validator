@@ -1,0 +1,91 @@
+{
+  "baseline_split_sha256": {
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199",
+    "train": "d1de99869ea5585bdefda2e59368fad96765f95b983acfebc6e1fa15b0900a7f",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d"
+  },
+  "cards_by_source": {
+    "github": 500,
+    "hackernews": 500,
+    "yc": 500
+  },
+  "expansion": "retain evidence-present baseline training rows; fill 100 evidence-present scorer rows per source in sha256-card-id order",
+  "input_sha256": {
+    "data/kb/snapshot.jsonl": "b7537a6e01d25dbb833cfdd237fc4c2a05ead7c14e459acf9f9a200bb66afea3",
+    "data/kb/sources.json": "33476f9fc96bb5abbca1d93155b1ba72fc95ec1250d3501e8ec996e25a139c04",
+    "fine_tuning/cases.tsv": "a4abdbc105d5b3c088a4a5db1040c9cdc6647f83a8660edebad878aef5eb34f6"
+  },
+  "provenance": "data/kb/sources.json",
+  "public_evidence": {
+    "additional_hn_observations": 18,
+    "agent_reviewed_observations": 285,
+    "previous_public_evidence": {
+      "hn_archive_summary": {
+        "archived_threads": 100,
+        "comment_outcomes": {
+          "matched_normalized_text_and_attribution": 300
+        },
+        "observations_total": 300,
+        "receipt_count": 102,
+        "split_sha256": {
+          "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199",
+          "train": "44bdeeeac2f144231b11fd4fd9b9c369d488683bc93e4651f497cf5544802739",
+          "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d"
+        },
+        "threads_total": 100
+      },
+      "hn_assessment_sha256": "1055a5fefe46b88f8d081ec4a86d75448c70e116bbbfab3149a4efc15a05e5ef",
+      "hn_receipts_sha256": "602c8b74636aa91ac8d607079592fc5d68b8dad7611020fdbf094a1bba6c1c32",
+      "hn_selected": 15,
+      "readme_selection": {
+        "archive_manifest_sha256": "139c4c42dfcf714e94b1a3fc45f9b0e6d3668a49d2a1ec7ddaeee70af4c0ec2f",
+        "dispositions": {
+          "requires_individual_review": 11,
+          "selected": 84
+        },
+        "matcher_code_sha256": "fff973057934910ba60068caad0dd5f08e2068493ddad1a0aaf5373d840bc3dd",
+        "method": "archived excerpt matching and explicit selection, rule scorer regenerated",
+        "readme_assessment_sha256": "eee64db9c291f8b452a3de4e437f7e191da355f30e6dcaa4acfff49b07fea622",
+        "screened_readmes": 95,
+        "selection_code_sha256": "9cc30c2e0057d24fdfec2c435a55a711706b5999b9297869fa5b741ff368edb4"
+      },
+      "selection_code_sha256": "6719c6856ab91a3f4925f60b49ef361cc9b5cc62ba358e7822e7a528648eccec"
+    },
+    "prior_assessment_sha256": "1055a5fefe46b88f8d081ec4a86d75448c70e116bbbfab3149a4efc15a05e5ef",
+    "review_sha256": "d26585b49f2d8a91888a33f48484cdef74a52146276e1e8580011a6b030bb8bc",
+    "selection_code_sha256": "e9ff67db84bb798a6714456790ea9bceea3d573c485415dbacaec8a2c1ee064d"
+  },
+  "reviews_sha256": null,
+  "rubric_version": "rubric-v1",
+  "seed": "sha256-card-id",
+  "splits": {
+    "test": {
+      "count": 60,
+      "origins": {
+        "m9_rule_teacher": 60
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+    },
+    "train": {
+      "count": 360,
+      "origins": {
+        "curated": 60,
+        "m9_rule_teacher": 300
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "4a63a76606ed53ed7b06edaf98e129340d4e82b70ed1d6b0b34d068f41b4d601"
+    },
+    "validation": {
+      "count": 30,
+      "origins": {
+        "m9_rule_teacher": 30
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d"
+    }
+  }
+}

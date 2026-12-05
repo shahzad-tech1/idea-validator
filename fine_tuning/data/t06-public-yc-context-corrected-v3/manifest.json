@@ -1,0 +1,18 @@
+{
+  "source_dataset": "fine_tuning/data/t06-public-yc-context-corrected-v2",
+  "source_split_sha256": {
+    "train": "dfcc8d01ae2663349b32b130dcbfdb14029c49f490fbfb7969e04607abf527e0",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "split_sha256": {
+    "train": "865d3dea124a66127575506bb960dfd05cc59f4089e1fb6ed3e34ed4e21e4c89",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "archive_sha256": "5a1ec5fec96dfce18524ff6f2b66bbdd481dea349535a1beb05f85af8374a196",
+  "assessment_sha256": "8f180cfbe830af7d455dfc871e63c59a83875b97428bba8bb4eef9230ca98f53",
+  "selected": 54,
+  "excluded": 12,
+  "method": "Manual archived-record passage selection; local rule scores regenerated."
+}

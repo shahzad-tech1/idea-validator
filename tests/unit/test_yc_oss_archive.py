@@ -6,7 +6,6 @@ import pytest
 
 from fine_tuning.yc_oss_archive import ARCHIVE_URL, verify_company_evidence
 
-
 ARCHIVE_DIR = Path("fine_tuning/evidence_public_scale/yc_alternative")
 
 

@@ -1,0 +1,15 @@
+{
+  "source_dataset_sha256": "19686c470347419837f08f42b7888b4f84a4c698e030fb2361950e231c03c80b",
+  "source_split_sha256": {
+    "train": "234939a196ac1ff5da96775c21062c8f34a6fce6e57dd843e9b75ebf83da9fc0",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "example_id": "97f9d81e1e758a7a448b47d8",
+  "journal": "D:\\SCD_Project\\fine_tuning\\evidence_pilot_public\\bose-manifest-pilot-journal",
+  "split_sha256": {
+    "train": "79542817ff02743a079d7cbc01ceafaa3d5cf1c4d0d3d6371b2f6bd8ffb927e5",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  }
+}

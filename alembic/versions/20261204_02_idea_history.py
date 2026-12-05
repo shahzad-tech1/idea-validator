@@ -1,6 +1,7 @@
 """Preserve workflow context and complete immutable verdicts."""
 
 import sqlalchemy as sa
+
 from alembic import op
 
 revision = "20261204_02"

@@ -1,0 +1,19 @@
+[
+  {
+    "url": "https://yc-oss.github.io/robots.txt",
+    "retrieved_utc": "2026-12-04T19:17:03+00:00",
+    "status": 404
+  },
+  {
+    "url": "https://yc-oss.github.io/api/companies/all.json",
+    "retrieved_utc": "2026-12-04T19:17:05+00:00",
+    "status": 200,
+    "sha256": "5a1ec5fec96dfce18524ff6f2b66bbdd481dea349535a1beb05f85af8374a196",
+    "bytes": 11004279,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "ETag": "\"6b12ad14-a7e977\"",
+      "Last-Modified": "Fri, 04 Dec 2026 12:07:48 GMT"
+    }
+  }
+]

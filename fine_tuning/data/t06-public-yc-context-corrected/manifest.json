@@ -1,0 +1,17 @@
+{
+  "source_dataset": "fine_tuning/data/t06-public-hn-context-corrected-final",
+  "source_split_sha256": {
+    "train": "beec3008f9efee3ee28848ef243df4f455a86e1dc2b6cc617056ccc1b6338776",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "split_sha256": {
+    "train": "8f6e285fe235e928b7f4978a479187860ca889df22f1b8a006fe5b81a6e0a0a4",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "records": 34,
+  "archive_sha256": "5a1ec5fec96dfce18524ff6f2b66bbdd481dea349535a1beb05f85af8374a196",
+  "selection_sha256": "821f8f192c254d71ae2a101fc72da84876c19f4be6e07a53e9b4690212411c02",
+  "method": "Selected directory fields replace constructed quotes; local rule scorer regenerated; no human review or external model call."
+}

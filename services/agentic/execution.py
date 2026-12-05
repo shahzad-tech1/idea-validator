@@ -62,6 +62,7 @@ async def execute_workflow(
     # Repeated quote IDs never increase evidence coverage.
     evidence = list({item.evidence_id: item for item in evidence}.values())
     limitations = ["Scores use a conservative evidence rubric; no fine-tuned model was invoked."]
+    m10_url = os.getenv("M10_URL", "").strip()
     if not evidence:
         limitations.append("No relevant KB evidence was retrieved. Add source-linked cards before treating this as a validation.")
     candidates = [{"title": query[:120], "summary": query}]
@@ -79,13 +80,28 @@ async def execute_workflow(
         title, summary = candidate["title"], candidate["summary"]
         if not isinstance(title, str) or not isinstance(summary, str) or not inspect_untrusted_text(summary).supported:
             raise ValueError("Invalid generated idea")
-        yield event("scoring", "M9", f"Scoring {title[:120]}")
+        yield event("scoring", "M10" if m10_url else "M9", f"Scoring {title[:120]}")
         if evidence:
-            scores = ScoreResponse.model_validate(await post(
-                service_url("M9_URL", "http://m9-scorers:8009") + "/score",
-                {"rubric": "evidence-rubric-v1", "idea": {"text": summary, "profile": request.profile.model_dump(mode="json")},
-                 "evidence": [item.model_dump(mode="json") for item in evidence]},
-            )).scores
+            scoring_body = {
+                "rubric": "evidence-rubric-v1",
+                "idea": {"text": summary, "profile": request.profile.model_dump(mode="json")},
+                "evidence": [item.model_dump(mode="json") for item in evidence],
+            }
+            if m10_url:
+                try:
+                    scores = ScoreResponse.model_validate(
+                        await post(m10_url.rstrip("/") + "/score", scoring_body)
+                    ).scores
+                except (httpx.HTTPError, ValueError) as exc:
+                    limitations.append(f"M10 unavailable for {title[:80]!r}; used the M9 fallback ({type(exc).__name__}).")
+                    yield event("scoring_fallback", "M9", "M10 unavailable; using the deterministic scorer fallback")
+                    scores = ScoreResponse.model_validate(await post(
+                        service_url("M9_URL", "http://m9-scorers:8009") + "/score", scoring_body,
+                    )).scores
+            else:
+                scores = ScoreResponse.model_validate(await post(
+                    service_url("M9_URL", "http://m9-scorers:8009") + "/score", scoring_body,
+                )).scores
         else:
             scores = [DimensionScore(dimension=name, score=0, confidence=0, evidence_ids=[],
                                      reason="Abstained: no retrieved evidence", rubric_version="evidence-rubric-v1") for name in DIMENSION_NAMES]

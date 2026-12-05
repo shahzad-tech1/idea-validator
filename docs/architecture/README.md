@@ -7,7 +7,7 @@
 | Status | Meaning | Current examples |
 |---|---|---|
 | Implemented | Runnable locally and covered by tests or validation | M2 schemas/repositories, M11 verdict engine, M13 trace/evaluation primitives, M14 CI configuration |
-| Partial | Contract/scaffolding exists, but a production workflow or gateway proxy is incomplete | M1/M3 trace streaming, Challenge/What-If gateway flows, M5/M9/M10/M12 integrations |
+| Partial | Contract/scaffolding exists, but a production workflow or gateway proxy is incomplete | M1/M3 trace streaming, Challenge/What-If gateway flows, M5/M9/M12 integrations; M10 remains artifact/configuration dependent |
 | Environment-blocked | Configuration exists, but live evidence requires external infrastructure | Docker image build, Kubernetes rollout/rollback, NetworkPolicy enforcement, hosted CI/CD |
 
 > **Status:** Initial baseline from `Semester_Project_Description.pdf` (Sections 3–5).
@@ -86,10 +86,10 @@ Every module runs in its own container on Kubernetes (minimum 6 distinct service
 7. **Validate (M9–M11):** Surviving ideas pass through Validate workflow.
 8. **Result (M1, M13):** Ranked ideas with verdict cards + trace/cost telemetry.
 
-### Validate Workflow (`M1 -> M3 -> M6/M4/M5 -> M9+M10 -> M6/M7 -> M11 -> M8/M12 -> M11 -> M13`)
+### Validate Workflow (`M1 -> M3 -> M6/M4/M5 -> M10 -> M9 fallback -> M11 -> M13`)
 1. **Intake (M1, M3):** Idea + profile; ask clarifying questions only if they can change the verdict.
 2. **Evidence (M6, M4, M5):** Retrieve idea cards; scout on demand via M5 if budget allows.
-3. **Scorers (M9 + M10):** 4 parallel scorers run with distinct rubrics, schemas, and evidence citations (abstain if missing evidence), producing all 6 verdict dimensions:
+3. **Scorers (M10 with M9 fallback):** When `M10_URL` is configured, M3 calls the structured M10 endpoint first; an unavailable or invalid M10 response is recorded and falls back to M9. Both paths enforce the shared schema and evidence-citation checks, and abstain if evidence is missing. The configured path produces all 6 verdict dimensions:
    - Scorer 1: **Demand and pain**
    - Scorer 2: **Competition** + **Differentiation**
    - Scorer 3: **Feasibility** + **Learning and portfolio value** (profile-fit: hours, skills, compute, CV/learning goals)

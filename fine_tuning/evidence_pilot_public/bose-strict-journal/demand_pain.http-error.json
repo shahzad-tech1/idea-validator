@@ -1,0 +1,1 @@
+{"body":"{\"error\":{\"message\":\"Failed to generate JSON. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\",\"failed_generation\":\"{\\\"target_report_search_results\\\":[\"}}\n","elapsed_seconds":0.5780000000013388,"retry_after":null,"status":400}

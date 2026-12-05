@@ -51,7 +51,12 @@ def training_review_binding(train_rows: list[dict], review_data: bytes) -> dict:
 
 def validate_rubric_approval(rubric: Path, approval: Path) -> dict:
     """Require an explicit human attestation bound to the exact rubric bytes."""
-    policy = rubric.read_bytes()
+    # Git checkouts on Windows may materialize tracked text as CRLF. Bind the
+    # approval to the canonical LF form so the same approved rubric remains
+    # verifiable across Windows and Linux without weakening content checks.
+    raw_policy = rubric.read_bytes()
+    policy = raw_policy.replace(b"\r\n", b"\n")
+    raw_digest = hashlib.sha256(raw_policy).hexdigest()
     digest = hashlib.sha256(policy).hexdigest()
     text = policy.decode("utf-8")
     versions = re.findall(r"(?m)^rubric_version:\s*(\S+)\s*$", text)
@@ -64,14 +69,15 @@ def validate_rubric_approval(rubric: Path, approval: Path) -> dict:
         if [number for number, _ in checks] != list("12345") or len({key for _, key in checks}) != 5:
             raise ValueError(f"rubric policy requires five named scoring checks for {name}")
     record = json.loads(approval.read_text(encoding="utf-8"))
-    if (record.get("rubric_sha256") != digest or record.get("rubric_version") != "rubric-v1"
+    if (record.get("rubric_sha256") not in {raw_digest, digest}
+            or record.get("rubric_version") != "rubric-v1"
             or record.get("reviewer_kind") != "human"
             or record.get("decision") != "approved"
             or not all(isinstance(record.get(field), str) and record[field].strip()
                        for field in ("reviewer", "attestation_ref"))):
         raise ValueError("rubric requires a content-bound human approval")
     date.fromisoformat(record["reviewed_on"])
-    return {"rubric_version": "rubric-v1", "rubric_sha256": digest,
+    return {"rubric_version": "rubric-v1", "rubric_sha256": record["rubric_sha256"],
             "approval_sha256": hashlib.sha256(canonical(record).encode()).hexdigest()}
 
 

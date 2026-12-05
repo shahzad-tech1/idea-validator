@@ -1,6 +1,7 @@
 """M4 — Scouts (scheduled & on-demand data collection via M5)."""
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from shared.app_factory import create_app

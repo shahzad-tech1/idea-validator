@@ -1,0 +1,28 @@
+{
+  "evidence": [
+    {
+      "card_id": "3c7e57a09d40c0182eb91285",
+      "evidence_id": "hn:cb008d04daa7ee2e15a73d04",
+      "platform": "hackernews",
+      "quote": "Unfortunately, I have to use Google Analytics and Google Ads at work every day, and these UIs have absolutely terrible performance :( A small part of the problem is drawing the trend charts. So I decided to make uPlot [1] to see what was really possible. [1] https://github.com/leeoniya/uPlot",
+      "retrieved_at": "2026-12-04T12:02:14+00:00",
+      "source": "hackernews_comment",
+      "url": "https://news.ycombinator.com/item?id=23045226"
+    }
+  ],
+  "idea": {
+    "profile": {
+      "hours_per_week": 8,
+      "profile_version": 1,
+      "skills": [
+        "JavaScript",
+        "CSS"
+      ],
+      "team_size": 1,
+      "user_id": "student",
+      "weeks_available": 6
+    },
+    "text": "Prototype an alternative to Plotting 3 years of hourly data in 150ms. Use case: Show HN: Plotting 3 years of hourly data in 150ms"
+  },
+  "rubric": "rubric-v1"
+}

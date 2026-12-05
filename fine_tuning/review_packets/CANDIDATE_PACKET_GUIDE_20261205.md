@@ -1,0 +1,7 @@
+# Candidate review worksheets — 2026-12-05
+
+The [training worksheet](candidate-train-60-20261205.md) selects 60 of 300 scorer training rows; the [test worksheet](candidate-test-20261205.md) includes all 60 scorer test rows. Both were exported from `fine_tuning/data/t06-hn-archived-title-corrected-rubric-source`, using the supplied combined rubric. The manifest binds train SHA-256 `9be1c04f3b6a1895331cc5b8a68c7ee853904cdea50ea365c714bb308ef176e2` and test SHA-256 `3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199`. Verify hashes and approval before review.
+
+All selected rows are `m9_rule_teacher` drafts with abstentions, not hosted-model labels. The balanced training selection uses overlapping observed tags; it does not guarantee representativeness or coverage of score levels. The test split must remain isolated from training and model selection. A packet does not record an acceptance, correction or human attestation.
+
+Use [HUMAN_REVIEW.md](../HUMAN_REVIEW.md) for the exact workflow: inspect source context and complete answers, defer unresolved cases, preserve original data, and record only actual human decisions against the current content hash. Corrections require a new dataset copy and fresh review. The [source audit](../scorer_hn_title_correction/REPORT.md) identifies unresolved provenance limitations and does not validate the labels. These worksheets do not satisfy the hosted-label or human-review requirements by themselves.

@@ -40,7 +40,9 @@ def test_tool_layer_sanitizes_injection_and_preserves_cache_behavior() -> None:
 
 
 def test_tool_layer_enforces_robots_and_rate_limits() -> None:
-    transport = lambda _: (200, "ok")
+    def transport(_url: str) -> tuple[int, str]:
+        return 200, "ok"
+
     blocked = ToolLayer({"example.com"}, robots_allowed=lambda _: False)
     with pytest.raises(PermissionError, match="robots"):
         blocked.fetch("https://example.com/blocked", transport)
