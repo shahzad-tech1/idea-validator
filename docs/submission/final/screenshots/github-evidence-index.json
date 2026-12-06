@@ -38,5 +38,15 @@
     "caption": "Historical failed Actions run at commit 4876f01; not a result for the current continuation.",
     "captured_at": "2026-12-06T01:23:35.926Z",
     "sha256": "3b212f13c3bc7217e92c354d6bf332c43b818a4f82cdcfefa680a4e6a1653a10"
+  },
+  {
+    "file": "15-continuation-ci-fce200b.png",
+    "url": "https://github.com/shahzad-tech1/idea-validator/actions/runs/47594572468",
+    "status": 200,
+    "title": "Complete live retrieval verification and evidence-backed submission package · shahzad-tech1/idea-validator@fce200b · GitHub",
+    "caption": "Actual successful GitHub Actions run 47594572468: all 25 checks passed for continuation commit fce200be4bfffd0d250f4b0b2543cc8207cde0a7. Later documentation-only commits have separate final CI metadata.",
+    "requirement": "M14 / continuation CI",
+    "captured_at": "2026-12-06T01:47:15.174Z",
+    "sha256": "a18aedcf8d90cce706db1d5bc5b7b5f73f74330c16438ee76548559544d72268"
   }
 ]
