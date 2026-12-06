@@ -16,6 +16,9 @@ pipeline {
         KUBECONFIG_CREDENTIALS = 'idea-validator-kubeconfig'
         QUALITY_VENV = "${WORKSPACE}/.venv/jenkins"
         PATH = "${QUALITY_VENV}/bin:${env.PATH}"
+        IMAGE_REGISTRY = "${params.IMAGE_REGISTRY ?: 'host.docker.internal:5000'}"
+        KUBE_NAMESPACE = "${params.KUBE_NAMESPACE ?: 'idea-validator'}"
+        TRIVY_CACHE_DIR = "/var/jenkins_home/.trivy-cache"
     }
 
     stages {
@@ -69,7 +72,7 @@ pipeline {
 
         stage('Build and scan images') {
             when { not { triggeredBy 'TimerTrigger' } }
-            steps { sh './scripts/ci/build_and_scan_images.sh "${IMAGE_TAG}"' }
+            steps { sh 'IMAGE_REGISTRY="$IMAGE_REGISTRY" ./scripts/ci/build_and_scan_images.sh "${IMAGE_TAG}"' }
         }
 
         stage('Push images') {
@@ -81,7 +84,7 @@ pipeline {
             }
             steps {
                 withCredentials([usernamePassword(credentialsId: 'idea-validator-registry', usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_PASSWORD')]) {
-                    sh './scripts/ci/push_images.sh "${IMAGE_TAG}"'
+                    sh 'IMAGE_REGISTRY="$IMAGE_REGISTRY" ./scripts/ci/push_images.sh "${IMAGE_TAG}"'
                 }
             }
         }
@@ -97,12 +100,12 @@ pipeline {
                 script {
                     try {
                         withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
-                            sh './scripts/ci/deploy.sh "${IMAGE_TAG}"'
+                            sh 'IMAGE_REGISTRY="$IMAGE_REGISTRY" KUBE_NAMESPACE="$KUBE_NAMESPACE" ./scripts/ci/deploy.sh "${IMAGE_TAG}"'
                         }
                     } catch (err) {
                         echo 'Deployment failed. Attempting Kubernetes rollback.'
                         withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
-                            sh './scripts/ci/rollback.sh'
+                            sh 'KUBE_NAMESPACE="$KUBE_NAMESPACE" ./scripts/ci/rollback.sh'
                         }
                         throw err
                     }
@@ -117,7 +120,11 @@ pipeline {
                     anyOf { branch 'dev'; branch 'main' }
                 }
             }
-            steps { sh './scripts/ci/smoke_test.sh' }
+            steps {
+                withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
+                    sh 'KUBE_NAMESPACE="$KUBE_NAMESPACE" ./scripts/ci/smoke_test_k8s.sh'
+                }
+            }
         }
 
         stage('Nightly AgenticOps evaluation') {
