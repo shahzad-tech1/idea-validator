@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 import path from 'node:path';
 
 const root = path.resolve('..');
-const artifactRoot = 'D:/SCD_Work/tmp/live-acceptance';
+const artifactRoot = 'D:/SCD_Work/tmp/frontend-design';
 const runId = Date.now();
 const env = {
   M13_TRACE_DB_PATH: artifactRoot + '/traces-' + runId + '.sqlite',
@@ -23,13 +23,14 @@ const env = {
 };
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /(?:acceptance|workflow|restart).spec.ts/,
+  testMatch: /(?:acceptance|workflow|restart|design).spec.ts/,
   outputDir: artifactRoot + '/browser-results',
   reporter: [['list'], ['json', { outputFile: artifactRoot + '/results.json' }]],
   timeout: 120000,
   workers: 1,
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
+    { name: 'tablet', use: { viewport: { width: 820, height: 1180 } } },
     { name: 'mobile', use: { viewport: { width: 375, height: 812 } } },
   ],
   use: {
