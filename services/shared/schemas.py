@@ -209,10 +209,10 @@ class AgentTraceEvent(Contract):
     tool: str | None = None
     input: Any = None
     output: Any = None
-    tokens_in: int = Field(default=0, ge=0)
-    tokens_out: int = Field(default=0, ge=0)
-    cost_usd: float = Field(default=0, ge=0)
-    latency_ms: int = Field(default=0, ge=0)
+    tokens_in: int | None = Field(default=None, ge=0)
+    tokens_out: int | None = Field(default=None, ge=0)
+    cost_usd: float | None = Field(default=None, ge=0)
+    latency_ms: int | None = Field(default=None, ge=0)
     retries: int = Field(default=0, ge=0)
     model: str | None = None
     cache_hit: bool = False

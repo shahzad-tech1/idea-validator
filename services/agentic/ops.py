@@ -111,14 +111,32 @@ class SQLiteTraceStore:
         return [AgentTraceEvent.model_validate(json.loads(row[0])) for row in rows]
 
 
+def usage_reported(event: AgentTraceEvent) -> bool:
+    return not (isinstance(event.output, dict) and event.output.get("usage_basis") in {
+        "no_paid_call_reported; token_and_cost_defaults", "not_reported",
+    })
+
+
+def measured_latencies(events: list[AgentTraceEvent]) -> list[int]:
+    return [event.latency_ms for event in events if event.latency_ms is not None
+            and not (isinstance(event.output, dict) and event.output.get("usage_basis")
+                     == "no_paid_call_reported; token_and_cost_defaults")]
+
+
 def summarize_events(events: list[AgentTraceEvent]) -> dict[str, Any]:
+    usage = [event for event in events if usage_reported(event)]
+    tokens_in = [event.tokens_in for event in usage if event.tokens_in is not None]
+    tokens_out = [event.tokens_out for event in usage if event.tokens_out is not None]
+    costs = [event.cost_usd for event in usage if event.cost_usd is not None]
+    latencies = measured_latencies(events)
     return {
         "events": len(events),
         "steps": len({event.step_id for event in events}),
-        "tokens_in": sum(event.tokens_in for event in events),
-        "tokens_out": sum(event.tokens_out for event in events),
-        "cost_usd": round(sum(event.cost_usd for event in events), 6),
-        "latency_ms": round(mean(event.latency_ms for event in events), 2) if events else 0.0,
+        "tokens_in": sum(tokens_in) if tokens_in else None,
+        "tokens_out": sum(tokens_out) if tokens_out else None,
+        "cost_usd": round(sum(costs), 6) if costs else None,
+        "latency_ms": round(mean(latencies), 2) if latencies else None,
+        "latency_samples": len(latencies),
         "cache_hits": sum(event.cache_hit for event in events),
         "retries": sum(event.retries for event in events),
         "rubric_versions": sorted({event.rubric_version for event in events}),

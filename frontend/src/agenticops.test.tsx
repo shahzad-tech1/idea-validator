@@ -16,7 +16,7 @@ test("AgenticOps dashboard renders runtime metrics and recent runs", async () =>
 });
 
 test("AgenticOps distinguishes missing measurements from zero performance", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ runs: { total: 0, events: 0 }, spend_usd: { total: 0, average_per_run: 0 }, latency_ms: { average: 0, max: 0 }, cache_hit_rate: 0, evaluation: { cases: 0, passed: 0, pass_rate: 0 }, drift: {}, recent_runs: [] }) }));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ runs: { total: 0, events: 0 }, spend_usd: { total: null, average_per_run: null }, latency_ms: { average: null, max: null }, cache_hit_rate: 0, evaluation: { cases: 0, passed: 0, pass_rate: 0 }, drift: {}, recent_runs: [] }) }));
   render(<AgenticOpsDashboard token="token" />);
   expect(await screen.findByText("Not run")).toBeInTheDocument();
   expect(screen.getByText("Not measured")).toBeInTheDocument();

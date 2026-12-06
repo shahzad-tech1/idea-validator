@@ -64,3 +64,26 @@ def test_trace_budget_registry_drift_and_dashboard_api() -> None:
         "/drift", json={"baseline": [{"score": 70}], "current": [{"score": 75}]}
     ).json()
     assert drift["metrics"]["score"]["absolute_delta"] == 5
+
+
+def test_missing_usage_and_latency_are_not_fabricated(tmp_path, monkeypatch):
+    import importlib
+    from services.agentic.ops import SQLiteTraceStore
+
+    module = importlib.import_module("services.m13-agenticops.main")
+    monkeypatch.setattr(module, "store", SQLiteTraceStore(str(tmp_path / "traces.sqlite")))
+    client = TestClient(module.app)
+    base = {"run_id": "observed", "agent": "M3", "kind": "decision"}
+    client.post("/trace", json={**base, "step_id": 1, "output": {"usage_basis": "not_reported"}}).raise_for_status()
+    client.post("/trace", json={**base, "step_id": 3, "latency_ms": 0, "cost_usd": 0, "output": {"usage_basis": "no_paid_call_reported; token_and_cost_defaults"}}).raise_for_status()
+    initial = client.get("/dashboard").json()
+    assert initial["spend_usd"]["total"] is None
+    assert initial["latency_ms"]["average"] is None
+    client.post("/trace", json={**base, "step_id": 2, "latency_ms": 0, "error": "dependency error"}).raise_for_status()
+    result = client.get("/runs/observed/trace").json()
+    assert result["summary"]["latency_ms"] == 0
+    assert result["summary"]["latency_samples"] == 1
+    assert result["summary"]["cost_usd"] is None
+    dashboard = client.get("/dashboard").json()
+    assert dashboard["latency_ms"] == {"average": 0, "max": 0, "samples": 1}
+    assert dashboard["errors"]["events"] == 1
