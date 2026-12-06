@@ -53,3 +53,21 @@ test("challenge submits cited evidence and displays conflict errors", async () =
   const post = fetcher.mock.calls.find(([url]) => String(url).endsWith("/challenge"));
   expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({ base_version: 2, claim: "The market is smaller", evidence_ids: ["e1"] });
 });
+
+test("challenge inserts the excerpt from the selected evidence", async () => {
+  const evidence = [...history.evidence, { evidence_id: "e2", source: "Another source", url: "https://example.org", quote: "A different cited excerpt" }];
+  const fetcher = vi.fn(async (url: string | URL | Request, init?: RequestInit) => init?.method === "POST"
+    ? json({}, 201) : json(String(url).endsWith("/versions") ? { ...history, evidence } : { items: ideas }));
+  vi.stubGlobal("fetch", fetcher);
+  render(<IdeaLibrary token="secret" />);
+  fireEvent.click(await screen.findByRole("button", { name: "First" }));
+  fireEvent.change(await screen.findByLabelText("Change type"), { target: { value: "challenge" } });
+  expect(screen.getByText("Enter an exact excerpt from the selected supporting evidence.")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Supporting evidence"), { target: { value: "e2" } });
+  fireEvent.click(screen.getByRole("button", { name: "Use selected evidence excerpt" }));
+  expect(screen.getByLabelText("Objection")).toHaveValue("A different cited excerpt");
+  fireEvent.click(screen.getByRole("button", { name: "Save Challenge version" }));
+  await waitFor(() => expect(fetcher.mock.calls.some(([url, init]) => String(url).endsWith("/challenge") &&
+    JSON.parse(String(init?.body)).claim === "A different cited excerpt" &&
+    JSON.parse(String(init?.body)).evidence_ids[0] === "e2")).toBe(true));
+});

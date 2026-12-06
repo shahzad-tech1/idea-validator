@@ -118,10 +118,12 @@ function RevisionForm({ token, id, version, verdict, evidence, onSaved }: {
       <label>Hypothetical score (0–5)<input type="number" min="0" max="5" step="any" required value={score}
         onChange={e => setScore(e.target.value)} /></label>
     </> : <>
+      <p>Enter an exact excerpt from the selected supporting evidence.</p>
       <label>Objection<textarea required maxLength={2000} value={claim} onChange={e => setClaim(e.target.value)} /></label>
       {evidence.length ? <label>Supporting evidence<select value={citation} onChange={e => setCitation(e.target.value)}>
         {evidence.map(e => <option key={e.evidence_id} value={e.evidence_id}>{e.source} — {e.quote}</option>)}</select></label>
         : <p>This idea has no saved evidence to cite.</p>}
+      {evidence.length > 0 && <button type="button" onClick={() => setClaim((evidence.find(e => e.evidence_id === citation)?.quote ?? "").trim().slice(0, 2000))}>Use selected evidence excerpt</button>}
     </>}
     {error && <p role="alert">{error}</p>}
     <button disabled={busy || (kind === "challenge" && (!citation || !claim.trim()))}>Save {kind === "whatif" ? "What-If" : "Challenge"} version</button>
