@@ -1,0 +1,10 @@
+[
+  {
+    "file": "14-saved-real-model-response.png",
+    "caption": "Browser view of the saved actual M10 HTTP response, not a live model dashboard. HTTP 200; six abstaining dimensions; measured latency in the response record.",
+    "requirement": "M10",
+    "url": "file:///D:/SCD_Project_PR33/docs/submission/final/live-m10-verification.json",
+    "captured_at": "2026-12-06T01:35:08.650Z",
+    "sha256": "cdf07e4ae431124f517afa87e023bf21061b8fe41ee044e7a5a3139968121f37"
+  }
+]

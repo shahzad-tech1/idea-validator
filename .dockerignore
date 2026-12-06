@@ -14,6 +14,9 @@ __pycache__
 .venv
 venv
 node_modules
+**/node_modules
+**/dist
+**/*.tsbuildinfo
 dist
 build
 .next

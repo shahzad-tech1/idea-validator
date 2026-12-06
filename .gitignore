@@ -16,10 +16,15 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.tsbuildinfo
+frontend/dist/
+eval/results/
 .mypy_cache/
 .ruff_cache/
 htmlcov/
 .coverage
+docs/submission/final/render-inspection/
+**/*.tsbuildinfo
 
 # Node / Frontend
 node_modules/

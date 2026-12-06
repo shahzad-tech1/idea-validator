@@ -1,0 +1,38 @@
+# Local image registry with a login (htpasswd) and TLS.
+# Prepared only: nothing here has been started. See ops/registry/README.md.
+#
+# Required environment (no defaults, so a mistake fails instead of guessing):
+#   REGISTRY_AUTH_DIR     folder made by setup_registry_auth.sh, outside the repo
+#   REGISTRY_DATA_VOLUME  name of the EXISTING registry's data volume, so pushed
+#                         images are kept; the volume is never created here
+name: idea-validator-registry
+
+services:
+  registry:
+    image: registry:2.8.3
+    restart: "no"
+    ports:
+      # Loopback by default. Change only if Minikube cannot reach it (README step 8).
+      - "${REGISTRY_BIND_ADDRESS:-127.0.0.1}:5000:5000"
+    environment:
+      REGISTRY_AUTH: htpasswd
+      REGISTRY_AUTH_HTPASSWD_REALM: idea-validator-registry
+      REGISTRY_AUTH_HTPASSWD_PATH: /auth/htpasswd
+      REGISTRY_HTTP_TLS_CERTIFICATE: /certs/registry.crt
+      REGISTRY_HTTP_TLS_KEY: /certs/registry.key
+      REGISTRY_STORAGE_DELETE_ENABLED: "false"
+    volumes:
+      - registry-data:/var/lib/registry
+      - "${REGISTRY_AUTH_DIR:?set REGISTRY_AUTH_DIR to the setup output folder}/htpasswd:/auth/htpasswd:ro"
+      - "${REGISTRY_AUTH_DIR:?set REGISTRY_AUTH_DIR to the setup output folder}/registry.crt:/certs/registry.crt:ro"
+      - "${REGISTRY_AUTH_DIR:?set REGISTRY_AUTH_DIR to the setup output folder}/registry.key:/certs/registry.key:ro"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  registry-data:
+    external: true
+    name: "${REGISTRY_DATA_VOLUME:?set REGISTRY_DATA_VOLUME to the existing registry data volume}"

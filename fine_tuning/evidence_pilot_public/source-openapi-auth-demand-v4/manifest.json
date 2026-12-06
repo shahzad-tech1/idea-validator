@@ -1,0 +1,16 @@
+{
+  "example_id": "a93404eb4d8c1b2c265d22dd",
+  "source_split_sha256": {
+    "train": "3484869c425e3a79b60c4779c94d26a2ed1981a911f250b544473ec6a17c7561",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "split_sha256": {
+    "train": "b029fec7410cd276cc6d68ae95798a69de2a5715a490ba9e4b1fe2ec901258c7",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "original_request_sha256": "087cd58b6ee0bc131546b8b6b0f1875f12ecd763dbb505b7596c489f618055f4",
+  "evidence_corrections_allowed": true,
+  "request_sha256": "4f18b914f83052dc09464693141f1679594262e5ee7ed28a3bfc8f3b2096bf66"
+}

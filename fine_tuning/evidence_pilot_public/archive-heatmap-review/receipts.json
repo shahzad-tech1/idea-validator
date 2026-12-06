@@ -1,0 +1,44 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/pa7/heatmap.js/master/README.md",
+    "retrieved_utc": "2026-12-05T01:49:59+00:00",
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/plain; charset=utf-8",
+      "ETag": "\"f479ed309f55a26188a10fe9aadbd683a81654fb64ff69f1c0b366e020bc3a77\"",
+      "Last-Modified": null
+    },
+    "sha256": "93bf8e679b518598ee5b9f6a5abb24ce8f3bb0388f966f25a1a1e2ea5b6ee70b",
+    "bytes": 1972
+  },
+  {
+    "url": "https://raw.githubusercontent.com/mourner/simpleheat/gh-pages/README.md",
+    "retrieved_utc": "2026-12-05T01:50:01+00:00",
+    "status": 404,
+    "headers": {}
+  },
+  {
+    "url": "https://raw.githubusercontent.com/vasturiano/heatmap2d/master/README.md",
+    "retrieved_utc": "2026-12-05T01:50:02+00:00",
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/plain; charset=utf-8",
+      "ETag": "\"ba2c77d3cb5082f27bf9d7578b4f43aa54d820d3b519a9a2e1913f8f65597009\"",
+      "Last-Modified": null
+    },
+    "sha256": "5946ad268c92a86fbf7eae05325f8843e99ae2ce5fe38dac4d5955656f386f43",
+    "bytes": 6547
+  },
+  {
+    "url": "https://raw.githubusercontent.com/lucasb-eyer/libheatmap/master/README.md",
+    "retrieved_utc": "2026-12-05T01:50:04+00:00",
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/plain; charset=utf-8",
+      "ETag": "\"34e625ebc039b4aa65c7c3983c98d3442ad9ce333e7e36fab49368d12ec57ba6\"",
+      "Last-Modified": null
+    },
+    "sha256": "d127b33b9ee3eecd4d5de36e39f8d9063965adcdfbfaa919f4ed8638d9889a3c",
+    "bytes": 21868
+  }
+]

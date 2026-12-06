@@ -1,0 +1,9 @@
+# AgenticOps local observability improvements
+
+M3 records monotonic elapsed intervals between workflow state events. Each interval is carried on the next trace record, with `output.latency_for_step` identifying the preceding step. It measures work after the preceding event was yielded until the next event, including retries and local processing; it excludes trace delivery and client backpressure. It is not end-to-end latency or necessarily a single HTTP call. The initial event has no interval. Millisecond rounding can produce a legitimate zero.
+
+M3 records sanitized terminal exception types and marks the M10 scoring fallback as an error event even when the workflow completes. Error counts are event counts, not failed-run rates. Trace delivery remains best effort, with a 0.5-second deadline per event, so an M13 outage can leave traces incomplete and add latency. No exception messages, input text, or result content are sent to M13.
+
+Token, cost and latency fields are nullable when unreported. Summaries and dashboard averages use only reported values; state events from the older forwarder marked with `no_paid_call_reported; token_and_cost_defaults` are excluded from usage and timing aggregates. Reported spend can be partial, and an unmarked historical zero cannot be distinguished from a measured zero. Cache metrics still use the legacy boolean contract and should not be interpreted as measured cache coverage for state-only traces. Evaluations remain separately reported. No provider usage or production performance claims are inferred.
+
+Validation uses a local mocked workflow with an actual 40 ms asynchronous delay (asserted at least 35 ms), local SQLite/API tests for missing and zero values, forwarding outage tests, workflow/contract tests, and frontend tests. These are controlled checks, not production latency or error-rate benchmarks. No cluster or paid provider is used.

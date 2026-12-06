@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -74,7 +74,7 @@ def test_evidence_dimension_and_trace_round_trip() -> None:
         quote="Export is slow",
         source="hackernews",
         url="https://example.test/card",
-        retrieved_at=datetime.now(timezone.utc),
+        retrieved_at=datetime.now(UTC),
     )
     event = TraceRecord(
         run_id="run_90",
@@ -142,8 +142,9 @@ def test_contracts_reject_unknown_fields_and_invalid_dimensions() -> None:
 
 
 def test_verdict_rules_yaml_matches_shared_config(monkeypatch, tmp_path) -> None:
-    from services.m11_verdict import config as verdict_config
     from pathlib import Path
+
+    from services.m11_verdict import config as verdict_config
 
     config_path = Path(__file__).parents[2] / "config" / "verdict_rules.yaml"
     monkeypatch.setenv("VERDICT_CONFIG_PATH", str(config_path))
@@ -184,4 +185,3 @@ def test_all_application_skeletons_use_shared_probe_factory() -> None:
         source = service_main.read_text(encoding="utf-8")
         assert "create_app" in source, service_main
         assert "/health" in source or "shared.app_factory" in source, service_main
-

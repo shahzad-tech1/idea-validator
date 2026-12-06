@@ -1,0 +1,173 @@
+{
+  "split": "train",
+  "source_dataset_sha256": "9c17a84d5f0a474cced94713396057b612168b5538abafde3dc84fbf522edefd",
+  "model_version": "qwen/qwen3.8-27b",
+  "targets": 10,
+  "counts": {
+    "responses": 1,
+    "uncertain": 0,
+    "not_requested": 9
+  },
+  "validity": {
+    "envelope_json_valid": {
+      "valid": 1,
+      "invalid": 0,
+      "not_checked": 0
+    },
+    "answer_json_valid": {
+      "valid": 1,
+      "invalid": 0,
+      "not_checked": 0
+    },
+    "schema_valid": {
+      "valid": 1,
+      "invalid": 0,
+      "not_checked": 0
+    },
+    "labeler_valid": {
+      "valid": 0,
+      "invalid": 1,
+      "not_checked": 0
+    }
+  },
+  "grounding_findings": {
+    "unknown_evidence_ids": 0,
+    "positive_confidence_without_citations": 0,
+    "zero_confidence_inconsistent": 0
+  },
+  "usage": {
+    "prompt_tokens": {
+      "recorded_responses": 1,
+      "sum": 2118
+    },
+    "completion_tokens": {
+      "recorded_responses": 1,
+      "sum": 486
+    },
+    "total_tokens": {
+      "recorded_responses": 1,
+      "sum": 2604
+    }
+  },
+  "recorded_costs": [],
+  "confidence": {
+    "count": 6,
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "distribution": {
+      "0.0": 6
+    },
+    "outside_proposed_tiers": 0
+  },
+  "diversity": {
+    "distinct_answers": 1,
+    "distinct_score_vectors": 1
+  },
+  "dimensions": {
+    "competition": {
+      "abstentions": 1,
+      "score:0": 1,
+      "scores": 1
+    },
+    "demand_pain": {
+      "abstentions": 1,
+      "score:0": 1,
+      "scores": 1
+    },
+    "differentiation": {
+      "abstentions": 1,
+      "score:0": 1,
+      "scores": 1
+    },
+    "feasibility": {
+      "abstentions": 1,
+      "score:0": 1,
+      "scores": 1
+    },
+    "learning": {
+      "abstentions": 1,
+      "score:0": 1,
+      "scores": 1
+    },
+    "risk": {
+      "abstentions": 1,
+      "score:0": 1,
+      "scores": 1
+    }
+  },
+  "evidence_sources": {
+    "github": 1
+  },
+  "items": [
+    {
+      "index": 0,
+      "example_id": "e6ab602318dcb5e7ecac69b1",
+      "status": "response_recorded",
+      "response_file": "000000.response.json",
+      "response_sha256": "e9d5bec4d44df4b482bb7a1d861fb8620e9048dc3f14542ee93f210895caccc7",
+      "envelope_json_valid": true,
+      "answer_json_valid": true,
+      "schema_valid": true,
+      "labeler_valid": false,
+      "issues": [
+        "labeler validation failed: each dimension must report five valid check statuses"
+      ],
+      "grounding": {
+        "unknown_evidence_ids": [],
+        "positive_confidence_without_citations": 0,
+        "zero_confidence_inconsistent": 0
+      }
+    },
+    {
+      "index": 1,
+      "example_id": "0cae95b65afb6a41bcbc97da",
+      "status": "not_requested"
+    },
+    {
+      "index": 2,
+      "example_id": "a93404eb4d8c1b2c265d22dd",
+      "status": "not_requested"
+    },
+    {
+      "index": 3,
+      "example_id": "cda53ea43e7880b9cc0caf06",
+      "status": "not_requested"
+    },
+    {
+      "index": 4,
+      "example_id": "d62f8ce7d4e4128449f118f3",
+      "status": "not_requested"
+    },
+    {
+      "index": 5,
+      "example_id": "f91e9ff51b07c24a1a08c828",
+      "status": "not_requested"
+    },
+    {
+      "index": 6,
+      "example_id": "c5e893d8f469ebd7e3bad8af",
+      "status": "not_requested"
+    },
+    {
+      "index": 7,
+      "example_id": "e14871af81b18377872924d1",
+      "status": "not_requested"
+    },
+    {
+      "index": 8,
+      "example_id": "9338b43780b8d68ef983a05e",
+      "status": "not_requested"
+    },
+    {
+      "index": 9,
+      "example_id": "909a844133fc2ff934dc5311",
+      "status": "not_requested"
+    }
+  ],
+  "limitations": [
+    "Citation membership is mechanical and does not establish semantic support or review.",
+    "Confidence tiers and citation checks do not verify assessed-check counts or semantic support.",
+    "Usage and costs include only recorded response fields; missing data and uncertain requests are not zero."
+  ]
+}

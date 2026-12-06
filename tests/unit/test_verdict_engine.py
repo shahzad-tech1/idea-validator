@@ -10,17 +10,22 @@ Covers all requirements from testing-rules.md:
 - What-if v2 solver
 - Section 5.4 exact worked example
 """
+
 from __future__ import annotations
 
-import sys
 import os
-import pytest
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from uuid import uuid4
-from services.m11_verdict.engine import compute_verdict, _weighted_score, _confidence  # noqa: F401
+
 from services.m11_verdict.config import VerdictConfig, get_config  # noqa: F401
+from services.m11_verdict.engine import (
+    _perturb_weights,
+    _weighted_score,
+    compute_verdict,
+)
 from services.shared.schemas import (
     DimensionScore,
     GoalPreset,
@@ -29,10 +34,10 @@ from services.shared.schemas import (
     VerdictLabel,
 )
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 def make_profile(goal: GoalPreset = GoalPreset.PORTFOLIO) -> StudentProfile:
     return StudentProfile(
@@ -59,16 +64,60 @@ def make_scores(
 ) -> list[DimensionScore]:
     evidence = [f"card_{i}" for i in range(n_evidence)]
     return [
-        DimensionScore(dimension="demand_pain", score=demand, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
-        DimensionScore(dimension="competition", score=competition, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
-        DimensionScore(dimension="differentiation", score=differentiation, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
-        DimensionScore(dimension="feasibility", score=feasibility, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
-        DimensionScore(dimension="risk", score=risk, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
-        DimensionScore(dimension="learning", score=learning, confidence=conf, evidence_ids=evidence, rubric_version="v1", reason="test"),
+        DimensionScore(
+            dimension="demand_pain",
+            score=demand,
+            confidence=conf,
+            evidence_ids=evidence,
+            rubric_version="v1",
+            reason="test",
+        ),
+        DimensionScore(
+            dimension="competition",
+            score=competition,
+            confidence=conf,
+            evidence_ids=evidence,
+            rubric_version="v1",
+            reason="test",
+        ),
+        DimensionScore(
+            dimension="differentiation",
+            score=differentiation,
+            confidence=conf,
+            evidence_ids=evidence,
+            rubric_version="v1",
+            reason="test",
+        ),
+        DimensionScore(
+            dimension="feasibility",
+            score=feasibility,
+            confidence=conf,
+            evidence_ids=evidence,
+            rubric_version="v1",
+            reason="test",
+        ),
+        DimensionScore(
+            dimension="risk",
+            score=risk,
+            confidence=conf,
+            evidence_ids=evidence,
+            rubric_version="v1",
+            reason="test",
+        ),
+        DimensionScore(
+            dimension="learning",
+            score=learning,
+            confidence=conf,
+            evidence_ids=evidence,
+            rubric_version="v1",
+            reason="test",
+        ),
     ]
 
 
-def make_input(scores: list[DimensionScore], goal: GoalPreset = GoalPreset.PORTFOLIO) -> VerdictInput:
+def make_input(
+    scores: list[DimensionScore], goal: GoalPreset = GoalPreset.PORTFOLIO
+) -> VerdictInput:
     return VerdictInput(
         idea_id="idea-test",
         profile=make_profile(goal),
@@ -82,6 +131,7 @@ def make_input(scores: list[DimensionScore], goal: GoalPreset = GoalPreset.PORTF
 # Section 5.4 Worked Example
 # ---------------------------------------------------------------------------
 
+
 class TestWorkedExample:
     """
     Portfolio weights: Demand=15, Competition=15, Differentiation=15, Feasibility=25, Risk=10, Learning=20
@@ -93,16 +143,26 @@ class TestWorkedExample:
 
     def _portfolio_scores(self, competition: float = 2.0) -> list[DimensionScore]:
         return make_scores(
-            demand=3.5, competition=competition, differentiation=3.0,
-            feasibility=4.0, risk=3.5, learning=4.5,
-            conf=0.9, n_evidence=5,
+            demand=3.5,
+            competition=competition,
+            differentiation=3.0,
+            feasibility=4.0,
+            risk=3.5,
+            learning=4.5,
+            conf=0.9,
+            n_evidence=5,
         )
 
     def test_base_case_70_5_go(self):
         scores = self._portfolio_scores()
-        cfg = VerdictConfig()
-        weights = {"demand_pain": 15, "competition": 15, "differentiation": 15,
-                   "feasibility": 25, "risk": 10, "learning": 20}
+        weights = {
+            "demand_pain": 15,
+            "competition": 15,
+            "differentiation": 15,
+            "feasibility": 25,
+            "risk": 10,
+            "learning": 20,
+        }
         ws = _weighted_score(scores, weights)
         assert abs(ws - 70.5) < 0.1, f"Expected ~70.5, got {ws}"
 
@@ -124,6 +184,19 @@ class TestWorkedExample:
         assert result.verdict == VerdictLabel.GO
         assert result.borderline is True  # sensitivity analysis finds flip
 
+    def test_minus20_feasibility_weight_scores_69_9(self):
+        scores = self._portfolio_scores()
+        weights = {
+            "demand_pain": 15,
+            "competition": 15,
+            "differentiation": 15,
+            "feasibility": 25,
+            "risk": 10,
+            "learning": 20,
+        }
+        adjusted = _perturb_weights(weights, "feasibility", -0.20)
+        assert round(_weighted_score(scores, adjusted), 1) == 69.9
+
     def test_competition_3_0_stable_go(self):
         """Competition 2.0 -> 3.0 should give ~73.5, stable GO (no BORDERLINE)."""
         scores = self._portfolio_scores(competition=3.0)
@@ -136,6 +209,7 @@ class TestWorkedExample:
 # ---------------------------------------------------------------------------
 # Hard Gate Tests
 # ---------------------------------------------------------------------------
+
 
 class TestHardGates:
     def test_evidence_gate_fail(self):
@@ -157,11 +231,47 @@ class TestHardGates:
         gate = next(g for g in result.hard_gate_results if g.gate == "Feasibility")
         assert not gate.passed
 
+    def test_feasibility_gate_uses_explicit_hours(self):
+        scores = make_scores(feasibility=5.0)
+        scores[3].features["estimated_hours"] = 241
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Feasibility")
+        assert not gate.passed
+        assert "241h" in (gate.reason or "")
+
     def test_risk_gate_fail(self):
         scores = make_scores(risk=0.0)
         result = compute_verdict(make_input(scores))
         gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
         assert not gate.passed
+        assert (
+            gate.reason == "Risk score is below the minimum threshold; review required"
+        )
+
+    def test_low_risk_with_no_evidence_abstains(self):
+        result = compute_verdict(
+            make_input(make_scores(risk=0.8, conf=0, n_evidence=0))
+        )
+        gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
+        assert result.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE
+        assert not gate.passed
+        assert "blocker" not in gate.reason.lower()
+        assert result.sensitivity.runs == 0
+
+    def test_risk_gate_honors_explicit_blocker(self):
+        scores = make_scores(risk=5.0)
+        scores[4].features["legal_safety_blocker"] = True
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Risk")
+        assert not gate.passed
+        assert gate.reason == "Legal or safety blocker detected"
+
+    def test_explicit_blocker_is_not_hidden_by_missing_evidence(self):
+        scores = make_scores(conf=0, n_evidence=0)
+        scores[4].features["legal_safety_blocker"] = True
+        result = compute_verdict(make_input(scores))
+        assert result.verdict == VerdictLabel.NO_GO
+        assert result.confidence == 0
 
     def test_duplicate_gate_fail(self):
         scores = make_scores(competition=0.0, differentiation=2.5)
@@ -175,10 +285,18 @@ class TestHardGates:
         gate = next(g for g in gate_result.hard_gate_results if g.gate == "Duplicate")
         assert gate.passed
 
+    def test_duplicate_gate_requires_differentiation_for_explicit_duplicate(self):
+        scores = make_scores(competition=5.0, differentiation=2.9)
+        scores[1].features["duplicate_product"] = True
+        result = compute_verdict(make_input(scores))
+        gate = next(g for g in result.hard_gate_results if g.gate == "Duplicate")
+        assert not gate.passed
+
 
 # ---------------------------------------------------------------------------
 # Threshold Boundary Tests
 # ---------------------------------------------------------------------------
+
 
 class TestThresholds:
     def _scores_with_ws(self, target_ws: float) -> list[DimensionScore]:
@@ -186,9 +304,14 @@ class TestThresholds:
         # Portfolio weights sum to 100; score = target_ws * 5 / 100 average
         avg = target_ws * 5 / 100
         return make_scores(
-            demand=avg, competition=avg, differentiation=avg,
-            feasibility=avg, risk=avg, learning=avg,
-            conf=0.9, n_evidence=5,
+            demand=avg,
+            competition=avg,
+            differentiation=avg,
+            feasibility=avg,
+            risk=avg,
+            learning=avg,
+            conf=0.9,
+            n_evidence=5,
         )
 
     def test_above_t_go(self):
@@ -232,7 +355,15 @@ class TestThresholds:
 # Confidence Abstention
 # ---------------------------------------------------------------------------
 
+
 class TestConfidenceAbstention:
+    def test_floor_breach_with_low_confidence_abstains(self):
+        result = compute_verdict(
+            make_input(make_scores(demand=1, conf=0, n_evidence=3))
+        )
+        assert result.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE
+        assert result.sensitivity.runs == 0
+
     def test_low_confidence_insufficient(self):
         # Must pass evidence gate (>=3 evidence) so confidence gate is reached.
         # With conf=0.3 and 3 sources: confidence = 0.7*0.3 + 0.3*min(1,3/5) = 0.21+0.18 = 0.39 < 0.5
@@ -258,6 +389,7 @@ class TestConfidenceAbstention:
 # Challenge Penalty
 # ---------------------------------------------------------------------------
 
+
 class TestChallengePenalty:
     def _apply_challenge(
         self,
@@ -267,6 +399,7 @@ class TestChallengePenalty:
     ) -> list[DimensionScore]:
         """Simulate accepted Skeptic objections lowering score and confidence."""
         from copy import deepcopy
+
         cfg = VerdictConfig()
         modified = deepcopy(scores)
         for s in modified:
@@ -299,6 +432,7 @@ class TestChallengePenalty:
         scores = make_scores(n_evidence=5, conf=0.9)
         # No change applied — scores remain identical
         from copy import deepcopy
+
         unchanged = deepcopy(scores)
         for a, b in zip(scores, unchanged):
             assert a.score == b.score
@@ -308,13 +442,19 @@ class TestChallengePenalty:
 # Sensitivity / BORDERLINE
 # ---------------------------------------------------------------------------
 
+
 class TestSensitivity:
     def test_stable_go_not_borderline(self):
         """High-confidence GO far above threshold is not BORDERLINE."""
         scores = make_scores(
-            demand=4.5, competition=4.0, differentiation=4.0,
-            feasibility=5.0, risk=4.5, learning=5.0,
-            conf=0.95, n_evidence=10,
+            demand=4.5,
+            competition=4.0,
+            differentiation=4.0,
+            feasibility=5.0,
+            risk=4.5,
+            learning=5.0,
+            conf=0.95,
+            n_evidence=10,
         )
         result = compute_verdict(make_input(scores))
         assert result.verdict == VerdictLabel.GO
@@ -323,9 +463,14 @@ class TestSensitivity:
     def test_marginal_go_borderline(self):
         """GO very close to t_go should be BORDERLINE."""
         scores = make_scores(
-            demand=3.5, competition=2.0, differentiation=3.0,
-            feasibility=4.0, risk=3.5, learning=4.5,
-            conf=0.9, n_evidence=5,
+            demand=3.5,
+            competition=2.0,
+            differentiation=3.0,
+            feasibility=4.0,
+            risk=3.5,
+            learning=4.5,
+            conf=0.9,
+            n_evidence=5,
         )
         result = compute_verdict(make_input(scores))
         # Score ~70.5 — small weight perturbation should flip
@@ -343,12 +488,18 @@ class TestSensitivity:
 # What-If Solver
 # ---------------------------------------------------------------------------
 
+
 class TestWhatIfSolver:
     def test_pivot_has_suggestions(self):
         scores = make_scores(
-            demand=2.5, competition=2.5, differentiation=2.5,
-            feasibility=2.5, risk=2.5, learning=2.5,
-            conf=0.8, n_evidence=5,
+            demand=2.5,
+            competition=2.5,
+            differentiation=2.5,
+            feasibility=2.5,
+            risk=2.5,
+            learning=2.5,
+            conf=0.8,
+            n_evidence=5,
         )
         result = compute_verdict(make_input(scores), what_if=True)
         assert result.verdict == VerdictLabel.PIVOT
@@ -356,9 +507,14 @@ class TestWhatIfSolver:
 
     def test_go_no_suggestions(self):
         scores = make_scores(
-            demand=4.0, competition=4.0, differentiation=4.0,
-            feasibility=4.5, risk=4.0, learning=5.0,
-            conf=0.95, n_evidence=10,
+            demand=4.0,
+            competition=4.0,
+            differentiation=4.0,
+            feasibility=4.5,
+            risk=4.0,
+            learning=5.0,
+            conf=0.95,
+            n_evidence=10,
         )
         result = compute_verdict(make_input(scores), what_if=True)
         assert result.verdict == VerdictLabel.GO
@@ -367,10 +523,16 @@ class TestWhatIfSolver:
     def test_suggestion_target_flips_to_go(self):
         """Applying the top what-if suggestion should yield GO."""
         from copy import deepcopy
+
         scores = make_scores(
-            demand=2.5, competition=2.5, differentiation=2.5,
-            feasibility=2.5, risk=2.5, learning=2.5,
-            conf=0.8, n_evidence=5,
+            demand=2.5,
+            competition=2.5,
+            differentiation=2.5,
+            feasibility=2.5,
+            risk=2.5,
+            learning=2.5,
+            conf=0.8,
+            n_evidence=5,
         )
         result = compute_verdict(make_input(scores))
         if result.what_if_suggestions:

@@ -1,0 +1,599 @@
+{
+  "schema_version": 1,
+  "retrieval_variant": "completed",
+  "query_count": 6,
+  "reviewed_items": 20,
+  "relevant_label": "relevant",
+  "label_categories": [
+    "relevant",
+    "context",
+    "irrelevant"
+  ],
+  "zero_hit_cases": [
+    "solar",
+    "unsupported"
+  ],
+  "validation": {
+    "complete_reviews": true,
+    "quote_encoding_exceptions": [
+      {
+        "reviewer": "shahzad",
+        "case": "passwords",
+        "rank": 2,
+        "evidence_id": "31e8e7912407fcb7003d8ed2#3bd3271daa6d4c55",
+        "frozen_quote": "Simple password & identity management for teams. Acquired by LogMeIn\u2026",
+        "exported_quote": "Simple password & identity management for teams. Acquired by LogMeIn\u00e2\u20ac\u00a6",
+        "reason": "Known UTF-8 ellipsis decoded as Windows-1252 in review export"
+      }
+    ]
+  },
+  "reviewers": {
+    "reviewer-ali": {
+      "label_counts": {
+        "context": 13,
+        "relevant": 5,
+        "irrelevant": 2
+      },
+      "per_query": [
+        {
+          "case": "student_team",
+          "returned": 2,
+          "cutoffs": {
+            "5": {
+              "relevant": 0,
+              "returned": 2,
+              "strict_denominator": 5,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": 0.0
+            },
+            "10": {
+              "relevant": 0,
+              "returned": 2,
+              "strict_denominator": 10,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": 0.0
+            }
+          }
+        },
+        {
+          "case": "passwords",
+          "returned": 2,
+          "cutoffs": {
+            "5": {
+              "relevant": 2,
+              "returned": 2,
+              "strict_denominator": 5,
+              "strict_precision": 0.4,
+              "conditional_available_returned_precision": 1.0
+            },
+            "10": {
+              "relevant": 2,
+              "returned": 2,
+              "strict_denominator": 10,
+              "strict_precision": 0.2,
+              "conditional_available_returned_precision": 1.0
+            }
+          }
+        },
+        {
+          "case": "solar",
+          "returned": 0,
+          "cutoffs": {
+            "5": {
+              "relevant": 0,
+              "returned": 0,
+              "strict_denominator": 5,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": null
+            },
+            "10": {
+              "relevant": 0,
+              "returned": 0,
+              "strict_denominator": 10,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": null
+            }
+          }
+        },
+        {
+          "case": "health",
+          "returned": 9,
+          "cutoffs": {
+            "5": {
+              "relevant": 2,
+              "returned": 5,
+              "strict_denominator": 5,
+              "strict_precision": 0.4,
+              "conditional_available_returned_precision": 0.4
+            },
+            "10": {
+              "relevant": 3,
+              "returned": 9,
+              "strict_denominator": 10,
+              "strict_precision": 0.3,
+              "conditional_available_returned_precision": 0.3333333333333333
+            }
+          }
+        },
+        {
+          "case": "ambiguous",
+          "returned": 7,
+          "cutoffs": {
+            "5": {
+              "relevant": 0,
+              "returned": 5,
+              "strict_denominator": 5,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": 0.0
+            },
+            "10": {
+              "relevant": 0,
+              "returned": 7,
+              "strict_denominator": 10,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": 0.0
+            }
+          }
+        },
+        {
+          "case": "unsupported",
+          "returned": 0,
+          "cutoffs": {
+            "5": {
+              "relevant": 0,
+              "returned": 0,
+              "strict_denominator": 5,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": null
+            },
+            "10": {
+              "relevant": 0,
+              "returned": 0,
+              "strict_denominator": 10,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": null
+            }
+          }
+        }
+      ],
+      "aggregate": {
+        "5": {
+          "relevant": 4,
+          "strict_denominator": 30,
+          "strict_macro_precision": 0.13333333333333333,
+          "returned": 14,
+          "conditional_micro_available_returned_precision": 0.2857142857142857,
+          "conditional_macro_available_returned_precision": 0.35,
+          "conditional_macro_query_count": 4
+        },
+        "10": {
+          "relevant": 5,
+          "strict_denominator": 60,
+          "strict_macro_precision": 0.08333333333333333,
+          "returned": 20,
+          "conditional_micro_available_returned_precision": 0.25,
+          "conditional_macro_available_returned_precision": 0.3333333333333333,
+          "conditional_macro_query_count": 4
+        }
+      }
+    },
+    "shahzad": {
+      "label_counts": {
+        "context": 14,
+        "relevant": 4,
+        "irrelevant": 2
+      },
+      "per_query": [
+        {
+          "case": "student_team",
+          "returned": 2,
+          "cutoffs": {
+            "5": {
+              "relevant": 0,
+              "returned": 2,
+              "strict_denominator": 5,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": 0.0
+            },
+            "10": {
+              "relevant": 0,
+              "returned": 2,
+              "strict_denominator": 10,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": 0.0
+            }
+          }
+        },
+        {
+          "case": "passwords",
+          "returned": 2,
+          "cutoffs": {
+            "5": {
+              "relevant": 2,
+              "returned": 2,
+              "strict_denominator": 5,
+              "strict_precision": 0.4,
+              "conditional_available_returned_precision": 1.0
+            },
+            "10": {
+              "relevant": 2,
+              "returned": 2,
+              "strict_denominator": 10,
+              "strict_precision": 0.2,
+              "conditional_available_returned_precision": 1.0
+            }
+          }
+        },
+        {
+          "case": "solar",
+          "returned": 0,
+          "cutoffs": {
+            "5": {
+              "relevant": 0,
+              "returned": 0,
+              "strict_denominator": 5,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": null
+            },
+            "10": {
+              "relevant": 0,
+              "returned": 0,
+              "strict_denominator": 10,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": null
+            }
+          }
+        },
+        {
+          "case": "health",
+          "returned": 9,
+          "cutoffs": {
+            "5": {
+              "relevant": 1,
+              "returned": 5,
+              "strict_denominator": 5,
+              "strict_precision": 0.2,
+              "conditional_available_returned_precision": 0.2
+            },
+            "10": {
+              "relevant": 2,
+              "returned": 9,
+              "strict_denominator": 10,
+              "strict_precision": 0.2,
+              "conditional_available_returned_precision": 0.2222222222222222
+            }
+          }
+        },
+        {
+          "case": "ambiguous",
+          "returned": 7,
+          "cutoffs": {
+            "5": {
+              "relevant": 0,
+              "returned": 5,
+              "strict_denominator": 5,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": 0.0
+            },
+            "10": {
+              "relevant": 0,
+              "returned": 7,
+              "strict_denominator": 10,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": 0.0
+            }
+          }
+        },
+        {
+          "case": "unsupported",
+          "returned": 0,
+          "cutoffs": {
+            "5": {
+              "relevant": 0,
+              "returned": 0,
+              "strict_denominator": 5,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": null
+            },
+            "10": {
+              "relevant": 0,
+              "returned": 0,
+              "strict_denominator": 10,
+              "strict_precision": 0.0,
+              "conditional_available_returned_precision": null
+            }
+          }
+        }
+      ],
+      "aggregate": {
+        "5": {
+          "relevant": 3,
+          "strict_denominator": 30,
+          "strict_macro_precision": 0.1,
+          "returned": 14,
+          "conditional_micro_available_returned_precision": 0.21428571428571427,
+          "conditional_macro_available_returned_precision": 0.3,
+          "conditional_macro_query_count": 4
+        },
+        "10": {
+          "relevant": 4,
+          "strict_denominator": 60,
+          "strict_macro_precision": 0.06666666666666667,
+          "returned": 20,
+          "conditional_micro_available_returned_precision": 0.2,
+          "conditional_macro_available_returned_precision": 0.3055555555555556,
+          "conditional_macro_query_count": 4
+        }
+      }
+    }
+  },
+  "agreement": {
+    "reviewer_order": [
+      "reviewer-ali",
+      "shahzad"
+    ],
+    "agreed": 19,
+    "total": 20,
+    "raw_agreement": 0.95,
+    "expected_chance_agreement": 0.515,
+    "cohen_kappa": 0.8969072164948453,
+    "confusion_matrix": {
+      "relevant": {
+        "relevant": 4,
+        "context": 1,
+        "irrelevant": 0
+      },
+      "context": {
+        "relevant": 0,
+        "context": 13,
+        "irrelevant": 0
+      },
+      "irrelevant": {
+        "relevant": 0,
+        "context": 0,
+        "irrelevant": 2
+      }
+    }
+  },
+  "paired_labels": [
+    {
+      "case": "student_team",
+      "rank": 1,
+      "evidence_id": "6a2328537294050c39ff1a22#856bd1fbe83f45bf",
+      "quote": "School & university students working together on projects - the way forward?",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "student_team",
+      "rank": 2,
+      "evidence_id": "f8eca19696a2acf6889f2b4c#ec6fba3fe360f0ff",
+      "quote": "You will be also able to see and comment on other teams work. We will ask a group of area experts and experienced entrepreneurs to help and mentor a select group of projects.<p>This gives a chance for thousands of people around the world to form groups, come up with new ideas, an",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "passwords",
+      "rank": 1,
+      "evidence_id": "143bf932a4db00432e7a3165#8e75516ab39ac8ec",
+      "quote": "The JSON API for the open source password manager for teams!",
+      "labels": {
+        "reviewer-ali": "relevant",
+        "shahzad": "relevant"
+      }
+    },
+    {
+      "case": "passwords",
+      "rank": 2,
+      "evidence_id": "31e8e7912407fcb7003d8ed2#3bd3271daa6d4c55",
+      "quote": "Simple password & identity management for teams. Acquired by LogMeIn\u2026",
+      "labels": {
+        "reviewer-ali": "relevant",
+        "shahzad": "relevant"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 1,
+      "evidence_id": "71ea250ada445bac95b6071d#e25fe9c72fcbbeaa",
+      "quote": "Remote Patient Monitoring Software",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 2,
+      "evidence_id": "2e2e3d1be34aef6ec7ad4b8c#4f7c1d5cedd6a7a7",
+      "quote": "Israeli device banishes finger-pricking for sugar levels in diabetes patients",
+      "labels": {
+        "reviewer-ali": "relevant",
+        "shahzad": "relevant"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 3,
+      "evidence_id": "e2b0f1ece7a6f96171b57b2d#f141d1ea69271748",
+      "quote": "Wearable Sensors: A call to action for remote patient monitoring and assessment",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 4,
+      "evidence_id": "f2ac9856cfee706e9a0dccf3#142ca84577d9d91c",
+      "quote": "11 Lessons Learned from Remote Patient Monitoring",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 5,
+      "evidence_id": "90c7ecece93dd84ead4c0fa8#e17862d8c7b31dc0",
+      "quote": "Implantable device could save diabetes patients from dangerously low blood sugar",
+      "labels": {
+        "reviewer-ali": "relevant",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 6,
+      "evidence_id": "e00dfcdaf720ba576a89f7b2#e17862d8c7b31dc0",
+      "quote": "Implantable device could save diabetes patients from dangerously low blood sugar",
+      "labels": {
+        "reviewer-ali": "relevant",
+        "shahzad": "relevant"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 7,
+      "evidence_id": "cc9299694647838863870707#4afc4927203c66c9",
+      "quote": "Remote Patient Monitoring for Chemotherapy, A New Take",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 8,
+      "evidence_id": "81f1a4fb328fd651801e7792#ff9c6e4e1af5309f",
+      "quote": "Show HN: Lara Health remote patient monitoring",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "health",
+      "rank": 9,
+      "evidence_id": "40886d87cbc8a65d7a226a76#7c9ed5545554dde8",
+      "quote": "Glooko Helps Patients Manage Diabetes Digitally",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "ambiguous",
+      "rank": 1,
+      "evidence_id": "5cd67e42db11cfd72aeca240#e4f94fb496071bf0",
+      "quote": "Intro to Processing Online Credit Card Transactions",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "ambiguous",
+      "rank": 2,
+      "evidence_id": "99952d4b045e36f4ae0b20f0#66073f6bddeaa7bd",
+      "quote": "The Math Behind Credit Card Transactions",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "ambiguous",
+      "rank": 3,
+      "evidence_id": "4d5392663d9a62d551ac4584#95ec71eae4784068",
+      "quote": "Analyzing Billions Of Credit Card Transactions And Serving Low-Latency Insights",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "ambiguous",
+      "rank": 4,
+      "evidence_id": "7329534e7d4585140158a5e8#6687ab5fe05dcbab",
+      "quote": "Want Everyone To See Your Credit Card Transactions? Meet Blippy.",
+      "labels": {
+        "reviewer-ali": "irrelevant",
+        "shahzad": "irrelevant"
+      }
+    },
+    {
+      "case": "ambiguous",
+      "rank": 5,
+      "evidence_id": "e2d3ee922785814fab0d90dc#e7fd7cf44abffcc4",
+      "quote": "The underground world of credit card network exploitation",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    },
+    {
+      "case": "ambiguous",
+      "rank": 6,
+      "evidence_id": "fa5907b9eb261a592c68a469#54c68f963a33a8a6",
+      "quote": "NSA Allegedly Spies On International Credit Card Transactions",
+      "labels": {
+        "reviewer-ali": "irrelevant",
+        "shahzad": "irrelevant"
+      }
+    },
+    {
+      "case": "ambiguous",
+      "rank": 7,
+      "evidence_id": "5eb6455befb07b0b1da74460#5b13772514018ccf",
+      "quote": "Has anyone built up their own credit card transaction analyzer?<p>I was thinking of something that would take the transaction downloads from a credit card portal in csv. And analyze the transactions by category. So for travel, airfare etc.<p>It could learn from categorizations (n",
+      "labels": {
+        "reviewer-ali": "context",
+        "shahzad": "context"
+      }
+    }
+  ],
+  "disagreements": [
+    {
+      "case": "health",
+      "rank": 5,
+      "evidence_id": "90c7ecece93dd84ead4c0fa8#e17862d8c7b31dc0",
+      "quote": "Implantable device could save diabetes patients from dangerously low blood sugar",
+      "labels": {
+        "reviewer-ali": "relevant",
+        "shahzad": "context"
+      },
+      "status": "unresolved",
+      "rationales": {
+        "reviewer-ali": "The source directly addresses dangerously low blood glucose levels in diabetes patients and describes an implantable device intended to address this problem. It provides relevant evidence of a potential technological solution, although the title does not confirm remote monitoring capabilities or clinical effectiveness.",
+        "shahzad": "The source discusses an implantable device intended to address dangerously low blood sugar in diabetes patients. However, it does not explicitly establish blood glucose monitoring or remote monitoring capabilities."
+      }
+    }
+  ],
+  "adjudicated": false,
+  "provenance": {
+    "ali": "Supplied Ali review export; blinding is not established.",
+    "shahzad": "Shahzad confirmed after seeing an assistant-generated draft; not a blinded independent review.",
+    "strict_independence_established": false,
+    "export_metadata_caveat": "Shahzad export annotation_type says independent human review; this is superseded by the disclosed draft exposure."
+  },
+  "inputs": {
+    "frozen": {
+      "path": "docs/reports/retrieval/six-idea-results.json",
+      "sha256": "5f9de3b0c9615928c85c58f53cd678d122f2db8e4353236eeb661855f8f91bd6"
+    },
+    "ali": {
+      "path": "C:/Users/progr/Downloads/retrieval-review (1).json",
+      "sha256": "cf3d8fedf2fa8f2cd199e0b60eb64610af33f5091eac026246177725cf793367"
+    },
+    "shahzad": {
+      "path": "C:/Users/progr/Downloads/retrieval-review-shahzad.json",
+      "sha256": "ad40ea2523fdc531d0375a32ff42f078c3e29b13d78202b3d16e20e221d89ee1"
+    }
+  },
+  "reproduction_command": "python eval/review_labels.py --frozen \"docs/reports/retrieval/six-idea-results.json\" --ali \"C:/Users/progr/Downloads/retrieval-review (1).json\" --shahzad \"C:/Users/progr/Downloads/retrieval-review-shahzad.json\" --output \"docs/submission/final/retrieval-review-results.json\" --methodology \"docs/submission/final/retrieval-review-methodology.md\" --allow-known-quote-encoding"
+}

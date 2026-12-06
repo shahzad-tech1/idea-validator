@@ -1,0 +1,46 @@
+{
+  "evidence": [
+    {
+      "evidence_id": "0cae95b65afb6a41bcbc97da#175262d751ecf45c",
+      "card_id": "0cae95b65afb6a41bcbc97da",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/AudioKit/AudioKit",
+      "quote": "AudioKit is an audio synthesis, processing, and analysis platform for iOS, macOS (including Catalyst), and tvOS.",
+      "retrieved_at": "2026-12-04T11:37:50+00:00"
+    },
+    {
+      "evidence_id": "verified-audiokit-migration",
+      "card_id": "verified-audiokit-migration",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/AudioKit/AudioKit/blob/main/Sources/AudioKit/AudioKit.docc/MigrationGuide.md",
+      "quote": "AudioKit 5.3 is a Swift-only package",
+      "retrieved_at": "2026-12-04T11:47:20+00:00"
+    },
+    {
+      "evidence_id": "verified-audiokit-engine",
+      "card_id": "verified-audiokit-engine",
+      "source": "github",
+      "platform": "github",
+      "url": "https://github.com/AudioKit/AudioKit/blob/main/Sources/AudioKit/Internals/Engine/AudioEngine.swift",
+      "quote": "AudioKit's wrapper for AVAudioEngine",
+      "retrieved_at": "2026-12-04T11:47:21+00:00"
+    }
+  ],
+  "idea": {
+    "profile": {
+      "hours_per_week": 8,
+      "profile_version": 1,
+      "skills": [
+        "Java",
+        "Docker"
+      ],
+      "team_size": 1,
+      "user_id": "student",
+      "weeks_available": 6
+    },
+    "text": "Prototype an alternative to AudioKit/AudioKit. Use case: Audio synthesis, processing, & analysis platform for iOS, macOS and tvOS"
+  },
+  "rubric": "rubric-v1"
+}

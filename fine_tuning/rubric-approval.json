@@ -1,0 +1,9 @@
+{
+  "rubric_sha256": "54f3f77464c66fd292916d8466c926b87d669332d46559d74b3e52a69f66cb73",
+  "rubric_version": "rubric-v1",
+  "reviewer_kind": "human",
+  "reviewer": "Workspace user (name not supplied)",
+  "decision": "approved",
+  "reviewed_on": "2026-12-04",
+  "attestation_ref": "User message in this conversation stating genuine rubric review and approval and authorizing the 10-example Groq free-tier pilot."
+}

@@ -1,0 +1,159 @@
+{
+  "cases": 6,
+  "responses": 1,
+  "missing_responses": 0,
+  "not_requested": 5,
+  "orphan_responses": 0,
+  "json": {
+    "envelope_valid": 1,
+    "answer_valid": 1
+  },
+  "checks": {
+    "observed": 5,
+    "contradicted": 0,
+    "supported": 1,
+    "unknown": 4,
+    "agent_findings": 2,
+    "reviewed": 0,
+    "corrected": 0,
+    "assessed_with_check_citations": 1,
+    "unknown_citations": 0,
+    "quotes_checked": 1,
+    "quotes_matching": 1
+  },
+  "coverage": {
+    "eligible": 0,
+    "abstentions": 1,
+    "unavailable": 5
+  },
+  "items": [
+    {
+      "id": "bose-demand_pain",
+      "dimension": "demand_pain",
+      "response": "bose-manifest-pilot-journal/demand_pain.response.json",
+      "status": "response_recorded",
+      "issues": [],
+      "checks": {
+        "check_1": {
+          "status": "supported",
+          "evidence_ids": [
+            "hn-archive-073a75f39be009ca87b1104ec075d1719477aba147ee311b0de0d0ff74f69270"
+          ],
+          "unknown_ids": [],
+          "quote_matches_cited_excerpt": true,
+          "reason": "The title explicitly states the need to control Bose headphones from the Mac menubar, indicating the target group reports a problem with existing solutions.",
+          "semantic_review": "pending",
+          "agent_finding": {
+            "finding": "The cited Show HN title describes the project; it does not itself report the target problem. The supported judgment may nevertheless be defensible using the separate creator comment about headphones dying during work without battery visibility.",
+            "candidate_status": "supported",
+            "candidate_evidence_id": "hn-archive-2db8ff14ca9016c7da845303d85808da41fb21c5372943d311103ee7d67077c1"
+          }
+        },
+        "check_2": {
+          "status": "unknown",
+          "evidence_ids": [],
+          "unknown_ids": [],
+          "quote_matches_cited_excerpt": null,
+          "reason": "No evidence directly states that the problem recurs at least weekly; the comment reflects a single instance of frustration.",
+          "semantic_review": "pending"
+        },
+        "check_3": {
+          "status": "unknown",
+          "evidence_ids": [],
+          "unknown_ids": [],
+          "quote_matches_cited_excerpt": null,
+          "reason": "Only one user comment is present; no evidence of at least two independent reports.",
+          "semantic_review": "pending"
+        },
+        "check_4": {
+          "status": "unknown",
+          "evidence_ids": [],
+          "unknown_ids": [],
+          "quote_matches_cited_excerpt": null,
+          "reason": "There is no evidence that users have spent time or money on a workaround; the repo is a development effort rather than a paid or time‑spent solution.",
+          "semantic_review": "pending"
+        },
+        "check_5": {
+          "status": "unknown",
+          "evidence_ids": [],
+          "unknown_ids": [],
+          "quote_matches_cited_excerpt": null,
+          "reason": "While a user built a prototype, there is no evidence of a measurable commitment (e.g., time allocation, financial outlay, or deployment) to address the pain point.",
+          "semantic_review": "pending",
+          "agent_finding": {
+            "finding": "The creator describes investigating Bluetooth traffic and implementing access to build the controller for their own battery-visibility problem. This completed development effort may be a measurable commitment; whether this creator qualifies as a target user and the effort satisfies the rubric remains reviewable.",
+            "candidate_status": "supported",
+            "candidate_evidence_id": "hn-archive-2db8ff14ca9016c7da845303d85808da41fb21c5372943d311103ee7d67077c1"
+          }
+        }
+      },
+      "review": "pending",
+      "response_sha256": "ab6c827db60ef7f088014c44aceb0a759bd9d51196601e82e8f20a4e74dd0021",
+      "envelope_json_valid": true,
+      "answer_json_valid": true,
+      "finish_reason": "stop",
+      "coverage": {
+        "assessed": 1,
+        "total": 5,
+        "supported": 1,
+        "contradicted": 0,
+        "unknown": 4,
+        "provisional_outcome": "abstain"
+      },
+      "agent_findings": {
+        "kind": "provisional_agent_not_human_review",
+        "checks": 2
+      }
+    },
+    {
+      "id": "bose-competition",
+      "dimension": "competition",
+      "response": "bose-manifest-pilot-journal/competition.response.json",
+      "status": "not_requested",
+      "issues": [],
+      "checks": {},
+      "review": "pending"
+    },
+    {
+      "id": "bose-differentiation",
+      "dimension": "differentiation",
+      "response": "bose-manifest-pilot-journal/differentiation.response.json",
+      "status": "not_requested",
+      "issues": [],
+      "checks": {},
+      "review": "pending"
+    },
+    {
+      "id": "bose-feasibility",
+      "dimension": "feasibility",
+      "response": "bose-manifest-pilot-journal/feasibility.response.json",
+      "status": "not_requested",
+      "issues": [],
+      "checks": {},
+      "review": "pending"
+    },
+    {
+      "id": "bose-risk",
+      "dimension": "risk",
+      "response": "bose-manifest-pilot-journal/risk.response.json",
+      "status": "not_requested",
+      "issues": [],
+      "checks": {},
+      "review": "pending"
+    },
+    {
+      "id": "bose-learning",
+      "dimension": "learning",
+      "response": "bose-manifest-pilot-journal/learning.response.json",
+      "status": "not_requested",
+      "issues": [],
+      "checks": {},
+      "review": "pending"
+    }
+  ],
+  "limitations": [
+    "Mechanical citation and quote matching do not establish semantic support or source truth.",
+    "Score eligibility is provisional coverage only, not an approved score or label.",
+    "Missing responses and unreviewed checks are not failures or negative judgments."
+  ]
+}

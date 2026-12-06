@@ -1,0 +1,40 @@
+{
+  "cards_by_source": {
+    "github": 500,
+    "hackernews": 500,
+    "yc": 500
+  },
+  "provenance": "data/kb/sources.json",
+  "rubric_version": "rubric-v1",
+  "seed": "sha256-card-id",
+  "splits": {
+    "test": {
+      "count": 60,
+      "origins": {
+        "m9_rule_teacher": 60
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+    },
+    "train": {
+      "count": 240,
+      "origins": {
+        "curated": 60,
+        "m9_rule_teacher": 180
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "d1de99869ea5585bdefda2e59368fad96765f95b983acfebc6e1fa15b0900a7f"
+    },
+    "validation": {
+      "count": 30,
+      "origins": {
+        "m9_rule_teacher": 30
+      },
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "sha256": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d"
+    }
+  }
+}

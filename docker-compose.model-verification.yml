@@ -1,0 +1,15 @@
+# Optional local verification overlay. Start the offline host model server first.
+services:
+  m1-gateway:
+    image: idea-validator-final:local
+    working_dir: /app
+    command: [uvicorn, 'services.m1_gateway.main:app', --host, 0.0.0.0, --port, '8000']
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+    environment:
+      WORKFLOW_STREAM_READ_TIMEOUT_SECONDS: '130'
+  m3-orchestrator:
+    environment:
+      M10_URL: http://host.docker.internal:18110
+      M10_RUBRIC_VERSION: rubric-v1
+      M10_TIMEOUT_SECONDS: '120'

@@ -1,0 +1,108 @@
+{
+  "train_sha256": "cb2e02cc556bbe893da9a7be7c5ef995659333dc1e2912f4d08114a234efddd3",
+  "assessment_sha256": "8f180cfbe830af7d455dfc871e63c59a83875b97428bba8bb4eef9230ca98f53",
+  "context_assessment_sha256": "040309294e969b82ff6bd521cef445beb0d63039f23645d75f9952e1e9e0d3a0",
+  "scorer_rows": 300,
+  "evidence_records_by_source": {
+    "github": 99,
+    "github_readme": 84,
+    "hackernews": 100,
+    "hackernews_comment": 44,
+    "yc": 13,
+    "yc_oss_directory": 88
+  },
+  "unverified_original_yc_listing_evidence": [
+    {
+      "example_id": "3f15b4107cc0db45aef29f7e",
+      "content_sha256": "feae7858490128a2327a75877a4fc94a565f9e5eabe203703a12ea070c9d57b6",
+      "evidence_id": "3f15b4107cc0db45aef29f7e#42f6b006b59a3669",
+      "url": "https://www.ycombinator.com/companies/hotspots",
+      "reason": "Long description describes Moki.TV, a different product; one-liner includes an unverified acquisition."
+    },
+    {
+      "example_id": "e84b79a7b303d2383d37e8e0",
+      "content_sha256": "1ad03c3598ac6f957028f70405c9b323ada93545a7fd3fc358387edb3845fe86",
+      "evidence_id": "e84b79a7b303d2383d37e8e0#1e84bbfa9d18a47f",
+      "url": "https://www.ycombinator.com/companies/brace",
+      "reason": "Backlift idea and Brace description may describe different products; relationship unverified."
+    },
+    {
+      "example_id": "eba6ba3c8b9d51c1bd20065b",
+      "content_sha256": "7f0c26be41df2c84c71dd12366b6bb9dc6b98636af30b4a6d40a91d79dadd9a7",
+      "evidence_id": "eba6ba3c8b9d51c1bd20065b#ac0182da01eb402e",
+      "url": "https://www.ycombinator.com/companies/streem",
+      "reason": "Truncated idea only specifies a native client and acquisition; long description does not establish that client."
+    },
+    {
+      "example_id": "493d9f34ddb3bd508cf6f3a2",
+      "content_sha256": "d8001f9de61f4349025141dee88fde3743fe0079542ab1630d4ef7ce6d76a878",
+      "evidence_id": "493d9f34ddb3bd508cf6f3a2#c73f02020671c71a",
+      "url": "https://www.ycombinator.com/companies/snipshot",
+      "reason": "Idea only states an acquisition; available product description does not verify it."
+    },
+    {
+      "example_id": "d95f6ea6bff8bad440ac6ed6",
+      "content_sha256": "b7c38ce2ea6934296868bc0ee5e73973e79058b2a08e55b9c8aa833bcec5586c",
+      "evidence_id": "d95f6ea6bff8bad440ac6ed6#45688135387f5b35",
+      "url": "https://www.ycombinator.com/companies/buxfer",
+      "reason": "Truncated one-liner and empty long description."
+    },
+    {
+      "example_id": "f89f35a0e397ead8a89c8e3b",
+      "content_sha256": "c149470b7dcb26c8ce1ebd7043de95f345e5e8d25436eec748054556aa69a091",
+      "evidence_id": "f89f35a0e397ead8a89c8e3b#d8f5255443e0d3f4",
+      "url": "https://www.ycombinator.com/companies/chute",
+      "reason": "The relevant source paragraph begins with the malformed name \u201chute\u201d; a separate company-name mention does not directly describe the product. Restored the uncorrected v2 row."
+    },
+    {
+      "example_id": "a83f851446c69d8c0afd950a",
+      "content_sha256": "cc92d255afa1dfdd904cb71a87925ddf21a026425db69bb745f158b83af3662c",
+      "evidence_id": "a83f851446c69d8c0afd950a#f6b08365332dc79e",
+      "url": "https://www.ycombinator.com/companies/study-edge",
+      "reason": "Idea primarily states an acquisition; long description does not verify it."
+    },
+    {
+      "example_id": "1a35970e55695c3579c26367",
+      "content_sha256": "c026495602dd75454044a74a9814cca4a352f4d6c70208566f3f96c3c77d0ea0",
+      "evidence_id": "1a35970e55695c3579c26367#de15ecc1afb29815",
+      "url": "https://www.ycombinator.com/companies/zeus",
+      "reason": "Truncated one-liner and empty long description."
+    },
+    {
+      "example_id": "3b978513ebdb07e7f8c7bdff",
+      "content_sha256": "7db8e04b3e0d736a70accd21819be608c5b303a440e0d3eeaa8cc285f4190502",
+      "evidence_id": "3b978513ebdb07e7f8c7bdff#a6fa3c3af664d754",
+      "url": "https://www.ycombinator.com/companies/medigram",
+      "reason": "Truncated idea asserts HIPAA compliance; no matching precise archived passage was selected."
+    },
+    {
+      "example_id": "a76845b659f1926881b04fd3",
+      "content_sha256": "19f7e4723e0bfe45a9afc4b395700256a63af924f4f6beca47f5047181710981",
+      "evidence_id": "a76845b659f1926881b04fd3#7a11ef45963cfab8",
+      "url": "https://www.ycombinator.com/companies/all-screen",
+      "reason": "Long description refers to 140Fire; relationship to All Screen is not established."
+    },
+    {
+      "example_id": "f9c043684425d0d1b0306bea",
+      "content_sha256": "8db9466c477680f45c16094b2f8cc7a35c877504a1efcc3a94f82d33262e56a8",
+      "evidence_id": "f9c043684425d0d1b0306bea#32033a63309c2a1d",
+      "url": "https://www.ycombinator.com/companies/padlet",
+      "reason": "One-liner is a slogan; long description does not clearly tie to the stated use case."
+    },
+    {
+      "example_id": "2d6c3bc317f2fd8710ffc139",
+      "content_sha256": "43b933b0bd0f8429af29912d9f558c1d9082d8aae3fba425674ffd19d6d6d31f",
+      "evidence_id": "2d6c3bc317f2fd8710ffc139#4e87c70864ef4512",
+      "url": "https://www.ycombinator.com/companies/sketchdeck",
+      "reason": "Current long description describes a design team, not the agency operating system in the idea."
+    },
+    {
+      "example_id": "e941f805bd5f29b0941c8af7",
+      "content_sha256": "9e63b2b7f893afd1f7a470ceda7400b1583d7c4902180cbdb34f2f55a22d3da4",
+      "evidence_id": "e941f805bd5f29b0941c8af7#5604b3eb29427730",
+      "url": "https://www.ycombinator.com/companies/claimspotting",
+      "reason": "Slogan only and empty long description."
+    }
+  ],
+  "limitations": "Source categories do not verify quotes, relevance, truth or labels. Gap reasons are prior agent assessments, not human reviews. This reads train only; it does not assess semantic or cross-site heldout overlap."
+}

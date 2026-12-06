@@ -1,0 +1,15 @@
+﻿# Example only: use this binding only when Jenkins authenticates as this
+# service account; create it separately or change the subject to the verified identity.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jenkins-image-rollout
+  namespace: idea-validator
+subjects:
+  - kind: ServiceAccount
+    name: jenkins-deployer
+    namespace: idea-validator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: jenkins-image-rollout

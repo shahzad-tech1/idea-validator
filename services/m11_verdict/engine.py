@@ -3,41 +3,22 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Optional
 
-try:
-    from shared.schemas import (
-        DIMENSION_NAMES,
-        DimensionScore,
-        HardGateResult,
-        SensitivityFlip,
-        SensitivitySummary,
-        StabilityLabel,
-        StudentProfile,
-        VerdictInput,
-        VerdictLabel,
-        VerdictOutput,
-        WhatIfSuggestion,
-    )
-except ModuleNotFoundError:  # Direct package imports from the repository root.
-    from services.shared.schemas import (
-        DIMENSION_NAMES,
-        DimensionScore,
-        HardGateResult,
-        SensitivityFlip,
-        SensitivitySummary,
-        StabilityLabel,
-        StudentProfile,
-        VerdictInput,
-        VerdictLabel,
-        VerdictOutput,
-        WhatIfSuggestion,
-    )
-try:
-    from .config import VerdictConfig, WeightPreset, get_config
-except ImportError:  # Supports uvicorn main:app from the service directory.
-    from config import VerdictConfig, WeightPreset, get_config
+from services.shared.schemas import (
+    DIMENSION_NAMES,
+    DimensionScore,
+    HardGateResult,
+    SensitivityFlip,
+    SensitivitySummary,
+    StabilityLabel,
+    StudentProfile,
+    VerdictInput,
+    VerdictLabel,
+    VerdictOutput,
+    WhatIfSuggestion,
+)
 
+from .config import VerdictConfig, WeightPreset, get_config
 
 DIMENSIONS = list(DIMENSION_NAMES)
 
@@ -125,6 +106,17 @@ def _gate_feasibility(
         return HardGateResult(
             gate="Feasibility", passed=False, reason="Feasibility score missing"
         )
+    estimated_hours = score.features.get("estimated_hours")
+    available_hours = profile.hours_per_week * profile.weeks_available
+    if isinstance(estimated_hours, (int, float)) and estimated_hours > available_hours:
+        return HardGateResult(
+            gate="Feasibility",
+            passed=False,
+            reason=(
+                f"Estimated effort ({estimated_hours:g}h) exceeds "
+                f"available hours ({available_hours:g}h)"
+            ),
+        )
     passed = score.score >= 1.0
     return HardGateResult(
         gate="Feasibility",
@@ -141,11 +133,15 @@ def _gate_risk(scores: list[DimensionScore]) -> HardGateResult:
     score = _scores_by_dim(scores).get("risk")
     if score is None:
         return HardGateResult(gate="Risk", passed=False, reason="Risk score missing")
+    if score.features.get("legal_safety_blocker") is True:
+        return HardGateResult(
+            gate="Risk", passed=False, reason="Legal or safety blocker detected"
+        )
     passed = score.score >= 1.0
     return HardGateResult(
         gate="Risk",
         passed=passed,
-        reason=None if passed else "Legal or safety blocker detected",
+        reason=None if passed else "Risk score is below the minimum threshold; review required",
     )
 
 
@@ -157,9 +153,12 @@ def _gate_duplicate(scores: list[DimensionScore]) -> HardGateResult:
         return HardGateResult(
             gate="Duplicate", passed=False, reason="Competition score missing"
         )
+    duplicate = competition.features.get("duplicate_product") is True
     passed = competition.score >= 1.0 or (
         differentiation is not None and differentiation.score >= 3.0
     )
+    if duplicate:
+        passed = differentiation is not None and differentiation.score >= 3.0
     return HardGateResult(
         gate="Duplicate",
         passed=passed,
@@ -325,6 +324,7 @@ def _make_output(
     flips: list[SensitivityFlip] | None = None,
     suggestions: list[WhatIfSuggestion] | None = None,
 ) -> VerdictOutput:
+    sensitivity_run = flips is not None
     flips = flips or []
     suggestions = suggestions or []
     return VerdictOutput(
@@ -355,7 +355,7 @@ def _make_output(
         else None,
         what_would_make_go=suggestions,
         sensitivity=SensitivitySummary(
-            runs=len(weights) * 2 + 2,
+            runs=len(weights) * 2 + 2 if sensitivity_run else 0,
             flipped=len(flips),
             flips=flips,
         ),
@@ -377,15 +377,30 @@ def compute_verdict(payload: VerdictInput, what_if: bool = False) -> VerdictOutp
     weights = _get_weights(profile, cfg)
 
     gates_passed, gates = _run_hard_gates(scores, profile, cfg)
+    confidence = _confidence(scores, cfg)
+    explicit_blocker = _scores_by_dim(scores)["risk"].features.get(
+        "legal_safety_blocker"
+    ) is True
+    if explicit_blocker:
+        return _make_output(
+            payload, profile, scores, cfg, gates, VerdictLabel.NO_GO,
+            0.0, 0.0, weights
+        )
     if not gates_passed:
         failing_gate = next(gate for gate in gates if not gate.passed)
         verdict = (
             VerdictLabel.INSUFFICIENT_EVIDENCE
-            if failing_gate.gate == "Evidence"
+            if failing_gate.gate == "Evidence" or confidence < cfg.confidence_threshold
             else VerdictLabel.NO_GO
         )
         return _make_output(
             payload, profile, scores, cfg, gates, verdict, 0.0, 0.0, weights
+        )
+
+    if confidence < cfg.confidence_threshold:
+        return _make_output(
+            payload, profile, scores, cfg, gates, VerdictLabel.INSUFFICIENT_EVIDENCE,
+            _weighted_score(scores, weights), confidence, weights
         )
 
     floor_reason = _floor_breach(scores, cfg)
@@ -396,7 +411,6 @@ def compute_verdict(payload: VerdictInput, what_if: bool = False) -> VerdictOutp
         )
 
     weighted = _weighted_score(scores, weights)
-    confidence = _confidence(scores, cfg)
     verdict = _classify(weighted, confidence, cfg)
     flips = _sensitivity_analysis(scores, weights, verdict, cfg)
     suggestions = (

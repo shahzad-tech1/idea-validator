@@ -1,18 +1,27 @@
-"""M7 — Niche & Trend Analyst."""
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+"""M7 — Niche & Trend Analyst: term clusters, monthly series and gap features."""
 
-from shared.app_factory import create_app
+from fastapi import HTTPException
 
-app = create_app("M7 Niche Analyst", version="0.1.0")
+from services.agentic.contracts import AnalyzeRequest, AnalyzeResponse
+from services.agentic.niche_analyst import analyze
+from services.shared.app_factory import create_app
+
+app = create_app("M7 Niche Analyst", version="0.2.0")
 
 
-@app.get("/niches")
-async def list_niches():
-    """Return clustered niches with trend labels."""
-    # TODO: implement clustering + trend computation
-    return {"niches": []}
+@app.post("/analyze", response_model=AnalyzeResponse)
+def analyze_niches(request: AnalyzeRequest) -> AnalyzeResponse:
+    """Cluster retrieved evidence into named niches with rising/flat/saturated labels."""
+    try:
+        return analyze(request)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@app.post("/niches", response_model=AnalyzeResponse)
+def list_niches(request: AnalyzeRequest) -> AnalyzeResponse:
+    """Alias of /analyze kept for the documented M7 route name."""
+    return analyze_niches(request)
 
 
 @app.get("/")

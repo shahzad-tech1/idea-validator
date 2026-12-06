@@ -1,0 +1,19 @@
+{
+  "source_dataset": "D:\\SCD_Project\\fine_tuning\\data\\t06-public-hn-replacement-v7",
+  "rubric_approval": {
+    "rubric_version": "rubric-v1",
+    "rubric_sha256": "54f3f77464c66fd292916d8466c926b87d669332d46559d74b3e52a69f66cb73",
+    "approval_sha256": "aaa9e46e0bed6c4215b8e9396f0f105bcf49b5962605a018d5fe82836afb5e78"
+  },
+  "scorer_rows": 300,
+  "source_split_sha256": {
+    "train": "cb2e02cc556bbe893da9a7be7c5ef995659333dc1e2912f4d08114a234efddd3",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  },
+  "split_sha256": {
+    "train": "16fb9a1fdad7618da045b0cdd6740406246a53fe28f595b9a0eafbfadda1cc73",
+    "validation": "3965b62b15c7e6c8cc025479a5f16f75af8da736c5d31318e0d8c14385ec052d",
+    "test": "3c29ffa9f4c10ef685236a9d26832b77fc1f5aa301283bd81ff111028130f199"
+  }
+}

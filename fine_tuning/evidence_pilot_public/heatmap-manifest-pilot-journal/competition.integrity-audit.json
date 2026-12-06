@@ -1,0 +1,31 @@
+{
+  "response_sha256": "2fb2e865e89bc2022aa67bd3f682808015d0310836c4dfe2afdaa57dcd3a7646",
+  "quote_integrity": {
+    "check_1": {
+      "id_exists": true,
+      "quote_matches": true
+    },
+    "check_2": {
+      "id_exists": true,
+      "quote_matches": true
+    },
+    "check_3": {
+      "id_exists": true,
+      "quote_matches": false
+    },
+    "check_4": {
+      "id_exists": false,
+      "quote_matches": null
+    },
+    "check_5": {
+      "id_exists": false,
+      "quote_matches": null
+    }
+  },
+  "decision": "reject_and_stop_critical_integrity_failure",
+  "agent_findings_not_human": {
+    "check_1": "One project quote does not establish two alternatives were assessed.",
+    "check_2": "One project quote alone does not establish the number of alternatives.",
+    "check_3": "The quotation is not present in the cited evidence."
+  }
+}

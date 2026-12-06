@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-12-06T15:26:55.571294Z",
+  "allow_list": [
+    "hn.algolia.com",
+    "api.stackexchange.com"
+  ],
+  "queries_attempted": [
+    "student learning productivity"
+  ],
+  "providers": {
+    "hackernews": {
+      "raw_count": 37,
+      "examples": [
+        "https://news.ycombinator.com/item?id=44816926",
+        "https://news.ycombinator.com/item?id=16974513",
+        "https://news.ycombinator.com/item?id=42887273"
+      ],
+      "status": "ok"
+    },
+    "stackoverflow": {
+      "raw_count": 40,
+      "examples": [
+        "https://stackoverflow.com/questions/27315606",
+        "https://stackoverflow.com/questions/75762205",
+        "https://stackoverflow.com/questions/20700406"
+      ],
+      "status": "ok"
+    }
+  },
+  "provider_queries": [
+    "student learning productivity",
+    "student learning"
+  ],
+  "status": "ok"
+}

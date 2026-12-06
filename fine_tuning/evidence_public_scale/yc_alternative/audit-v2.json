@@ -1,0 +1,200 @@
+{
+  "confidence_distribution": {
+    "0.0": 2340
+  },
+  "coverage": {
+    "test": {
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "total": 60
+    },
+    "train": {
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "total": 360
+    },
+    "validation": {
+      "reviewed": 0,
+      "scorer_reviewed": 0,
+      "total": 30
+    }
+  },
+  "dimension_coverage": {
+    "test": {
+      "competition": {
+        "abstained": 60,
+        "assessed": 0,
+        "evidence_present_rows": 54,
+        "positive_confidence_cited": 0,
+        "total": 60
+      },
+      "demand_pain": {
+        "abstained": 60,
+        "assessed": 0,
+        "evidence_present_rows": 54,
+        "positive_confidence_cited": 0,
+        "total": 60
+      },
+      "differentiation": {
+        "abstained": 60,
+        "assessed": 0,
+        "evidence_present_rows": 54,
+        "positive_confidence_cited": 0,
+        "total": 60
+      },
+      "feasibility": {
+        "abstained": 60,
+        "assessed": 0,
+        "evidence_present_rows": 54,
+        "positive_confidence_cited": 0,
+        "total": 60
+      },
+      "learning": {
+        "abstained": 60,
+        "assessed": 0,
+        "evidence_present_rows": 54,
+        "positive_confidence_cited": 0,
+        "total": 60
+      },
+      "risk": {
+        "abstained": 60,
+        "assessed": 0,
+        "evidence_present_rows": 54,
+        "positive_confidence_cited": 0,
+        "total": 60
+      }
+    },
+    "train": {
+      "competition": {
+        "abstained": 300,
+        "assessed": 0,
+        "evidence_present_rows": 300,
+        "positive_confidence_cited": 0,
+        "total": 300
+      },
+      "demand_pain": {
+        "abstained": 300,
+        "assessed": 0,
+        "evidence_present_rows": 300,
+        "positive_confidence_cited": 0,
+        "total": 300
+      },
+      "differentiation": {
+        "abstained": 300,
+        "assessed": 0,
+        "evidence_present_rows": 300,
+        "positive_confidence_cited": 0,
+        "total": 300
+      },
+      "feasibility": {
+        "abstained": 300,
+        "assessed": 0,
+        "evidence_present_rows": 300,
+        "positive_confidence_cited": 0,
+        "total": 300
+      },
+      "learning": {
+        "abstained": 300,
+        "assessed": 0,
+        "evidence_present_rows": 300,
+        "positive_confidence_cited": 0,
+        "total": 300
+      },
+      "risk": {
+        "abstained": 300,
+        "assessed": 0,
+        "evidence_present_rows": 300,
+        "positive_confidence_cited": 0,
+        "total": 300
+      }
+    },
+    "validation": {
+      "competition": {
+        "abstained": 30,
+        "assessed": 0,
+        "evidence_present_rows": 24,
+        "positive_confidence_cited": 0,
+        "total": 30
+      },
+      "demand_pain": {
+        "abstained": 30,
+        "assessed": 0,
+        "evidence_present_rows": 24,
+        "positive_confidence_cited": 0,
+        "total": 30
+      },
+      "differentiation": {
+        "abstained": 30,
+        "assessed": 0,
+        "evidence_present_rows": 24,
+        "positive_confidence_cited": 0,
+        "total": 30
+      },
+      "feasibility": {
+        "abstained": 30,
+        "assessed": 0,
+        "evidence_present_rows": 24,
+        "positive_confidence_cited": 0,
+        "total": 30
+      },
+      "learning": {
+        "abstained": 30,
+        "assessed": 0,
+        "evidence_present_rows": 24,
+        "positive_confidence_cited": 0,
+        "total": 30
+      },
+      "risk": {
+        "abstained": 30,
+        "assessed": 0,
+        "evidence_present_rows": 24,
+        "positive_confidence_cited": 0,
+        "total": 30
+      }
+    }
+  },
+  "dimension_coverage_definition": "assessed means confidence > 0; abstained means confidence = 0; evidence presence is measured on the input row",
+  "leakage_limit": "lexical similarity and shared evidence checks do not prove semantic independence",
+  "mechanical_issues": [],
+  "origins": {
+    "curated": 60,
+    "m9_rule_teacher": 390
+  },
+  "score_distribution": {
+    "0.0": 2340
+  },
+  "semantic_review": "required for every example; citation membership is not entailment",
+  "split_distributions": {
+    "test": {
+      "origins": {
+        "m9_rule_teacher": 60
+      },
+      "sources": {
+        "github": 21,
+        "hackernews": 19,
+        "yc": 20
+      }
+    },
+    "train": {
+      "origins": {
+        "curated": 60,
+        "m9_rule_teacher": 300
+      },
+      "sources": {
+        "github": 120,
+        "hackernews": 120,
+        "yc": 120
+      }
+    },
+    "validation": {
+      "origins": {
+        "m9_rule_teacher": 30
+      },
+      "sources": {
+        "github": 8,
+        "hackernews": 10,
+        "yc": 12
+      }
+    }
+  }
+}

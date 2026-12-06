@@ -1,0 +1,11 @@
+# Disposable local demo; binds only to this machine and uses a separate project.
+services:
+  m1-gateway:
+    ports: !override ["127.0.0.1:18000:8000"]
+    environment:
+      API_TOKEN_SECRET: "local-demo-only-not-a-production-secret-2026"
+      CORS_ALLOW_ORIGINS: "http://localhost:3001,http://127.0.0.1:3001"
+  frontend:
+    ports: !override ["127.0.0.1:3001:80"]
+    environment:
+      M1_API_BASE_URL: "http://localhost:18000"

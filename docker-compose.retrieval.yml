@@ -1,0 +1,36 @@
+services:
+  m5-tool-layer:
+    image: idea-validator-retrieval:local
+    build:
+      context: .
+      dockerfile: docker/retrieval-local.Dockerfile
+    working_dir: /app/services/m5-tool-layer
+    command: [uvicorn, 'main:app', --host, 0.0.0.0, --port, '8004']
+    environment:
+      M5_ALLOWED_DOMAINS: hn.algolia.com,api.stackexchange.com
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health')"]
+  m6i-ingestion:
+    image: idea-validator-retrieval:local
+    working_dir: /app/services/m6i-ingestion
+    command: [uvicorn, 'main:app', --host, 0.0.0.0, --port, '8006']
+    environment:
+      M5_URL: http://m5-tool-layer:8004
+      KB_DYNAMIC_DB: /data/knowledge/cards.sqlite3
+    volumes: [dynamic-evidence:/data/knowledge]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8006/health')"]
+  m6-knowledge-base:
+    image: idea-validator-retrieval:local
+    working_dir: /app/services/m6-knowledge-base
+    command: [uvicorn, 'main:app', --host, 0.0.0.0, --port, '8005']
+    environment:
+      KB_DYNAMIC_DB: /data/knowledge/cards.sqlite3
+      M6_INGESTION_URL: http://m6i-ingestion:8006
+      KB_EMBEDDING_PATH: /opt/retrieval-model
+      KB_VECTOR_DB: /data/knowledge/vectors.sqlite3
+    volumes:
+      - dynamic-evidence:/data/knowledge
+      - ${RETRIEVAL_MODEL_PATH:-D:/SCD_Retrieval_Model}:/opt/retrieval-model:ro
+volumes:
+  dynamic-evidence:
