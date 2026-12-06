@@ -1,0 +1,26 @@
+query_id,query_text,intended_niche,author,authored_by_human,notes
+q01,student learning tools,Education,Ali,yes,AI-drafted by codex-draft; revised and human-approved by Ali.
+q02,learning platform,Education,Ali,yes,AI-drafted by codex-draft; revised and human-approved by Ali.
+q03,teacher tools for online course engagement,Education,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q04,language learning practice application,Education,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q05,calendar scheduling for teams,Calendar,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q06,personal calendar and time management,Calendar,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q07,calendar scheduling,Calendar,Ali,yes,AI-drafted by codex-draft; revised and human-approved by Ali.
+q08,music streaming,Music,Ali,yes,AI-drafted by codex-draft; revised and human-approved by Ali.
+q09,Online music practice and collaboration for musicians,Music,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q10,independent music streaming product,Music,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q11,AI assistants for automating small business workflows,AI,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q12,machine learning tools for developers,AI,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q13,visual analytics for business data,Analytics,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q14,Interactive data visualization dashboards,Analytics,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q15,analytics for customer behavior,Analytics,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q16,personal finance,Fintech,Ali,yes,AI-drafted by codex-draft; revised and human-approved by Ali.
+q17,financial data analysis for small businesses,Fintech,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q18,online payments,Fintech,Ali,yes,AI-drafted by codex-draft; revised and human-approved by Ali.
+q19,developer productivity and coding tools,Developer Tools,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q20,Open-source debugging and software testing tools,Developer Tools,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q21,Online marketplaces for independent sellers,Marketplace,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q22,online marketplace for local services,Marketplace,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
+q23,business software,SaaS,Ali,yes,AI-drafted by codex-draft; revised and human-approved by Ali.
+q24,ecommerce marketplace,E-Commerce,Ali,yes,AI-drafted by codex-draft; revised and human-approved by Ali.
+q25,productivity application for remote teams,Productivity,Ali,yes,AI-drafted by codex-draft; human-approved by Ali.
