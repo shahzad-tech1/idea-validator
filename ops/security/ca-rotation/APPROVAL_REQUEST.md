@@ -2,6 +2,10 @@
 
 Status: **NOT APPROVED — DOCUMENTS AND OFFLINE TESTS ONLY**
 
+Offline test: `offline_ca_test.sh` passed on 2026-12-06 with throwaway
+certificates only; see `docs/reports/CA_OFFLINE_TEST_20261206.md`. The cluster
+was not touched.
+
 The saved research reports a client certificate associated with `minikube-user`
 and `system:masters` as exposed and still valid. No credential value is included
 here. Jenkins, Minikube, and the registry must remain stopped until the owner
