@@ -458,7 +458,14 @@ def main() -> None:
         action="store_true",
         help="add knowledge-base alternatives only",
     )
+    parser.add_argument(
+        "--github-api-pace",
+        type=float,
+        default=PACE_SECONDS["api.github.com"],
+        help="seconds between GitHub API calls; 61 stays under the unauthenticated 60/hour",
+    )
     args = parser.parse_args()
+    PACE_SECONDS["api.github.com"] = args.github_api_pace
     if args.output_dir.exists() and any(args.output_dir.iterdir()):
         raise SystemExit(f"{args.output_dir} is not empty; choose a new folder")
     args.output_dir.mkdir(parents=True, exist_ok=True)
