@@ -8,6 +8,7 @@ from uuid import uuid4
 import httpx
 
 from services.agentic.guardrails import inspect_untrusted_text
+from services.workflow_providers import GenerateResponse
 from services.shared.schemas import (
     DIMENSION_NAMES,
     DimensionScore,
@@ -76,9 +77,28 @@ async def execute_workflow(
             "query": query, "profile": request.profile.model_dump(mode="json"),
             "evidence": [item.model_dump(mode="json") for item in evidence],
         })
-        candidates = generated.get("ideas", [])[:3]
-        if not candidates:
-            raise ValueError("Idea generator returned no candidates for retrieved evidence")
+        response = GenerateResponse.model_validate(generated)
+        if not response.ideas or len(response.ideas) > 3 or response.rounds < 1 or response.rounds > 3:
+            raise ValueError("Invalid debate candidates or round count")
+        if len(response.reviews) != len(response.ideas):
+            raise ValueError("Each candidate requires a debate review")
+        known_evidence = {item.evidence_id: item for item in evidence}
+        if len({idea.title for idea in response.ideas}) != len(response.ideas):
+            raise ValueError("Duplicate debate candidate")
+        for idea, review in zip(response.ideas, response.reviews):
+            if (review.title != idea.title or not idea.title.strip() or not idea.summary.strip()
+                    or not inspect_untrusted_text(idea.title).supported
+                    or not inspect_untrusted_text(idea.summary).supported
+                    or set(idea.evidence_ids) - known_evidence.keys()):
+                raise ValueError("Invalid candidate or evidence citations")
+            for excerpt in review.gaps + review.objections:
+                source = known_evidence.get(excerpt.evidence_id)
+                if source is None or not excerpt.quote.strip() or excerpt.quote not in source.quote:
+                    raise ValueError("Debate excerpt does not match retrieved evidence")
+        yield event("debate", "M8/M12", "Reviewed candidate gaps and objections against retrieved excerpts",
+                    rounds=response.rounds, reviews=[review.model_dump(mode="json") for review in response.reviews])
+        limitations.append("Debate excerpts are lexical leads, not verified claims; objections require human assessment and do not automatically defeat ideas.")
+        candidates = [idea.model_dump(mode="json") for idea in response.ideas]
     ideas = []
     for candidate in candidates:
         title, summary = candidate["title"], candidate["summary"]

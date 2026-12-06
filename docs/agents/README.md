@@ -5,8 +5,9 @@ T06 provides deterministic, dependency-injected building blocks under
 
 - `orchestrator.py`: bounded retries, timeout failures, budget pause/approval,
   trace events, and selective rerun tracking.
-- `debate.py`: evidence-aware M8 candidates with a maximum of three rounds;
-  evidence-free or Skeptic-defeated ideas are dropped.
+- `debate.py`: source-excerpt gap and skeptic leads with exact-match critic checks.
+  The legacy Boolean callback helper is not used by Discover and does not
+  establish that an objection is evidence-backed.
 - `scorers.py`: four concurrent M9 lanes mapped exactly once to six dimensions;
   missing evidence produces abstention instead of a guessed score.
 - `guardrails.py`: input length rails, prompt-injection detection, fail-closed

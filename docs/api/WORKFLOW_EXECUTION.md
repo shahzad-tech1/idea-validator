@@ -34,3 +34,12 @@ in-flight runs and their status even though completed saved ideas remain. Use a
 single gateway replica until run state is shared. Challenge accepts an exact
 excerpt from saved evidence; it does not perform semantic verification.
 Trained-model inference and external collection remain separate work.
+
+Discover's M8 response contains candidate evidence IDs and one rule-based
+review round. The Gap Analyst and Skeptic select topic-related excerpts using
+lexical cues; the critic checks their IDs and exact text against retrieved
+evidence. M3 validates those references before scoring and publishes the review
+in a `debate` progress event. These passages are leads, not proof that a gap
+exists or that an objection defeats an idea. There is no semantic adjudication,
+revision, or multi-round debate in the configured provider; the intended fuller
+debate remains incomplete.

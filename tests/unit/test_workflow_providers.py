@@ -350,3 +350,15 @@ def test_injected_card_cannot_enter_search(tmp_path, monkeypatch, evidence):
         .status_code
         == 503
     )
+
+
+def test_real_generator_returns_cited_gap_and_skeptic_passages(profile, evidence):
+    item = {**evidence, "quote": "Python sqlite has a missing feature and a security risk."}
+    response = client("m8-idea-gen").post("/generate", json={"query": "Python sqlite", "profile": profile, "evidence": [item]})
+    assert response.status_code == 200
+    result = response.json()
+    assert result["rounds"] == 1
+    assert result["ideas"][0]["evidence_ids"] == [item["evidence_id"]]
+    review = result["reviews"][0]
+    expected = [{"evidence_id": item["evidence_id"], "quote": item["quote"]}]
+    assert review["gaps"] == review["objections"] == expected
