@@ -20,6 +20,10 @@ labeller may enter `2` (relevant), `1` (partial), or `0` (not relevant), plus
 their name and date. `ai_suggested_label` and its rationale are separate,
 optional fields and must never be copied into `human_label`.
 
+For independent review, use `manual_label_queue.csv`. It contains the same
+evidence rows and blank human fields but intentionally omits all AI-label
+columns, so recommended labels cannot influence the reviewer interface.
+
 Score only after at least 20 queries have human authorship and human result
 labels:
 

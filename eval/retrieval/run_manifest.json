@@ -1,19 +1,18 @@
 {
-  "commit_sha": "7025becf9789990448f08525d456b447e9e9391e",
+  "commit_sha": "af190d5f9c75aa59eb62e8e51505ed71060e1b67",
   "kb_file": "data/kb/cards.jsonl",
   "kb_sha256": "35c9f41d4d345a456e8bf590dc81c19a2325b78c32298b5d7beb746d27fb4a45",
   "modes": [
-    "lexical"
+    "lexical",
+    "semantic"
   ],
   "requested_modes": [
     "lexical",
     "semantic"
   ],
-  "mode_errors": {
-    "semantic": "ModuleNotFoundError: No module named 'tokenizers'"
-  },
+  "mode_errors": {},
   "top_k": 10,
   "timestamp": "2026-12-06T15:22:01.231731Z",
   "query_count": 25,
-  "result_count": 56
+  "result_count": 237
 }

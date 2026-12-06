@@ -23,6 +23,10 @@ LABEL_FIELDS = [
     "query_id", "rank", "mode", "evidence_id", "source", "url", "quote",
     "human_label", "labeller", "labelled_at", "ai_suggested_label", "ai_suggestion_rationale",
 ]
+MANUAL_FIELDS = [
+    "query_id", "query_text", "intended_niche", "rank", "mode", "evidence_id", "source", "url", "quote",
+    "human_label", "labeller", "labelled_at",
+]
 
 
 def _sha256(path: Path) -> str:
@@ -94,6 +98,19 @@ def main() -> None:
         writer = csv.DictWriter(stream, fieldnames=LABEL_FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    with (OUT / "manual_label_queue.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=MANUAL_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        query_by_id = {query["query_id"]: query for query in queries}
+        manual_rows = []
+        for row in rows:
+            context = query_by_id[row["query_id"]]
+            manual_rows.append({
+                **{field: row[field] for field in LABEL_FIELDS if field in MANUAL_FIELDS},
+                "query_text": context["query_text"],
+                "intended_niche": context["intended_niche"],
+            })
+        writer.writerows(manual_rows)
     manifest = {
         "commit_sha": _commit(), "kb_file": str(kb.relative_to(ROOT)).replace("\\", "/"),
         "kb_sha256": _sha256(kb), "modes": sorted({row["mode"] for row in rows}),
