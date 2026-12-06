@@ -41,5 +41,5 @@ The matrix records planned roles and estimated splits. The cited commits and PRs
 are references for the team to reconcile with the final release history before signing.
 
 ## Signatures
-- **Muhammad Ali (24i-3158):** ________________________ Date: ____________ *(signature pending)*
-- **Shahzad Ahmad (24i-3090):** ________________________ Date: ____________ *(signature pending)*
+- **Muhammad Ali (24i-3158):** Muhammad Ali Date: 2026-12-06 
+- **Shahzad Ahmad (24i-3090):** Shahzad Ahmad Date: 2026-12-06
