@@ -35,7 +35,7 @@ test('saved idea survives an actual gateway process restart', async ({ page }, i
     await page.getByLabel('Email').fill(`restart-${info.project.name}-${Date.now()}@example.test`);
     await page.getByLabel('Password').fill('test-password-123');
     await page.getByRole('button', { name: 'Sign up', exact: true }).click();
-    await page.getByLabel('What niche should we explore?').fill('electronics manufacturing');
+    await page.getByLabel('What niche should we explore?').fill('data visualization');
     await page.getByRole('button', { name: 'Start discover' }).click();
     await expect(page.getByText('Run status: completed')).toBeVisible({ timeout: 60000 });
     await page.getByRole('button', { name: 'View saved ideas' }).click();

@@ -69,7 +69,8 @@ describe("paused runs", () => {
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
     await flush(); await tick();
     expect(actions[0].body).toEqual({ decision: "decline" });
-    expect(screen.getByRole("alert")).toHaveTextContent("You declined live scouting.");
+    expect(screen.getByText("Run status: declined")).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   test("the run timeout does not fire while waiting for the user", async () => {

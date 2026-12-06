@@ -141,7 +141,12 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
       while (current()) {
         if (run.profile_version !== profile.profile_version) throw new Error("Your profile changed. Refresh your profile before starting another run.");
         setStatus(run.status);
-        if (run.status === "failed" || run.status === "declined") throw new Error(run.error || "The workflow did not complete. Please try again.");
+        if (run.status === "declined") {
+          setPending(null);
+          setActive(false);
+          return;
+        }
+        if (run.status === "failed") throw new Error(run.error || "The workflow did not complete. Please try again.");
         if (run.status === "completed") {
           if (!run.result) throw new Error("The completed run did not include results");
           setResult(run.result); setCacheHit(run.cache_hit ?? false); break;
