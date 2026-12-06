@@ -61,6 +61,18 @@ async def execute_workflow(
     evidence = [item for item in search.results if inspect_untrusted_text(item.quote).supported]
     # Repeated quote IDs never increase evidence coverage.
     evidence = list({item.evidence_id: item for item in evidence}.values())
+    known = {item.evidence_id for item in evidence}
+
+    def validate_scores(scores: list[DimensionScore], rubric: str) -> None:
+        if len(scores) != len(DIMENSION_NAMES) or {score.dimension for score in scores} != set(DIMENSION_NAMES):
+            raise ValueError("Scorer must return each dimension exactly once")
+        if any(set(score.evidence_ids) - known for score in scores):
+            raise ValueError("Scorer returned unknown evidence IDs")
+        if any(score.confidence > 0 and not score.evidence_ids for score in scores):
+            raise ValueError("Non-abstaining scores must cite retrieved evidence")
+        if any(score.rubric_version != rubric for score in scores):
+            raise ValueError("Scorer returned an unexpected rubric version")
+
     m10_url = os.getenv("M10_URL", "").strip()
     m10_rubric = os.getenv("M10_RUBRIC_VERSION", "evidence-rubric-v1")
     limitations = [
@@ -100,11 +112,12 @@ async def execute_workflow(
                                    {**scoring_body, "rubric": m10_rubric},
                                    timeout=min(120, max(1, float(os.getenv("M10_TIMEOUT_SECONDS", "60")))), retries=0)
                     ).scores
+                    validate_scores(scores, m10_rubric)
                     expected_rubric = m10_rubric
                     m10_used = True
                 except (httpx.HTTPError, ValueError) as exc:
-                    limitations.append(f"M10 unavailable for {title[:80]!r}; used the M9 fallback ({type(exc).__name__}).")
-                    yield event("scoring_fallback", "M9", "M10 unavailable; using the deterministic scorer fallback")
+                    limitations.append(f"M10 unavailable or invalid for {title[:80]!r}; used the M9 fallback ({type(exc).__name__}).")
+                    yield event("scoring_fallback", "M9", "M10 unavailable or invalid; using the deterministic scorer fallback")
                     scores = ScoreResponse.model_validate(await post(
                         service_url("M9_URL", "http://m9-scorers:8009") + "/score", scoring_body,
                     )).scores
@@ -115,13 +128,7 @@ async def execute_workflow(
         else:
             scores = [DimensionScore(dimension=name, score=0, confidence=0, evidence_ids=[],
                                      reason="Abstained: no retrieved evidence", rubric_version="evidence-rubric-v1") for name in DIMENSION_NAMES]
-        known = {item.evidence_id for item in evidence}
-        if any(set(score.evidence_ids) - known for score in scores):
-            raise ValueError("Scorer returned unknown evidence IDs")
-        if any(score.confidence > 0 and not score.evidence_ids for score in scores):
-            raise ValueError("Non-abstaining scores must cite retrieved evidence")
-        if any(score.rubric_version != expected_rubric for score in scores):
-            raise ValueError("Scorer returned an unexpected rubric version")
+        validate_scores(scores, expected_rubric)
         if m10_used:
             limitations.append(f"M10 was used for {title[:80]!r}; returned abstentions are preserved.")
         # The lexical fallback measures coverage, not six independently validated

@@ -177,6 +177,53 @@ def test_configured_m10_is_attempted_before_m9_fallback(monkeypatch):
     assert hosts == ["m6-knowledge-base", "m10-scorer", "m11-verdict"]
 
 
+@pytest.mark.parametrize("mutation", ["unknown", "missing", "rubric", "incomplete"])
+def test_invalid_m10_output_falls_back_before_verdict(monkeypatch, mutation):
+    monkeypatch.setenv("M10_URL", "http://m10-scorer")
+    monkeypatch.setenv("M10_RUBRIC_VERSION", "model-rubric")
+    calls = []
+
+    def override(request, body):
+        if request.url.host != "m10-scorer":
+            return None
+        scores = recorded_scores()
+        for score in scores:
+            score["rubric_version"] = "model-rubric"
+        if mutation == "unknown":
+            scores[0]["evidence_ids"] = ["not-retrieved"]
+        elif mutation == "missing":
+            scores[0]["evidence_ids"] = []
+        elif mutation == "rubric":
+            scores[0]["rubric_version"] = "wrong-rubric"
+        else:
+            scores.pop()
+        return httpx.Response(200, json={"scores": scores})
+
+    events = collect(downstream_handler(calls, override=override))
+    assert any(event["event"] == "scoring_fallback" for event in events)
+    assert events[-1]["event"] == "completed"
+    assert any("M10 unavailable" in item for item in events[-1]["result"]["limitations"])
+    verdict = next(body for path, body in calls if path == "/verdict")
+    assert verdict["rubric_version"] == "evidence-rubric-v1"
+    assert all(score["evidence_ids"] == [item["evidence_id"] for item in evidence_items()]
+               for score in verdict["scores"])
+
+
+def test_invalid_m10_and_m9_outputs_never_reach_verdict(monkeypatch):
+    monkeypatch.setenv("M10_URL", "http://m10-scorer")
+    calls = []
+
+    def override(request, body):
+        if request.url.path == "/score":
+            scores = recorded_scores()
+            scores[0]["evidence_ids"] = ["not-retrieved"]
+            return httpx.Response(200, json={"scores": scores})
+
+    with pytest.raises(ValueError, match="unknown evidence"):
+        collect(downstream_handler(calls, override=override))
+    assert [path for path, _ in calls] == ["/search", "/score", "/score"]
+
+
 @pytest.mark.parametrize("kind", ["discover", "validate"])
 def test_no_evidence_abstains_without_generator_or_scorer(kind):
     calls = []
