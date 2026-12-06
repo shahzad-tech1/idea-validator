@@ -1,9 +1,17 @@
 import json
+from pathlib import Path
 
 import pytest
 
 from fine_tuning.evidence_public_scale.archive_hn import compare
 from fine_tuning.evidence_public_scale.triage_hn import triage
+
+# Tests that read HN evidence data or large training datasets require the full local
+# research corpus; skip them in CI where only tracked source files are present.
+pytestmark = pytest.mark.skipif(
+    not (Path("fine_tuning/evidence_public_scale/evidence.jsonl")).exists(),
+    reason="HN evidence data not available; run locally where full corpus exists",
+)
 
 
 def observation(comment_id='2', text='I use this tool', author='reader'):

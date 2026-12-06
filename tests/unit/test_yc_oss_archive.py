@@ -8,6 +8,12 @@ from fine_tuning.yc_oss_archive import ARCHIVE_URL, verify_company_evidence
 
 ARCHIVE_DIR = Path("fine_tuning/evidence_public_scale/yc_alternative")
 
+# Archive body files (.bin) are gitignored; skip the whole module when they are absent.
+pytestmark = pytest.mark.skipif(
+    not any((ARCHIVE_DIR / "bodies").glob("*.bin")),
+    reason="archive body files not available; run locally where full yc_alternative dataset exists",
+)
+
 
 @pytest.fixture(scope="module")
 def archived():

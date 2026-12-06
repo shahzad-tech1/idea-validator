@@ -11,6 +11,12 @@ from fine_tuning import train
 from fine_tuning.prepare_rubric_source import prepare
 from services.shared.schemas import DIMENSION_NAMES, ScoreRequest, ScoreResponse
 
+# v2 archive tests require the full local pilot dataset (body files are gitignored).
+_skip_v2 = pytest.mark.skipif(
+    not Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json").exists(),
+    reason="v2 pilot data not available; run locally where full pilot dataset exists",
+)
+
 
 @pytest.fixture(autouse=True)
 def fake_clock(monkeypatch, tmp_path):
@@ -706,6 +712,7 @@ def test_v2_live_fails_closed_before_call_or_journal(args):
     assert not args["output"].exists()
 
 
+@_skip_v2
 def test_v2_validator_binding_and_archive_fail_closed():
     request = Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json").read_text(encoding="utf-8")
     binding = {"check_evidence_v2": True, "validator": labeler._v2_validator_binding(),
@@ -719,6 +726,7 @@ def test_v2_validator_binding_and_archive_fail_closed():
     labeler._check_v2_binding({}, request)
 
 
+@_skip_v2
 def test_v2_archive_tampering_fails(monkeypatch):
     request = Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json").read_text(encoding="utf-8")
     original = Path.read_bytes
@@ -730,6 +738,7 @@ def test_v2_archive_tampering_fails(monkeypatch):
         labeler._require_v2_archive_proof(request)
 
 
+@_skip_v2
 def test_v2_verified_pilot_binding_with_mock_provider(args):
     args["request_path"] = Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json")
     def fake(payload, endpoint):
@@ -743,6 +752,7 @@ def test_v2_verified_pilot_binding_with_mock_provider(args):
     labeler._check_v2_binding(binding, args["request_path"].read_text(encoding="utf-8"))
 
 
+@_skip_v2
 def test_v2_independent_auth_archive_and_hold(args, monkeypatch):
     request_path = Path("fine_tuning/evidence_pilot_public/openapi-auth-independent.request.json")
     request = request_path.read_text(encoding="utf-8")
@@ -765,6 +775,7 @@ def test_v2_independent_auth_archive_and_hold(args, monkeypatch):
     assert sorted(p.name for p in args["run_dir"].iterdir()) == ["review-hold.json"]
 
 
+@_skip_v2
 def test_v2_export_replay_checks_proof_and_hold(args, tmp_path):
     source = Path("fine_tuning/evidence_pilot_public/source-openapi-auth-demand-v4")
     args["request_path"] = Path("fine_tuning/evidence_pilot_public/openapi-auth-demand-v4.request.json")

@@ -1,10 +1,20 @@
 import json
 from hashlib import sha256
+from pathlib import Path
 
 from fine_tuning.dataset import BASELINE_HASHES, FT, read_rows, validate_splits
 from fine_tuning.evidence_public_scale.integrate import SELECTED, assessments
 from services.shared.schemas import ScoreRequest
 from services.workflow_providers import score_evidence
+
+import pytest
+
+# These tests verify the public-evidence data pipeline and require the full local
+# research corpus; skip them in CI where the data directories are not committed.
+pytestmark = pytest.mark.skipif(
+    not (FT / "data/t06-public-evidence-draft").exists(),
+    reason="public evidence data not available; run locally where full corpus exists",
+)
 
 
 def test_integrated_public_draft_preserves_splits_and_abstains():

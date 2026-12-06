@@ -7,6 +7,14 @@ from fine_tuning import groq_dimension_labeler as labeler
 
 PILOT = Path("fine_tuning/evidence_pilot_public")
 
+# Archive body files (.bin) are gitignored to prevent accidental model-weight commits.
+# These tests require the full local pilot dataset; skip them in CI where only the
+# manifests/JSONL fixtures are present but the fetched-body cache is absent.
+pytestmark = pytest.mark.skipif(
+    not any((PILOT / "archive" / "bodies").glob("*.bin")),
+    reason="archive body files not available; run locally where full pilot data exists",
+)
+
 
 @pytest.mark.parametrize("request_name,manifest_name", [
     ("heatmap.request.json", "input_sources.jsonl"),
