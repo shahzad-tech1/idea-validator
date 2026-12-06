@@ -79,7 +79,7 @@ pipeline {
             when {
                 allOf {
                     not { triggeredBy 'TimerTrigger' }
-                    anyOf { branch 'dev'; branch 'main' }
+                    anyOf { branch 'dev'; branch 'main'; branch 'feat/t06-reviewable-data' }
                 }
             }
             steps {
@@ -93,7 +93,7 @@ pipeline {
             when {
                 allOf {
                     not { triggeredBy 'TimerTrigger' }
-                    anyOf { branch 'dev'; branch 'main' }
+                    anyOf { branch 'dev'; branch 'main'; branch 'feat/t06-reviewable-data' }
                 }
             }
             steps {
@@ -117,7 +117,7 @@ pipeline {
             when {
                 allOf {
                     not { triggeredBy 'TimerTrigger' }
-                    anyOf { branch 'dev'; branch 'main' }
+                    anyOf { branch 'dev'; branch 'main'; branch 'feat/t06-reviewable-data' }
                 }
             }
             steps {
