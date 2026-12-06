@@ -53,6 +53,10 @@ Next: complete isolated restore and test rotation procedure; prepare approval ar
 - Limits: debate and lanes are deterministic cue/feature checks (not LLM or human judgement; validity unmeasured). Cost is $0 because no paid provider is called. Paused-run context is held in gateway memory.
 - Needs peer review and CI on PR44. Afterwards: rebuild images and run the live website flow (Discover, Validate with clarification, approval pause, verdict, challenge, what-if, compare) before marking R030–R033, R036–R040 and R043 verified.
 
+## Security status — 6 December 2026
+
+- Part B branch `docs/ca-rotation-procedure` adds a sanitized, credential-free Minikube CA rotation/rollback procedure and approval request. The exposed certificate is **STILL VALID** and rotation awaits explicit approval. No Minikube, kubectl, Docker, Jenkins, registry, live cluster, credential, or certificate was accessed.
+- Offline CA test was not run because bash/openssl were unavailable; the output records this honestly. Full Minikube restore, version-matched etcd verification, device/FIFO handling, and live Jenkins/registry behavior remain UNVERIFIED.
 ## Retrieval evaluation queue — 6 December 2026
 
 - Part A branch `feat/retrieval-eval-queue` adds 25 Codex-drafted candidate queries, a deterministic in-process retrieval labelling queue, human-only scorer, and bounded M5 provider citation check. All candidate queries remain `authored_by_human=no`; no human labels exist yet.
