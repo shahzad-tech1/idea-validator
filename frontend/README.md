@@ -26,6 +26,6 @@ npm run test -- --run
 npm run build
 ```
 
-The UI does not fabricate Challenge or What-If results while those T04 routes
-return `501`; it presents the unavailable state until downstream workflow tasks
-provide real verdict data.
+Challenge and What-If versions are evaluated by the verdict service and saved
+through the gateway. Challenge objections must be exact excerpts of the selected
+saved evidence; the form can insert an excerpt for the user to review.
