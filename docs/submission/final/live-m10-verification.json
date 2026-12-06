@@ -1,0 +1,110 @@
+{
+  "endpoint": "http://127.0.0.1:18110/score",
+  "http_status": 200,
+  "latency_seconds": 96.11000000000058,
+  "request": {
+    "rubric": "rubric-v1",
+    "idea": {
+      "text": "A self hosted password manager for small business teams"
+    },
+    "evidence": [
+      {
+        "evidence_id": "143bf932a4db00432e7a3165#8e75516ab39ac8ec",
+        "card_id": "143bf932a4db00432e7a3165",
+        "quote": "The JSON API for the open source password manager for teams!",
+        "source": "github",
+        "platform": null,
+        "url": "https://github.com/passbolt/passbolt_api",
+        "retrieved_at": "2026-12-05T22:19:23.602660Z"
+      },
+      {
+        "evidence_id": "31e8e7912407fcb7003d8ed2#3bd3271daa6d4c55",
+        "card_id": "31e8e7912407fcb7003d8ed2",
+        "quote": "Simple password & identity management for teams. Acquired by LogMeIn\u2026",
+        "source": "yc",
+        "platform": null,
+        "url": "https://www.ycombinator.com/companies/meldium",
+        "retrieved_at": "2026-12-05T22:19:23.509242Z"
+      }
+    ]
+  },
+  "response": {
+    "scores": [
+      {
+        "dimension": "demand_pain",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on demand_pain: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "competition",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on competition: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "differentiation",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on differentiation: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "feasibility",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on feasibility: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "risk",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on risk: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      },
+      {
+        "dimension": "learning",
+        "score": 0.0,
+        "confidence": 0.0,
+        "evidence_ids": [],
+        "features": {
+          "lexical_lead_count": 0
+        },
+        "reason": "Abstained on learning: no dimension-specific evidence was identified.",
+        "rubric_version": "rubric-v1",
+        "model": "evidence-rubric-v1"
+      }
+    ],
+    "fallback_used": false
+  },
+  "adapter_sha256": "853901d9ea84b4fa4727fd9882a72b24bd80df4cbd8872f89e7be86e6b6b4e76",
+  "scope": "Actual offline adapter inference over HTTP; this is not a numeric-quality evaluation."
+}

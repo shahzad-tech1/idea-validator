@@ -75,7 +75,7 @@ class LocalModel:
                 return_tensors="pt", return_dict=False
             ).to(self._model.device)
             with torch.inference_mode():
-                output = self._model.generate(inputs, max_new_tokens=2048, do_sample=False)
+                output = self._model.generate(inputs, max_new_tokens=int(os.getenv("M10_MAX_NEW_TOKENS", "1024")), do_sample=False)
             return self._tokenizer.decode(output[0][inputs.shape[-1]:], skip_special_tokens=True)
 
     def is_configured(self) -> bool:
@@ -120,8 +120,10 @@ class LocalModel:
             if any((adapter_dir / name).is_file() for name in tokenizer_files):
                 tokenizer_path = self.adapter_path
         tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, local_files_only=True)
-        model = AutoModelForCausalLM.from_pretrained(self.model_path, local_files_only=True,
-                                                     use_kernels=False)
+        load_options: dict[str, Any] = {"local_files_only": True, "use_kernels": False}
+        if os.getenv("M10_DEVICE") == "cuda":
+            load_options.update(device_map="cuda", dtype="auto")
+        model = AutoModelForCausalLM.from_pretrained(self.model_path, **load_options)
         if self.adapter_path:
             from peft import PeftModel
 

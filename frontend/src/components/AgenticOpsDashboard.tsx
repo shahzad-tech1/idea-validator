@@ -26,9 +26,9 @@ export function AgenticOpsDashboard({ token }: { token: string }) {
     <div className="metric-grid">
       <div><strong>{data.runs.total}</strong><span>runs</span></div>
       <div><strong>${data.spend_usd.total.toFixed(2)}</strong><span>spend</span></div>
-      <div><strong>{data.latency_ms.average.toFixed(0)}ms</strong><span>average latency</span></div>
+      <div><strong>{data.latency_ms.max > 0 ? `${data.latency_ms.average.toFixed(0)}ms` : "Not measured"}</strong><span>average latency</span></div>
       <div><strong>{(data.cache_hit_rate * 100).toFixed(0)}%</strong><span>cache hit rate</span></div>
-      <div><strong>{(data.evaluation.pass_rate * 100).toFixed(0)}%</strong><span>eval pass rate</span></div>
+      <div><strong>{data.evaluation.cases > 0 ? `${(data.evaluation.pass_rate * 100).toFixed(0)}%` : "Not run"}</strong><span>eval pass rate</span></div>
       <div><strong>{Object.keys(data.drift.metrics ?? {}).length}</strong><span>drift metrics</span></div>
     </div>
     <h3>Recent runs</h3>

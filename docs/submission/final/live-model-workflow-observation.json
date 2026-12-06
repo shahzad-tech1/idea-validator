@@ -1,0 +1,238 @@
+{
+  "run": {
+    "run_id": "5a2e8fa5-61d8-4421-88f4-399bc6b50757",
+    "workflow_type": "validate",
+    "status": "completed",
+    "profile_version": 2,
+    "cache_hit": false,
+    "result": {
+      "ideas": [
+        {
+          "title": "A self hosted password manager for small business teams",
+          "summary": "A self hosted password manager for small business teams",
+          "verdict": {
+            "idea_id": "c3e055fb-75bc-4919-b6ed-b4c71b9067fe",
+            "version": 1,
+            "run_id": "5a2e8fa5-61d8-4421-88f4-399bc6b50757",
+            "verdict": "INSUFFICIENT EVIDENCE",
+            "stability": "STABLE",
+            "score": 0,
+            "confidence": 0,
+            "gates": {
+              "evidence": "fail",
+              "feasibility": "fail",
+              "risk": "fail",
+              "duplicate": "fail"
+            },
+            "weights": {
+              "demand_pain": 15,
+              "competition": 15,
+              "differentiation": 15,
+              "feasibility": 25,
+              "risk": 10,
+              "learning": 20
+            },
+            "thresholds": {
+              "T_go": 70,
+              "T_no": 50,
+              "floor": 1.5
+            },
+            "scores": [
+              {
+                "dimension": "demand_pain",
+                "score": 0,
+                "confidence": 0,
+                "evidence_ids": [],
+                "features": {
+                  "lexical_lead_count": 0
+                },
+                "reason": "Abstained on demand_pain: no dimension-specific evidence was identified. Decision abstained pending validated scoring.",
+                "rubric_version": "rubric-v1",
+                "model": "evidence-rubric-v1"
+              },
+              {
+                "dimension": "competition",
+                "score": 0,
+                "confidence": 0,
+                "evidence_ids": [],
+                "features": {
+                  "lexical_lead_count": 0
+                },
+                "reason": "Abstained on competition: no dimension-specific evidence was identified. Decision abstained pending validated scoring.",
+                "rubric_version": "rubric-v1",
+                "model": "evidence-rubric-v1"
+              },
+              {
+                "dimension": "differentiation",
+                "score": 0,
+                "confidence": 0,
+                "evidence_ids": [],
+                "features": {
+                  "lexical_lead_count": 0
+                },
+                "reason": "Abstained on differentiation: no dimension-specific evidence was identified. Decision abstained pending validated scoring.",
+                "rubric_version": "rubric-v1",
+                "model": "evidence-rubric-v1"
+              },
+              {
+                "dimension": "feasibility",
+                "score": 0,
+                "confidence": 0,
+                "evidence_ids": [],
+                "features": {
+                  "lexical_lead_count": 0
+                },
+                "reason": "Abstained on feasibility: no dimension-specific evidence was identified. Decision abstained pending validated scoring.",
+                "rubric_version": "rubric-v1",
+                "model": "evidence-rubric-v1"
+              },
+              {
+                "dimension": "risk",
+                "score": 0,
+                "confidence": 0,
+                "evidence_ids": [],
+                "features": {
+                  "lexical_lead_count": 0
+                },
+                "reason": "Abstained on risk: no dimension-specific evidence was identified. Decision abstained pending validated scoring.",
+                "rubric_version": "rubric-v1",
+                "model": "evidence-rubric-v1"
+              },
+              {
+                "dimension": "learning",
+                "score": 0,
+                "confidence": 0,
+                "evidence_ids": [],
+                "features": {
+                  "lexical_lead_count": 0
+                },
+                "reason": "Abstained on learning: no dimension-specific evidence was identified. Decision abstained pending validated scoring.",
+                "rubric_version": "rubric-v1",
+                "model": "evidence-rubric-v1"
+              }
+            ],
+            "weakest_dimension": "demand_pain",
+            "what_would_make_go": [],
+            "sensitivity": {
+              "runs": 0,
+              "flipped": 0,
+              "flips": []
+            },
+            "versions": {
+              "engine": "m11@v1",
+              "rubrics": "rubric-v1",
+              "profile_weights": "portfolio"
+            },
+            "hard_gate_results": [
+              {
+                "gate": "Evidence",
+                "passed": false,
+                "reason": "Only 0 evidence sources (need >= 3)"
+              },
+              {
+                "gate": "Feasibility",
+                "passed": false,
+                "reason": "Estimated effort exceeds the student's available hours"
+              },
+              {
+                "gate": "Risk",
+                "passed": false,
+                "reason": "Risk score is below the minimum threshold; review required"
+              },
+              {
+                "gate": "Duplicate",
+                "passed": false,
+                "reason": "Existing product has the same core features without sufficient differentiation"
+              }
+            ],
+            "profile_version": 2,
+            "rubric_version": "rubric-v1"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "143bf932a4db00432e7a3165#8e75516ab39ac8ec",
+          "card_id": "143bf932a4db00432e7a3165",
+          "quote": "The JSON API for the open source password manager for teams!",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/passbolt/passbolt_api",
+          "retrieved_at": "2026-12-06T01:30:42.942636Z"
+        },
+        {
+          "evidence_id": "31e8e7912407fcb7003d8ed2#3bd3271daa6d4c55",
+          "card_id": "31e8e7912407fcb7003d8ed2",
+          "quote": "Simple password & identity management for teams. Acquired by LogMeIn…",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/meldium",
+          "retrieved_at": "2026-12-06T01:30:42.830277Z"
+        },
+        {
+          "evidence_id": "612427819a3673c43509b788#8d4699520e31fffe",
+          "card_id": "612427819a3673c43509b788",
+          "quote": "The Emperor's New Password Manager: Security Analysis of Web-based Password Managers",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.21236/ada614474",
+          "retrieved_at": "2026-12-06T01:30:43.037805Z"
+        },
+        {
+          "evidence_id": "01592bcec1b7ecc805423c72#56e0023602e13f7b",
+          "card_id": "01592bcec1b7ecc805423c72",
+          "quote": "A Parent-Child Password Manager",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.22215/etd/2016-13886",
+          "retrieved_at": "2026-12-06T01:30:42.979323Z"
+        },
+        {
+          "evidence_id": "ccb3324901a9e0e8fa1cdaac#a3efeab1f714dad0",
+          "card_id": "ccb3324901a9e0e8fa1cdaac",
+          "quote": "Encouraging Password Manager Adoption by Meeting Adopter Self-Determination Needs (Extended Version)",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.2139/ssrn.3259563",
+          "retrieved_at": "2026-12-06T01:30:43.076684Z"
+        },
+        {
+          "evidence_id": "e99fa7fe8f775d017b88c36f#220c7765aa20820a",
+          "card_id": "e99fa7fe8f775d017b88c36f",
+          "quote": "Design and Development of a Password Manager With Multi-Layer Encryption Built With Rust and TypeScript",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.21070/ups.11686",
+          "retrieved_at": "2026-12-06T01:30:43.090439Z"
+        },
+        {
+          "evidence_id": "29d6d0b340e33d799cb965f3#169bc12b61aa280c",
+          "card_id": "29d6d0b340e33d799cb965f3",
+          "quote": "MonoPass: A Password Manager without Master Password Authentication",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.1145/3397482.3450720",
+          "retrieved_at": "2026-12-06T01:30:43.004405Z"
+        },
+        {
+          "evidence_id": "787e529831228ac7837e270d#bb8dd3060a583463",
+          "card_id": "787e529831228ac7837e270d",
+          "quote": "Horcrux, a Password Manager for Paranoids",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.18130/v3n76w",
+          "retrieved_at": "2026-12-06T01:30:43.048684Z"
+        }
+      ],
+      "limitations": [
+        "M10 is configured; endpoint routing alone does not establish model provenance.",
+        "M10 was used for 'A self hosted password manager for small business teams'; returned abstentions are preserved."
+      ]
+    },
+    "error": null
+  },
+  "screenshot": "13-model-workflow.png",
+  "sha256": "ff40af79cce8f739899f9c124946ca0e98c6904e9717d3c04ef8aabc2614f3b1",
+  "captured_at": "2026-12-06T01:32:01.421Z",
+  "url": "http://127.0.0.1:3001/"
+}

@@ -1,0 +1,389 @@
+[
+  {
+    "case": "student_team",
+    "query": "What opportunities exist for helping university students find compatible teammates for course projects?",
+    "response": {
+      "query": "What opportunities exist for helping university students find compatible teammates for course projects?",
+      "results": [
+        {
+          "evidence_id": "70bbeae0d8566c9b3b554ff5#5e5dbc035eb302bc",
+          "card_id": "70bbeae0d8566c9b3b554ff5",
+          "quote": "A Strategy for Structuring Teams Collaboration in University Course Projects",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.5220/0012075800003552",
+          "retrieved_at": "2026-12-06T01:33:23.578501Z"
+        },
+        {
+          "evidence_id": "6a2328537294050c39ff1a22#856bd1fbe83f45bf",
+          "card_id": "6a2328537294050c39ff1a22",
+          "quote": "School & university students working together on projects - the way forward?",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=6299255",
+          "retrieved_at": "2026-12-06T01:33:23.575339Z"
+        },
+        {
+          "evidence_id": "4b401d62eee01d666818d715#708db7ea23fb3007",
+          "card_id": "4b401d62eee01d666818d715",
+          "quote": "COURSE PROJECTS AS VALUE CO-CREATION TOOLS: DEVELOPING UNIVERSITY COLLABORATION OPPORTUNITIES",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.1080/10528008.2023.2253799",
+          "retrieved_at": "2026-12-06T01:33:23.562685Z"
+        },
+        {
+          "evidence_id": "ffd3a267367cccd50b04167e#af025573aae1ea12",
+          "card_id": "ffd3a267367cccd50b04167e",
+          "quote": "How Do Students Perceive Their Teammates? A Qualitative Study of Peer Evaluation in SE Course Projects",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.1145/3803437.3805781",
+          "retrieved_at": "2026-12-06T01:33:23.623191Z"
+        }
+      ],
+      "total_found": 4
+    },
+    "latency_seconds": 1.375,
+    "assessment": "unlabeled; do not transfer prior review labels"
+  },
+  {
+    "case": "passwords",
+    "query": "A self hosted password manager for small business teams",
+    "response": {
+      "query": "A self hosted password manager for small business teams",
+      "results": [
+        {
+          "evidence_id": "143bf932a4db00432e7a3165#8e75516ab39ac8ec",
+          "card_id": "143bf932a4db00432e7a3165",
+          "quote": "The JSON API for the open source password manager for teams!",
+          "source": "github",
+          "platform": null,
+          "url": "https://github.com/passbolt/passbolt_api",
+          "retrieved_at": "2026-12-06T01:33:24.684981Z"
+        },
+        {
+          "evidence_id": "31e8e7912407fcb7003d8ed2#3bd3271daa6d4c55",
+          "card_id": "31e8e7912407fcb7003d8ed2",
+          "quote": "Simple password & identity management for teams. Acquired by LogMeIn\u00e2\u20ac\u00a6",
+          "source": "yc",
+          "platform": null,
+          "url": "https://www.ycombinator.com/companies/meldium",
+          "retrieved_at": "2026-12-06T01:33:24.588564Z"
+        },
+        {
+          "evidence_id": "612427819a3673c43509b788#8d4699520e31fffe",
+          "card_id": "612427819a3673c43509b788",
+          "quote": "The Emperor's New Password Manager: Security Analysis of Web-based Password Managers",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.21236/ada614474",
+          "retrieved_at": "2026-12-06T01:33:24.742518Z"
+        },
+        {
+          "evidence_id": "01592bcec1b7ecc805423c72#56e0023602e13f7b",
+          "card_id": "01592bcec1b7ecc805423c72",
+          "quote": "A Parent-Child Password Manager",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.22215/etd/2016-13886",
+          "retrieved_at": "2026-12-06T01:33:24.717005Z"
+        },
+        {
+          "evidence_id": "ccb3324901a9e0e8fa1cdaac#a3efeab1f714dad0",
+          "card_id": "ccb3324901a9e0e8fa1cdaac",
+          "quote": "Encouraging Password Manager Adoption by Meeting Adopter Self-Determination Needs (Extended Version)",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.2139/ssrn.3259563",
+          "retrieved_at": "2026-12-06T01:33:24.778448Z"
+        },
+        {
+          "evidence_id": "e99fa7fe8f775d017b88c36f#220c7765aa20820a",
+          "card_id": "e99fa7fe8f775d017b88c36f",
+          "quote": "Design and Development of a Password Manager With Multi-Layer Encryption Built With Rust and TypeScript",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.21070/ups.11686",
+          "retrieved_at": "2026-12-06T01:33:24.790260Z"
+        },
+        {
+          "evidence_id": "29d6d0b340e33d799cb965f3#169bc12b61aa280c",
+          "card_id": "29d6d0b340e33d799cb965f3",
+          "quote": "MonoPass: A Password Manager without Master Password Authentication",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.1145/3397482.3450720",
+          "retrieved_at": "2026-12-06T01:33:24.726879Z"
+        },
+        {
+          "evidence_id": "787e529831228ac7837e270d#bb8dd3060a583463",
+          "card_id": "787e529831228ac7837e270d",
+          "quote": "Horcrux, a Password Manager for Paranoids",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.18130/v3n76w",
+          "retrieved_at": "2026-12-06T01:33:24.754340Z"
+        }
+      ],
+      "total_found": 8
+    },
+    "latency_seconds": 1.139999999999418,
+    "assessment": "unlabeled; do not transfer prior review labels"
+  },
+  {
+    "case": "solar",
+    "query": "Solar panel fault detection for commercial rooftop installations",
+    "response": {
+      "query": "Solar panel fault detection for commercial rooftop installations",
+      "results": [
+        {
+          "evidence_id": "0da86410118a56b87041f1af#032e28dfd38de3b2",
+          "card_id": "0da86410118a56b87041f1af",
+          "quote": "<jats:p>Surface defects in solar panels have a detrimental impact on the performance and reliability of the system. In this research paper, we proposed an automatic fault detection model for solar panels using a deep learning model based on the VGG16 (CNN) architecture with trans",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.61704/pr.710",
+          "retrieved_at": "2026-12-06T01:33:25.904317Z"
+        },
+        {
+          "evidence_id": "e693945e311b1b6ce7236c07#24691ba39eccfb15",
+          "card_id": "e693945e311b1b6ce7236c07",
+          "quote": "Battling Entropy In Commercial Rooftop HVAC Systems with Advanced Fault Detection and Diagnostics",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.1201/9781003151906-35",
+          "retrieved_at": "2026-12-06T01:33:25.975255Z"
+        },
+        {
+          "evidence_id": "0e91c722491e3489e41d8bbe#f231c7cd5e9ffe44",
+          "card_id": "0e91c722491e3489e41d8bbe",
+          "quote": "Streamlining structural engineering compliance of rooftop solar photovoltaic installations using an open-source approach",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.1016/j.solener.2024.113074",
+          "retrieved_at": "2026-12-06T01:33:25.904420Z"
+        },
+        {
+          "evidence_id": "474a3d25c37d71b3b7229493#7397f79c2ce56a18",
+          "card_id": "474a3d25c37d71b3b7229493",
+          "quote": "<jats:p>Residential rooftop solar panel installations are limited in part by the high cost of structural related code requirements for field installation. Permitting solar installations is difficult because there is a belief among residential permitting authorities that typical r",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.2172/1166692",
+          "retrieved_at": "2026-12-06T01:33:25.920376Z"
+        }
+      ],
+      "total_found": 4
+    },
+    "latency_seconds": 1.2030000000086147,
+    "assessment": "unlabeled; do not transfer prior review labels"
+  },
+  {
+    "case": "health",
+    "query": "Remote blood glucose monitoring for patients with diabetes",
+    "response": {
+      "query": "Remote blood glucose monitoring for patients with diabetes",
+      "results": [
+        {
+          "evidence_id": "71ea250ada445bac95b6071d#e25fe9c72fcbbeaa",
+          "card_id": "71ea250ada445bac95b6071d",
+          "quote": "Remote Patient Monitoring Software",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=49454965",
+          "retrieved_at": "2026-12-06T01:33:27.075509Z"
+        },
+        {
+          "evidence_id": "2e2e3d1be34aef6ec7ad4b8c#4f7c1d5cedd6a7a7",
+          "card_id": "2e2e3d1be34aef6ec7ad4b8c",
+          "quote": "Israeli device banishes finger-pricking for sugar levels in diabetes patients",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=15858350",
+          "retrieved_at": "2026-12-06T01:33:27.053774Z"
+        },
+        {
+          "evidence_id": "e2b0f1ece7a6f96171b57b2d#f141d1ea69271748",
+          "card_id": "e2b0f1ece7a6f96171b57b2d",
+          "quote": "Wearable Sensors: A call to action for remote patient monitoring and assessment",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=23748955",
+          "retrieved_at": "2026-12-06T01:33:27.110359Z"
+        },
+        {
+          "evidence_id": "f2ac9856cfee706e9a0dccf3#142ca84577d9d91c",
+          "card_id": "f2ac9856cfee706e9a0dccf3",
+          "quote": "11 Lessons Learned from Remote Patient Monitoring",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=18232359",
+          "retrieved_at": "2026-12-06T01:33:27.113953Z"
+        },
+        {
+          "evidence_id": "90c7ecece93dd84ead4c0fa8#e17862d8c7b31dc0",
+          "card_id": "90c7ecece93dd84ead4c0fa8",
+          "quote": "Implantable device could save diabetes patients from dangerously low blood sugar",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=44576813",
+          "retrieved_at": "2026-12-06T01:33:27.087382Z"
+        },
+        {
+          "evidence_id": "cc9299694647838863870707#4afc4927203c66c9",
+          "card_id": "cc9299694647838863870707",
+          "quote": "Remote Patient Monitoring for Chemotherapy, A New Take",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=24113896",
+          "retrieved_at": "2026-12-06T01:33:27.101889Z"
+        },
+        {
+          "evidence_id": "81f1a4fb328fd651801e7792#ff9c6e4e1af5309f",
+          "card_id": "81f1a4fb328fd651801e7792",
+          "quote": "Show HN: Lara Health remote patient monitoring",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=24451055",
+          "retrieved_at": "2026-12-06T01:33:27.082186Z"
+        },
+        {
+          "evidence_id": "40886d87cbc8a65d7a226a76#7c9ed5545554dde8",
+          "card_id": "40886d87cbc8a65d7a226a76",
+          "quote": "Glooko Helps Patients Manage Diabetes Digitally",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=6459757",
+          "retrieved_at": "2026-12-06T01:33:27.058393Z"
+        }
+      ],
+      "total_found": 8
+    },
+    "latency_seconds": 1.110000000000582,
+    "assessment": "unlabeled; do not transfer prior review labels"
+  },
+  {
+    "case": "ambiguous",
+    "query": "A bank fraud detection service for credit card transactions",
+    "response": {
+      "query": "A bank fraud detection service for credit card transactions",
+      "results": [
+        {
+          "evidence_id": "8dc6a54c14e47875d9d08d5a#935d4cfe92a47b65",
+          "card_id": "8dc6a54c14e47875d9d08d5a",
+          "quote": "Analysis of Credit Card Fraud Detection Techniques",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.21275/v5i3.nov162099",
+          "retrieved_at": "2026-12-06T01:33:28.352132Z"
+        },
+        {
+          "evidence_id": "f5545c22bc8c7b6c64d7c114#25bd9b1fc91a0d4c",
+          "card_id": "f5545c22bc8c7b6c64d7c114",
+          "quote": "Credit Card Fraud Detection.",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.63227/652.299.70",
+          "retrieved_at": "2026-12-06T01:33:28.387343Z"
+        },
+        {
+          "evidence_id": "d582adcacf3649282b811d86#60a5a1fde9d25c87",
+          "card_id": "d582adcacf3649282b811d86",
+          "quote": "Credit Card Fraud Detection on European Cardholders' Transactions Using Machine Learning",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.2139/ssrn.5194880",
+          "retrieved_at": "2026-12-06T01:33:28.376962Z"
+        },
+        {
+          "evidence_id": "0da83c27e482aa57ca58ff1b#38f41816a3015b28",
+          "card_id": "0da83c27e482aa57ca58ff1b",
+          "quote": "Evaluating Credit Card Transactions in the Frequency Domain for a Proactive Fraud Detection Approach",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.5220/0006425803350342",
+          "retrieved_at": "2026-12-06T01:33:28.307087Z"
+        },
+        {
+          "evidence_id": "0322809e164c9201da87584c#06ab0a06713ab846",
+          "card_id": "0322809e164c9201da87584c",
+          "quote": "Table 2: Credit card fraud transaction detection confusion matrix.",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.7717/peerjcs.1634/table-2",
+          "retrieved_at": "2026-12-06T01:33:28.305421Z"
+        },
+        {
+          "evidence_id": "e80d83a3aa899a673333c4f2#be85373b86a55c4d",
+          "card_id": "e80d83a3aa899a673333c4f2",
+          "quote": "Credit card fraud is the most frequent fraud that is making a big financial loss on a global level. Researchers have implemented many machine learning algorithms to detect the credit card frauds. This research has briefly described several algorithms and compares the performance ",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.14293/s2199-1006.1.sor-.ppfi7p0.v1",
+          "retrieved_at": "2026-12-06T01:33:28.384256Z"
+        },
+        {
+          "evidence_id": "3e4ed29c31eaa6adedad191c#90ae2a2507fe4fdf",
+          "card_id": "3e4ed29c31eaa6adedad191c",
+          "quote": "<jats:p>&lt;p&gt;&lt;span&gt;Credit card fraud represents a $28.58 billion annual challenge globally, with traditional detection systems struggling to adapt to evolving fraud patterns while maintaining low false positive rates. This paper introduces a novel four-stage Large Langu",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.2139/ssrn.7534478",
+          "retrieved_at": "2026-12-06T01:33:28.321636Z"
+        },
+        {
+          "evidence_id": "089c30d56783f3335db7224c#d0e9e07e9958613b",
+          "card_id": "089c30d56783f3335db7224c",
+          "quote": "The outcome shows not only that our model successfully identifies fraud but also a flawless depiction of its decision-making process and thus an optimal and reliable solution for banks.</jats:p>",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.2139/ssrn.7727919",
+          "retrieved_at": "2026-12-06T01:33:28.306683Z"
+        },
+        {
+          "evidence_id": "5cd67e42db11cfd72aeca240#e4f94fb496071bf0",
+          "card_id": "5cd67e42db11cfd72aeca240",
+          "quote": "Intro to Processing Online Credit Card Transactions",
+          "source": "hackernews",
+          "platform": null,
+          "url": "https://news.ycombinator.com/item?id=5303",
+          "retrieved_at": "2026-12-06T01:33:28.331512Z"
+        },
+        {
+          "evidence_id": "530e6609ade706703b13b5f9#ae918b80a947eb1f",
+          "card_id": "530e6609ade706703b13b5f9",
+          "quote": "<jats:p>Credit card fraud continues to pose serious financial risks. Therefore, advanced fraud detection methods are required. This study evaluates AI-based models for detection of fraud, such as machine learning, deep learning and hybrid approaches, and compares them to traditio",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.2139/ssrn.5278257",
+          "retrieved_at": "2026-12-06T01:33:28.327980Z"
+        }
+      ],
+      "total_found": 16
+    },
+    "latency_seconds": 1.2810000000026776,
+    "assessment": "unlabeled; do not transfer prior review labels"
+  },
+  {
+    "case": "unsupported",
+    "query": "Quantum whale translation for underwater lawyers",
+    "response": {
+      "query": "Quantum whale translation for underwater lawyers",
+      "results": [
+        {
+          "evidence_id": "ee316eb32a1afb53ccfd5731#546ebd2581b01625",
+          "card_id": "ee316eb32a1afb53ccfd5731",
+          "quote": "Decision letter for \"Improving Underwater Image Quality Through Real-ESRGAN With Whale Optimization Algorithm\"",
+          "source": "crossref",
+          "platform": null,
+          "url": "https://doi.org/10.1002/itl2.70047/v2/decision1",
+          "retrieved_at": "2026-12-06T01:33:30.146740Z"
+        }
+      ],
+      "total_found": 1
+    },
+    "latency_seconds": 1.7969999999913853,
+    "assessment": "unlabeled; do not transfer prior review labels"
+  }
+]

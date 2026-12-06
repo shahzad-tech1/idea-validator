@@ -25,6 +25,17 @@ ALLOWED_DOMAINS.update(filter(None, os.getenv("M5_ALLOWED_DOMAINS", "").split(",
 policy = ToolLayer(ALLOWED_DOMAINS)
 
 
+def missing_api_robots(response: httpx.Response, hostname: str | None) -> bool:
+    """Stack Exchange encodes an absent route as a JSON 404 with HTTP 400."""
+    if hostname != "api.stackexchange.com" or response.status_code != 400:
+        return False
+    try:
+        payload = response.json()
+    except ValueError:
+        return False
+    return isinstance(payload, dict) and payload.get("error_id") == 404 and payload.get("error_name") == "no_method"
+
+
 def transport(url: str) -> tuple[int, str]:
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.port not in (None, 443) or parsed.username or parsed.password:
@@ -41,7 +52,7 @@ def transport(url: str) -> tuple[int, str]:
             rules.parse(robots.text.splitlines())
             if not rules.can_fetch(headers["User-Agent"], url):
                 raise PermissionError("Source robots policy disallows this URL")
-        elif robots.status_code not in (404, 410):
+        elif robots.status_code not in (404, 410) and not missing_api_robots(robots, parsed.hostname):
             raise PermissionError("Source robots policy could not be verified")
         with client.stream("GET", url, headers=headers) as response:
             chunks = bytearray()
