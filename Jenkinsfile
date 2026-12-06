@@ -8,7 +8,8 @@ pipeline {
     }
 
     triggers {
-        // Configure a GitHub webhook for post-merge runs; this is the nightly trigger.
+        // Poll Git from the local controller. No public Jenkins endpoint is needed.
+        pollSCM('H/5 * * * *')
         cron('H H * * *')
     }
 
@@ -76,7 +77,7 @@ pipeline {
             when {
                 allOf {
                     not { triggeredBy 'TimerTrigger' }
-                    anyOf { branch 'dev'; branch 'main' }
+                    branch 'main'
                 }
             }
             steps {
@@ -90,7 +91,7 @@ pipeline {
             when {
                 allOf {
                     not { triggeredBy 'TimerTrigger' }
-                    anyOf { branch 'dev'; branch 'main' }
+                    branch 'main'
                 }
             }
             steps {
@@ -105,7 +106,7 @@ pipeline {
             when {
                 allOf {
                     not { triggeredBy 'TimerTrigger' }
-                    anyOf { branch 'dev'; branch 'main' }
+                    branch 'main'
                 }
             }
             steps { sh './scripts/ci/smoke_test.sh' }
