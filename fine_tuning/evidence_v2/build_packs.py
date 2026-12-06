@@ -436,6 +436,13 @@ def summarise(packs: list[dict]) -> dict:
     }
 
 
+def write_jsonl(path: Path, rows: list[dict]) -> None:
+    text = "".join(
+        json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in rows
+    )
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", type=Path, default=SOURCE)
@@ -465,15 +472,8 @@ def main() -> None:
         build_pack(row, cards, fetch)
         for row in select_rows(args.source, args.per_source)
     ]
-    write = lambda name, lines: (args.output_dir / name).write_text(
-        "".join(
-            json.dumps(x, ensure_ascii=False, sort_keys=True) + "\n" for x in lines
-        ),
-        encoding="utf-8",
-        newline="\n",
-    )  # noqa: E731
-    write("packs.jsonl", packs)
-    write("receipts.jsonl", fetch.receipts if fetch else [])
+    write_jsonl(args.output_dir / "packs.jsonl", packs)
+    write_jsonl(args.output_dir / "receipts.jsonl", fetch.receipts if fetch else [])
     summary = summarise(packs) | {
         "source_dir": str(args.source.relative_to(ROOT))
         if args.source.is_relative_to(ROOT)
