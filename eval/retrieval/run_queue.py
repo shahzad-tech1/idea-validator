@@ -96,7 +96,7 @@ def main() -> None:
         writer.writerows(rows)
     manifest = {
         "commit_sha": _commit(), "kb_file": str(kb.relative_to(ROOT)).replace("\\", "/"),
-        "kb_sha256": _sha256(kb), "modes": [row["mode"] for row in rows],
+        "kb_sha256": _sha256(kb), "modes": sorted({row["mode"] for row in rows}),
         "requested_modes": modes, "mode_errors": mode_errors, "top_k": 10,
         "timestamp": _timestamp(kb), "query_count": len(queries), "result_count": len(rows),
     }
