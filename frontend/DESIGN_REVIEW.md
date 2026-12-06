@@ -11,10 +11,13 @@ From PowerShell:
     node scripts/preview.mjs
 
 Open http://127.0.0.1:25373. Register a disposable account to inspect the
-workspace. The preview runs local application processes against separate SQLite
-files under D:/SCD_Work/tmp/frontend-design-preview. Ctrl+C stops its processes.
+workspace. The preview persists its account, history, evidence and trace data
+in SQLite files under D:/SCD_Work/tmp/frontend-design-preview. To reopen a
+database created by an older preview, set PREVIEW_RUN_ID to the numeric suffix
+of its app database before starting. Ctrl+C stops the preview processes.
 It refuses occupied ports. Docker, Kubernetes, Jenkins and the registry are not
-required. External scouting is unavailable; a budget gate can be declined.
+required. Approving scouting sends the research query to configured public
+providers through M5 and stores returned evidence in the preview database.
 Use "data visualization" for a KB-supported Discover example.
 
 ## Design
@@ -57,8 +60,12 @@ artifacts may contain disposable test account data; keep them out of Git.
 
 ## Scope and limits
 
-The review uses real local HTTP services and the committed KB. Deployment,
-external scouting and model accuracy are outside this frontend change.
+The browser review uses real local HTTP services and the committed KB.
+The live preview check also covers approved external scouting and verifies
+that validation completes and appears in History and AgenticOps. With the
+preview running, run `npx playwright test --config playwright.live-preview.config.ts`
+to repeat this check. It creates a disposable account and depends on providers
+returning results. Deployed acceptance and model accuracy remain unverified.
 Keyboard, overflow and reduced-motion checks are targeted checks, not a full
 screen-reader, WCAG or performance audit. Native HTML evidence accordions are
 used instead of introducing a new modal/dropdown system with no product need.
