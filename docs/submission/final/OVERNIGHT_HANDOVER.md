@@ -57,3 +57,7 @@ Next: complete isolated restore and test rotation procedure; prepare approval ar
 
 - Part B branch `docs/ca-rotation-procedure` adds a sanitized, credential-free Minikube CA rotation/rollback procedure and approval request. The exposed certificate is **STILL VALID** and rotation awaits explicit approval. No Minikube, kubectl, Docker, Jenkins, registry, live cluster, credential, or certificate was accessed.
 - Offline CA test was not run because bash/openssl were unavailable; the output records this honestly. Full Minikube restore, version-matched etcd verification, device/FIFO handling, and live Jenkins/registry behavior remain UNVERIFIED.
+## Retrieval evaluation queue — 6 December 2026
+
+- Part A branch `feat/retrieval-eval-queue` adds 25 Codex-drafted candidate queries, a deterministic in-process retrieval labelling queue, human-only scorer, and bounded M5 provider citation check. All candidate queries remain `authored_by_human=no`; no human labels exist yet.
+- Security status: the exposed certificate is **STILL VALID** and CA rotation awaits explicit approval. Part B is credential-free documentation only; no Minikube, kubectl, Docker, Jenkins, registry, live cluster, credential, or certificate was accessed.
