@@ -8,7 +8,6 @@ from uuid import uuid4
 import httpx
 
 from services.agentic.guardrails import inspect_untrusted_text
-from services.workflow_providers import GenerateResponse
 from services.shared.schemas import (
     DIMENSION_NAMES,
     DimensionScore,
@@ -20,6 +19,7 @@ from services.shared.schemas import (
     WorkflowRequest,
     WorkflowResult,
 )
+from services.workflow_providers import GenerateResponse
 
 
 def service_url(variable: str, default: str) -> str:
