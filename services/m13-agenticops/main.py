@@ -15,13 +15,22 @@ from shared.app_factory import create_app
 from shared.schemas import TraceRecord
 
 try:
-    from agentic.ops import PromptVersion, SQLiteTraceStore, check_budget, drift_report
+    from agentic.ops import (
+        PromptVersion,
+        SQLiteTraceStore,
+        check_budget,
+        drift_report,
+        measured_latencies,
+        usage_reported,
+    )
 except ModuleNotFoundError:
     from services.agentic.ops import (
         PromptVersion,
         SQLiteTraceStore,
         check_budget,
         drift_report,
+        measured_latencies,
+        usage_reported,
     )
 
 
@@ -100,14 +109,16 @@ async def calculate_drift(request: DriftRequest) -> dict[str, Any]:
 async def dashboard() -> dict[str, Any]:
     events = store.all_events()
     runs = {event.run_id for event in events}
-    cost = sum(event.cost_usd for event in events)
-    latency = [event.latency_ms for event in events]
+    measured_usage = [event for event in events if event.cost_usd is not None and usage_reported(event)]
+    cost = sum(event.cost_usd for event in measured_usage)
+    latency = measured_latencies(events)
     return {
         "schema_version": "agenticops.dashboard.v1",
         "generated_at": datetime.now(UTC).isoformat(),
         "runs": {"total": len(runs), "events": len(events)},
-        "spend_usd": {"total": round(cost, 6), "average_per_run": round(cost / len(runs), 6) if runs else 0.0},
-        "latency_ms": {"average": round(sum(latency) / len(latency), 2) if latency else 0.0, "max": max(latency, default=0)},
+        "spend_usd": {"total": round(cost, 6) if measured_usage else None, "average_per_run": round(cost / len({event.run_id for event in measured_usage}), 6) if measured_usage else None, "events": len(measured_usage)},
+        "latency_ms": {"average": round(sum(latency) / len(latency), 2) if latency else None, "max": max(latency) if latency else None, "samples": len(latency)},
+        "errors": {"events": sum(event.error is not None for event in events)},
         "cache_hit_rate": round(sum(event.cache_hit for event in events) / len(events), 4) if events else 0.0,
         "evaluation": {"cases": 0, "passed": 0, "pass_rate": 0.0},
         "drift": latest_drift,

@@ -43,6 +43,7 @@ def test_trace_store_summarizes_cost_latency_cache_and_rubric() -> None:
         "tokens_out": 5,
         "cost_usd": 0.5,
         "latency_ms": 150,
+        "latency_samples": 2,
         "cache_hits": 1,
         "retries": 1,
         "rubric_versions": ["r1"],

@@ -92,11 +92,14 @@ def test_each_event_forwards_valid_safe_metadata(
         assert trace["kind"] == "decision"
         assert trace["output"] == {
             "event": event["event"], "status": event["status"],
-            "usage_basis": "no_paid_call_reported; token_and_cost_defaults",
+            "usage_basis": "not_reported",
+            "latency_for_step": event["step_id"] - 1 if event["step_id"] > 1 else None,
+            "error_kind": "RuntimeError" if event["status"] == "failed" else None,
         }
         assert trace["input"] is None
-        assert trace["tokens_in"] == trace["tokens_out"] == trace["cost_usd"] == 0
-        assert trace["error"] == ("Workflow failed" if event["status"] == "failed" else None)
+        assert trace["tokens_in"] is trace["tokens_out"] is trace["cost_usd"] is None
+        assert (trace["latency_ms"] is None) == (event["step_id"] == 1)
+        assert trace["error"] == ("Workflow dependency error" if event["status"] == "failed" else None)
     assert streamed[-1]["status"] == ("failed" if fail else "completed")
     assert streamed[-1]["step_id"] == 3
     assert SECRET not in caplog.text
@@ -130,3 +133,24 @@ def test_m13_outage_is_bounded_logged_and_preserves_workflow(
     assert SECRET not in caplog.text
     if fail:
         assert SECRET not in json.dumps(streamed[-1])
+
+
+def test_stage_interval_records_real_elapsed_time(monkeypatch, orchestrator):
+    traces = []
+    async def workflow(run_id, kind, request, client):
+        yield {"event": "retrieving", "run_id": run_id, "step_id": 1, "agent": "M6", "status": "running"}
+        await asyncio.sleep(0.04)
+        yield {"event": "completed", "run_id": run_id, "step_id": 2, "agent": "M3", "status": "completed"}
+
+    def handle(request):
+        traces.append(json.loads(request.content))
+        return httpx.Response(200)
+
+    monkeypatch.setattr(orchestrator, "execute_workflow", workflow)
+    monkeypatch.setattr(httpx, "AsyncClient", lambda *a, **kw: ORIGINAL_ASYNC_CLIENT(transport=httpx.MockTransport(handle)))
+    with TestClient(orchestrator.app) as client:
+        response = client.post("/execute", json={"run_id": "timed", "kind": "validate", "request": {"idea": "test", "profile": {"user_id": "u", "hours_per_week": 1, "weeks_available": 1, "team_size": 1, "profile_version": 1}}})
+    assert response.status_code == 200
+    assert traces[0]["latency_ms"] is None
+    assert traces[1]["latency_ms"] >= 35
+    assert traces[1]["output"]["latency_for_step"] == 1
