@@ -191,6 +191,44 @@ def test_short_query_never_requests_empty_search(idea):
     assert len(targets) == 2 * len(queries) <= 6
 
 
+def test_fallback_queries_keep_topic_and_retrieve_source_citation():
+    seen = []
+
+    def transport(request):
+        target = httpx.URL(json.loads(request.content)["url"])
+        is_stack = target.host == "api.stackexchange.com"
+        query = target.params["q" if is_stack else "query"]
+        seen.append(query)
+        # This source is discoverable by the anchored fallback, but not by
+        # the full brief or the unanchored pairs previously sent to providers.
+        if not is_stack and query == "diabetes blood glucose":
+            return public_response({"hits": [{"objectID": "321", "title": "Glucose monitoring",
+                "story_text": "Diabetes blood glucose monitoring source text."}]})
+        return public_response({"items" if is_stack else "hits": []})
+
+    with httpx.Client(transport=httpx.MockTransport(core_transport(transport))) as client:
+        cards, queries = collect("diabetes patient monitoring blood glucose", client, "http://m5")
+    assert queries == ["diabetes patient monitoring blood glucose", "diabetes monitoring",
+                       "diabetes blood glucose"]
+    assert seen == [query for query in queries for _ in range(2)]
+    assert len(cards) == 1
+    assert cards[0].url == "https://news.ycombinator.com/item?id=321"
+    assert cards[0].text == "Diabetes blood glucose monitoring source text."
+    assert cards[0].source == "hackernews"
+
+
+@pytest.mark.parametrize("idea,expected", [
+    ("pharmacies", ["pharmacies"]),
+    ("inventory tracking", ["inventory tracking"]),
+])
+def test_short_queries_are_not_repeated_or_padded(idea, expected):
+    with httpx.Client(transport=httpx.MockTransport(core_transport(
+        lambda request: public_response({"items": [], "hits": []})
+    ))) as client:
+        _, queries = collect(idea, client, "http://m5")
+    assert queries == expected
+
+
 @pytest.mark.parametrize("idea", ["", "   ", "!!!"])
 def test_unsearchable_query_makes_no_requests(idea):
     def transport(request):
