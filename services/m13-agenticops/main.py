@@ -15,7 +15,14 @@ from shared.app_factory import create_app
 from shared.schemas import TraceRecord
 
 try:
-    from agentic.ops import PromptVersion, SQLiteTraceStore, check_budget, drift_report, measured_latencies, usage_reported
+    from agentic.ops import (
+        PromptVersion,
+        SQLiteTraceStore,
+        check_budget,
+        drift_report,
+        measured_latencies,
+        usage_reported,
+    )
 except ModuleNotFoundError:
     from services.agentic.ops import (
         PromptVersion,

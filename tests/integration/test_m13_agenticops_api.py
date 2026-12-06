@@ -68,6 +68,7 @@ def test_trace_budget_registry_drift_and_dashboard_api() -> None:
 
 def test_missing_usage_and_latency_are_not_fabricated(tmp_path, monkeypatch):
     import importlib
+
     from services.agentic.ops import SQLiteTraceStore
 
     module = importlib.import_module("services.m13-agenticops.main")
