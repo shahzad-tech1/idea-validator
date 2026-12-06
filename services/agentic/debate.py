@@ -62,7 +62,7 @@ def skeptic(evidence):
 
 
 def critic(excerpts, evidence):
-    """Reject unknown IDs and text that is not an exact retrieved excerpt."""
+    """M8 helper: filter unknown IDs and text absent from retrieved excerpts."""
     sources = {item.evidence_id: item.quote for item in evidence}
     return [(source_id, quote) for source_id, quote in excerpts
             if source_id in sources and quote.strip() and quote in sources[source_id]]

@@ -95,7 +95,7 @@ async def execute_workflow(
                 source = known_evidence.get(excerpt.evidence_id)
                 if source is None or not excerpt.quote.strip() or excerpt.quote not in source.quote:
                     raise ValueError("Debate excerpt does not match retrieved evidence")
-        yield event("debate", "M8/M12", "Reviewed candidate gaps and objections against retrieved excerpts",
+        yield event("debate", "M3/M8", "M8 selected lexical excerpt leads; M3 validated citations and exact text",
                     rounds=response.rounds, reviews=[review.model_dump(mode="json") for review in response.reviews])
         limitations.append("Debate excerpts are lexical leads, not verified claims; objections require human assessment and do not automatically defeat ideas.")
         candidates = [idea.model_dump(mode="json") for idea in response.ideas]

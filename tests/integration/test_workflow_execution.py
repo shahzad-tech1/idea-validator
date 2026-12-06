@@ -579,6 +579,8 @@ def test_discover_rejects_unverifiable_debate_before_scoring(failure):
 def test_discover_streams_debate_review():
     events = collect(downstream_handler([]), "discover")
     review = next(event for event in events if event["event"] == "debate")
+    assert review["agent"] == "M3/M8"
+    assert review["message"] == "M8 selected lexical excerpt leads; M3 validated citations and exact text"
     assert review["rounds"] == 1
     assert len(review["reviews"]) == 2
     assert any("human assessment" in item for item in events[-1]["result"]["limitations"])

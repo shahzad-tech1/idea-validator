@@ -5,7 +5,7 @@ T06 provides deterministic, dependency-injected building blocks under
 
 - `orchestrator.py`: bounded retries, timeout failures, budget pause/approval,
   trace events, and selective rerun tracking.
-- `debate.py`: source-excerpt gap and skeptic leads with exact-match critic checks.
+- `debate.py`: lexical gap and skeptic leads with an M8 exact-match filtering helper.
   The legacy Boolean callback helper is not used by Discover and does not
   establish that an objection is evidence-backed.
 - `scorers.py`: four concurrent M9 lanes mapped exactly once to six dimensions;

@@ -77,6 +77,11 @@ Every module runs in its own container on Kubernetes (minimum 6 distinct service
 ## 2. Core Workflows
 
 ### Discover Workflow (`M1 -> M2 -> M7+M6 -> M8 -> M12 -> M9..M11 -> M13`)
+The following describes the target architecture. The current execution uses M6,
+M8 lexical excerpt selection and filtering, and M3 citation checks; it does
+not call M12 or perform independent critique or multi-round debate. See
+[workflow execution](../api/WORKFLOW_EXECUTION.md) for the implemented path.
+
 1. **Request (M1, M2):** Student profile + niche wish.
 2. **Niches (M7 + M6):** Identify fitting rising/flat/saturated niches and trends.
 3. **Ideator (M8):** Proposes ideas citing gap evidence.

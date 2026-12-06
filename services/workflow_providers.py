@@ -397,8 +397,9 @@ def generate_ideas(request: GenerateRequest) -> GenerateResponse:
         if len(ideas) == 3:
             break
     # Gap Analyst and Skeptic surface exact source excerpts as leads, not
-    # conclusions about the proposal. Critic retains only resolvable verbatim
-    # excerpts. A lexical cue cannot establish that an idea has been defeated.
+    # conclusions about the proposal. An M8 helper retains resolvable verbatim
+    # excerpts; no independent M12 critic is called. A lexical cue cannot
+    # establish that an idea has been defeated.
     reviews = []
     for idea in ideas:
         related = [item for item in evidence if niche_tokens(request.query) & relevance_tokens(item.quote)]

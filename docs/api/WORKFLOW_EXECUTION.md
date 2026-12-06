@@ -37,9 +37,10 @@ Trained-model inference and external collection remain separate work.
 
 Discover's M8 response contains candidate evidence IDs and one rule-based
 review round. The Gap Analyst and Skeptic select topic-related excerpts using
-lexical cues; the critic checks their IDs and exact text against retrieved
-evidence. M3 validates those references before scoring and publishes the review
-in a `debate` progress event. These passages are leads, not proof that a gap
+lexical cues; an M8 helper filters IDs and exact text against the supplied
+evidence. M3 validates those references again before scoring and publishes the
+review in a `debate` progress event attributed to M3/M8. This path does not
+call M12 or run an independent critic. These passages are leads, not proof that a gap
 exists or that an objection defeats an idea. There is no semantic adjudication,
 revision, or multi-round debate in the configured provider; the intended fuller
 debate remains incomplete.
