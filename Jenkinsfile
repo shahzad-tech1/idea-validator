@@ -122,7 +122,7 @@ pipeline {
             }
             steps {
                 withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
-                    sh 'KUBE_NAMESPACE="$KUBE_NAMESPACE" ./scripts/ci/smoke_test_k8s.sh'
+                    sh 'KUBE_NAMESPACE="$KUBE_NAMESPACE" ./scripts/ci/smoke_test.sh'
                 }
             }
         }
