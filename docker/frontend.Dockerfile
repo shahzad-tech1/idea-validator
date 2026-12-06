@@ -5,7 +5,8 @@ RUN npm ci
 COPY frontend ./
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginx:stable-alpine
+RUN apk upgrade --no-cache
 COPY docker/frontend-nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/frontend-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
 RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh
