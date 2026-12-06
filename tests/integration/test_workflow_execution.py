@@ -95,9 +95,14 @@ def downstream_handler(calls, *, evidence=None, override=None):
                 200,
                 json={
                     "ideas": [
-                        {"title": title, "summary": title}
+                        {"title": title, "summary": title, "evidence_ids": [body["evidence"][0]["evidence_id"]]}
                         for title in ("Lower ranked Python", "Higher ranked Python")
-                    ]
+                    ],
+                    "rounds": 1,
+                    "reviews": [
+                        {"title": title, "gaps": [], "objections": []}
+                        for title in ("Lower ranked Python", "Higher ranked Python")
+                    ],
                 },
             )
         if path == "/score":
@@ -590,3 +595,39 @@ def test_actual_service_endpoints_execute_with_test_only_kb(
             assert all(
                 score["model"] == "evidence-rubric-v1" for score in verdict["scores"]
             )
+
+
+@pytest.mark.parametrize("failure", ["unknown_candidate", "unknown_objection", "fabricated_quote", "missing_review", "round_limit"])
+def test_discover_rejects_unverifiable_debate_before_scoring(failure):
+    calls = []
+    def override(request, body):
+        if request.url.path != "/generate":
+            return None
+        item = body["evidence"][0]
+        idea = {"title": "Python idea", "summary": "Python idea", "evidence_ids": [item["evidence_id"]]}
+        review = {"title": idea["title"], "gaps": [], "objections": [{"evidence_id": item["evidence_id"], "quote": item["quote"]}]}
+        result = {"ideas": [idea], "rounds": 1, "reviews": [review]}
+        if failure == "unknown_candidate":
+            idea["evidence_ids"] = ["missing"]
+        elif failure == "unknown_objection":
+            review["objections"][0]["evidence_id"] = "missing"
+        elif failure == "fabricated_quote":
+            review["objections"][0]["quote"] = "fabricated source statement"
+        elif failure == "missing_review":
+            result["reviews"] = []
+        else:
+            result["rounds"] = 4
+        return httpx.Response(200, json=result)
+    with pytest.raises(ValueError):
+        collect(downstream_handler(calls, override=override), "discover")
+    assert not any(path in ("/score", "/verdict") for path, _ in calls)
+
+
+def test_discover_streams_debate_review():
+    events = collect(downstream_handler([]), "discover")
+    review = next(event for event in events if event["event"] == "debate")
+    assert review["agent"] == "M3/M8"
+    assert review["message"] == "M8 selected lexical excerpt leads; M3 validated citations and exact text"
+    assert review["rounds"] == 1
+    assert len(review["reviews"]) == 2
+    assert any("human assessment" in item for item in events[-1]["result"]["limitations"])

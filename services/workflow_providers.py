@@ -18,6 +18,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from pydantic import Field
 
+from services.agentic.debate import critic, gap_analyst, skeptic
 from services.agentic.guardrails import inspect_untrusted_text
 from services.knowledge.cards import Card, CardStore
 from services.knowledge.retrieval import HybridRetriever
@@ -333,11 +334,25 @@ class GenerateRequest(Contract):
 class GeneratedIdea(Contract):
     title: str
     summary: str
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class DebateExcerpt(Contract):
+    evidence_id: str
+    quote: str
+
+
+class DebateReview(Contract):
+    title: str
+    gaps: list[DebateExcerpt]
+    objections: list[DebateExcerpt]
 
 
 class GenerateResponse(Contract):
     ideas: list[GeneratedIdea]
     method: str = METHOD
+    rounds: int = 0
+    reviews: list[DebateReview] = Field(default_factory=list)
 
 
 def generate_ideas(request: GenerateRequest) -> GenerateResponse:
@@ -368,6 +383,7 @@ def generate_ideas(request: GenerateRequest) -> GenerateResponse:
         seen_directions.add(title)
         ideas.append(
             GeneratedIdea(
+                evidence_ids=[item.evidence_id],
                 title=f"{title}: {request.query[:100]}",
                 summary=(
                     f"Hypothesis: prototype a tool to {proposal} for {request.query}. "
@@ -380,7 +396,21 @@ def generate_ideas(request: GenerateRequest) -> GenerateResponse:
         )
         if len(ideas) == 3:
             break
-    return GenerateResponse(ideas=ideas)
+    # Gap Analyst and Skeptic surface exact source excerpts as leads, not
+    # conclusions about the proposal. An M8 helper retains resolvable verbatim
+    # excerpts; no independent M12 critic is called. A lexical cue cannot
+    # establish that an idea has been defeated.
+    reviews = []
+    for idea in ideas:
+        related = [item for item in evidence if niche_tokens(request.query) & relevance_tokens(item.quote)]
+        gaps = critic(gap_analyst(related), evidence)
+        objections = critic(skeptic(related), evidence)
+        reviews.append(DebateReview(
+            title=idea.title,
+            gaps=[DebateExcerpt(evidence_id=source_id, quote=quote) for source_id, quote in gaps],
+            objections=[DebateExcerpt(evidence_id=source_id, quote=quote) for source_id, quote in objections],
+        ))
+    return GenerateResponse(ideas=ideas, rounds=1 if ideas else 0, reviews=reviews)
 
 
 class ScoringIdea(Contract):

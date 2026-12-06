@@ -1,6 +1,6 @@
 import pytest
 
-from services.agentic.debate import CandidateIdea, debate
+from services.agentic.debate import CandidateIdea, critic, debate, gap_analyst, skeptic
 from services.agentic.orchestrator import (
     BudgetPaused,
     RunState,
@@ -51,3 +51,22 @@ def test_selective_rerun_only_marks_changed_components() -> None:
         "competition",
         "rubric",
     }
+
+
+def test_debate_excerpt_roles_and_critic():
+    from types import SimpleNamespace
+    source = SimpleNamespace(evidence_id="source", quote="Python has a missing feature and a security risk.")
+    quiet = SimpleNamespace(evidence_id="other", quote="Python documentation describes functions.")
+    evidence = [source, quiet]
+    assert gap_analyst(evidence) == [("source", source.quote)]
+    assert skeptic(evidence) == [("source", source.quote)]
+    assert critic([("source", "security risk"), ("source", "invented"), ("unknown", source.quote), ("source", "")], evidence) == [("source", "security risk")]
+
+
+def test_legacy_rounds_are_bounded_and_counted():
+    idea = CandidateIdea("a", "b", ("e",))
+    assert debate([idea], lambda _: False).rounds == 1
+    assert debate([], lambda _: True).rounds == 0
+    for value in (0, 4):
+        with pytest.raises(ValueError):
+            debate([idea], lambda _: True, max_rounds=value)
