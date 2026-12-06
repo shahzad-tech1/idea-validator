@@ -8,7 +8,7 @@ from typing import Literal
 
 import httpx
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from services.agentic.execution import execute_workflow
 from services.shared.app_factory import create_app
@@ -56,17 +56,19 @@ class ExecutionRequest(BaseModel):
     run_id: str
     kind: Literal["discover", "validate"]
     request: WorkflowRequest
+    step_offset: int = Field(default=0, ge=0)
 
 
 @app.post("/execute")
 async def execute(payload: ExecutionRequest):
     async def stream():
-        last_step = 0
+        last_step = payload.step_offset
         stage_started = None
         async with httpx.AsyncClient() as client:
             try:
                 async with asyncio.timeout(150):
-                    async for event in execute_workflow(payload.run_id, payload.kind, payload.request, client):
+                    async for event in execute_workflow(payload.run_id, payload.kind, payload.request, client,
+                                                            step_offset=payload.step_offset):
                         elapsed = round((time.monotonic() - stage_started) * 1000) if stage_started is not None else None
                         previous_step = last_step if stage_started is not None else None
                         last_step = event["step_id"]

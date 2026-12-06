@@ -63,4 +63,4 @@ class HybridRetriever:
             vector_like = len(overlap) / math.sqrt(max(1, len(query_terms) * len(card_terms)))
             return sum(weights[term] for term in overlap) / total_weight + 0.1 * (lexical * 0.7 + vector_like * 0.3)
         ranked = sorted(((card, rank(card_terms)) for card, card_terms in indexed), key=lambda item: (-item[1], item[0].card_id))
-        return [RetrievalHit(card, score, EvidenceItem(evidence_id=f"evidence:{card.card_id}", card_id=card.card_id, quote=card.text[:280], source=card.source, url=card.url, retrieved_at=card.retrieved_at)) for card, score in ranked[:top_k] if score > 0]
+        return [RetrievalHit(card, score, EvidenceItem(evidence_id=f"evidence:{card.card_id}", card_id=card.card_id, quote=card.text[:280], source=card.source, url=card.url, retrieved_at=card.retrieved_at, published_at=card.published_at)) for card, score in ranked[:top_k] if score > 0]

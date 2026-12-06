@@ -106,7 +106,7 @@ class SqlRepository:
 
     def save_results(self, run: RunResponse, result: WorkflowResult, profile: StudentProfile) -> None:
         owner = UUID(self.run_owners[run.run_id])
-        context = {"profile": profile.model_dump(mode="json"), **result.model_dump(mode="json", exclude={"ideas"})}
+        context = {"profile": profile.model_dump(mode="json"), **result.model_dump(mode="json", exclude={"ideas", "niches", "debate"})}
         with session_scope(self.sessions) as session:
             for item in result.ideas:
                 verdict = item.verdict

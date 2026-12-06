@@ -7,7 +7,14 @@ from enum import Enum
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 
 class Contract(BaseModel):
@@ -86,6 +93,15 @@ class EvidenceItem(Contract):
     platform: str | None = None
     url: str
     retrieved_at: datetime
+    published_at: date | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unknown_publication(self, handler):
+        # Keep payloads byte-identical to the pre-``published_at`` contract when unknown.
+        data = handler(self)
+        if isinstance(data, dict) and data.get("published_at") is None:
+            data.pop("published_at", None)
+        return data
 
 
 class DimensionScore(Contract):
@@ -257,6 +273,8 @@ class SearchRequest(Contract):
     query: str = Field(min_length=1)
     top_k: int = Field(ge=1, le=100, default=10)
     filters: dict[str, Any] = Field(default_factory=dict)
+    # M3 disables implicit collection so live scouting passes the budget gate.
+    allow_collection: bool = True
 
 
 class SearchResponse(Contract):
@@ -303,6 +321,8 @@ class WorkflowRequest(Contract):
     profile: StudentProfile
     niche_wish: str | None = Field(default=None, max_length=500)
     idea: str | None = Field(default=None, max_length=2000)
+    clarifications: list[str] = Field(default_factory=list, max_length=5)
+    approved_operations: list[Literal["scouting"]] = Field(default_factory=list, max_length=5)
 
 
 class WorkflowIdea(Contract):
@@ -315,6 +335,8 @@ class WorkflowResult(Contract):
     ideas: list[WorkflowIdea]
     evidence: list[EvidenceItem] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
+    niches: list[dict[str, Any]] = Field(default_factory=list)
+    debate: dict[str, Any] | None = None
 
 
 Dimension = Literal["demand_pain", "competition", "differentiation", "feasibility", "risk", "learning"]
@@ -366,8 +388,9 @@ class IdeaHistory(Contract):
 class RunResponse(Contract):
     run_id: str
     workflow_type: Literal["discover", "validate"]
-    status: Literal["queued", "awaiting_approval", "running", "completed", "declined", "failed"]
+    status: Literal["queued", "awaiting_approval", "awaiting_input", "running", "completed", "declined", "failed"]
     profile_version: int
+    pending: dict[str, Any] | None = None
     cache_hit: bool = False
     result: WorkflowResult | None = None
     error: str | None = None

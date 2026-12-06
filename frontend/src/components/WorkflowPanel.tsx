@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Profile } from "../client";
 import { apiUrl, authHeaders } from "../api";
 import { LiveProgress } from "./LiveProgress";
+import { PendingAction, PendingRun } from "./PendingAction";
 import { ProgressEvent, parseSsePayload } from "../sse";
 import { VerdictCard } from "./VerdictCard";
 import { VerdictState } from "../verdict";
@@ -20,11 +21,16 @@ export type EvidenceItem = {
 type WorkflowResult = {
   ideas: { title: string; summary: string; verdict: VerdictOutput }[];
   evidence: EvidenceItem[]; limitations: string[];
+  niches?: { niche_id: string; name: string; trend: string; trend_basis: string; evidence_ids: string[] }[];
+  debate?: { rounds: number; claims: number; accepted: number; rejected: number;
+    defeated: { candidate_id: string; reason: string }[];
+    candidates?: { candidate_id: string; title: string }[] } | null;
 };
 type RunResponse = {
   run_id: string; status: string; profile_version: number; cache_hit?: boolean;
-  result?: WorkflowResult | null; error?: string | null;
+  result?: WorkflowResult | null; error?: string | null; pending?: PendingRun | null;
 };
+const PAUSED = ["awaiting_approval", "awaiting_input"];
 
 export function WorkflowPanel({ token, profile, openHistory }: { token: string; profile: Profile; openHistory?: () => void }) {
   const [kind, setKind] = useState<"discover" | "validate">("discover");
@@ -38,9 +44,12 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
   const [result, setResult] = useState<WorkflowResult | null>(null);
   const [cacheHit, setCacheHit] = useState(false);
   const operation = useRef<AbortController | null>(null);
+  const activeRun = useRef<string | null>(null);
+  const [pending, setPending] = useState<PendingRun | null>(null);
+  const [actionBusy, setActionBusy] = useState(false);
 
   useEffect(() => {
-    setActive(false); setEvents([]); setResult(null); setStatus(""); setError(""); setStreamWarning("");
+    setActive(false); setEvents([]); setResult(null); setStatus(""); setError(""); setStreamWarning(""); setPending(null);
     return () => { operation.current?.abort(); operation.current = null; };
   }, [token, profile.user_id, profile.profile_version]);
 
@@ -54,12 +63,18 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
     const stopStream = () => streamController.abort();
     controller.signal.addEventListener("abort", stopStream, { once: true });
     setActive(true); setError(""); setStreamWarning(""); setEvents([]);
-    setResult(null); setStatus("queued"); setCacheHit(false);
+    setResult(null); setStatus("queued"); setCacheHit(false); setPending(null);
     const fail = (message: string) => {
       if (current()) { setError(message); setStatus("failed"); setActive(false); }
       controller.abort();
     };
-    const timeout = window.setTimeout(() => fail("The run timed out. Please try again."), 180_000);
+    // The run timeout pauses while the server waits for the user's approval or answer.
+    let timeout: number | undefined;
+    const armTimeout = () => {
+      if (timeout === undefined) timeout = window.setTimeout(() => fail("The run timed out. Please try again."), 180_000);
+    };
+    const disarmTimeout = () => { window.clearTimeout(timeout); timeout = undefined; };
+    armTimeout();
 
     async function request(path: string, init: RequestInit = {}, signal = controller.signal) {
       const response = await fetch(apiUrl(path), {
@@ -121,6 +136,7 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
       if (!current()) return;
       if (!run.run_id) throw new Error("The server did not return a run ID");
       const runId = run.run_id;
+      activeRun.current = runId;
       void stream(runId);
       while (current()) {
         if (run.profile_version !== profile.profile_version) throw new Error("Your profile changed. Refresh your profile before starting another run.");
@@ -130,7 +146,9 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
           if (!run.result) throw new Error("The completed run did not include results");
           setResult(run.result); setCacheHit(run.cache_hit ?? false); break;
         }
-        if (!["queued", "running", "awaiting_approval"].includes(run.status)) throw new Error("The server returned an unsupported run status");
+        if (!["queued", "running", ...PAUSED].includes(run.status)) throw new Error("The server returned an unsupported run status");
+        if (PAUSED.includes(run.status)) { disarmTimeout(); setPending(run.pending ?? null); }
+        else { armTimeout(); setPending(null); }
         await new Promise<void>((resolve) => {
           const finish = () => { window.clearTimeout(timer); controller.signal.removeEventListener("abort", finish); resolve(); };
           const timer = window.setTimeout(finish, 500);
@@ -144,9 +162,30 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
     } catch (reason) {
       if (current()) { setError(reason instanceof Error ? reason.message : "Unable to run workflow"); setStatus("failed"); }
     } finally {
-      window.clearTimeout(timeout); streamController.abort();
+      disarmTimeout(); streamController.abort(); setPending(null); activeRun.current = null;
       controller.signal.removeEventListener("abort", stopStream);
       if (operation.current === controller) { operation.current = null; setActive(false); }
+    }
+  }
+
+  async function act(path: "approve" | "answer", body: object) {
+    const runId = activeRun.current;
+    if (!runId || actionBusy) return;
+    setActionBusy(true); setError("");
+    try {
+      const response = await fetch(apiUrl(`/runs/${encodeURIComponent(runId)}/${path}`), {
+        method: "POST", body: JSON.stringify(body),
+        headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(String(detail.detail?.message ?? `Request failed (${response.status})`));
+      }
+      setPending(null);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to send your response");
+    } finally {
+      setActionBusy(false);
     }
   }
 
@@ -173,6 +212,9 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
     {status && <p role="status">Run status: {status}</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {streamWarning && <p role="status">{streamWarning}</p>}
+    {pending && <PendingAction pending={pending} busy={actionBusy}
+      onDecision={(decision) => void act("approve", { decision })}
+      onAnswer={(answer) => void act("answer", { answer })} />}
     <LiveProgress events={events} />
     {result && <section aria-label="Workflow results">
       {result.ideas.length > 0 && openHistory && <button onClick={openHistory}>View saved ideas</button>}
@@ -182,6 +224,16 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
         <VerdictCard {...item.verdict} evidence={evidence} cacheHit={cacheHit}
           missingData={item.verdict.hard_gate_results?.filter((gate) => !gate.passed && gate.gate === "evidence").map((gate) => gate.reason || gate.gate)} />
       </section>)}
+      {result.niches && result.niches.length > 0 && <section aria-label="Niches"><h3>Niches and trends</h3><ul>
+        {result.niches.map((niche) => <li key={niche.niche_id}>{niche.name} — <strong>{niche.trend}</strong>
+          <small className="muted"> ({niche.evidence_ids.length} sources; {niche.trend_basis})</small></li>)}
+      </ul></section>}
+      {result.debate && <section aria-label="Debate"><h3>Debate</h3>
+        <p>{result.debate.rounds} round(s): {result.debate.accepted} of {result.debate.claims} claims accepted by the critic.</p>
+        {result.debate.defeated.length > 0 && <ul>{result.debate.defeated.map((item) => <li key={item.candidate_id}>
+          Eliminated: {result.debate?.candidates?.find((c) => c.candidate_id === item.candidate_id)?.title ?? item.candidate_id} — {item.reason}
+        </li>)}</ul>}
+      </section>}
       {result.evidence.length > 0 && <section aria-label="Evidence"><h3>Evidence</h3><ul>
         {result.evidence.map((item) => <li key={item.evidence_id}>
           {evidence[item.evidence_id] ? <a href={item.url}>{item.source || item.evidence_id}</a> : <span>{item.source || item.evidence_id}</span>}

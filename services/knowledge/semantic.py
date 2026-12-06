@@ -113,5 +113,6 @@ def search(query: str, cards: list[Card], top_k: int) -> list[RetrievalHit]:
                 ranked.append(RetrievalHit(card, best_score, EvidenceItem(
                     evidence_id=card.card_id + "#" + sha256(best_quote.encode()).hexdigest()[:16],
                     card_id=card.card_id, quote=best_quote, source=card.source,
-                    url=card.url, retrieved_at=card.retrieved_at)))
+                    url=card.url, retrieved_at=card.retrieved_at,
+                    published_at=card.published_at)))
     return sorted(ranked, key=lambda hit: (-hit.score, hit.card.card_id))[:top_k]

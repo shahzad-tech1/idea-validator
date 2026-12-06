@@ -21,7 +21,7 @@ def search(request: SearchRequest) -> SearchResponse:
         # Collection is explicitly enabled by deployment configuration. Public
         # network access stays in M5; provider outages preserve existing results.
         ingestion = os.getenv("M6_INGESTION_URL", "").strip()
-        if ingestion and result.total_found < 3:
+        if ingestion and request.allow_collection and result.total_found < 3:
             try:
                 response = httpx.post(ingestion.rstrip("/") + "/ingest",
                                       json={"query": request.query}, timeout=35)

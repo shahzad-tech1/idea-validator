@@ -62,6 +62,8 @@ class BackendService:
         database_url = os.getenv("DATABASE_URL")
         self.repository = repository or (SqlRepository(database_url) if database_url else MemoryRepository())
         self.secret = secret_value.encode()
+        # Canonical requests of runs paused for approval or input, keyed by run ID.
+        self.paused_requests: dict[str, WorkflowRequest] = {}
 
     def _token(self, user_id: str) -> str:
         signature = hmac.new(self.secret, user_id.encode(), hashlib.sha256).hexdigest()
@@ -94,16 +96,35 @@ class BackendService:
         run = RunResponse(run_id=str(uuid4()), workflow_type=workflow_type, status="queued", profile_version=self.profile(user_id).profile_version)
         return self.repository.save_run(run, user_id)
 
+    def resume_request(self, run_id: str, *, approve: str | None = None,
+                       answer: str | None = None) -> WorkflowRequest:
+        """Return the paused request updated with the user's approval or answer."""
+        request = self.paused_requests.pop(run_id, None)
+        if request is None:
+            raise LookupError("The paused workflow context is no longer available; start a new run.")
+        updates: dict[str, object] = {}
+        if approve:
+            updates["approved_operations"] = sorted({*request.approved_operations, approve})
+        if answer is not None:
+            updates["clarifications"] = [*request.clarifications, answer][:5]
+        return request.model_copy(update=updates)
+
+    def _last_step(self, run_id: str) -> int:
+        steps = [event.get("step_id", 0) for event in self.repository.events.get(run_id, [])]
+        return max((step for step in steps if isinstance(step, int) and step < 999), default=0)
+
     async def execute_run(self, run_id: str, request: WorkflowRequest) -> None:
         run = self.repository.runs[run_id]
         run.status = "running"
+        run.pending = None
         try:
             async with asyncio.timeout(160):
                 stream_timeout = min(140, max(30, float(os.getenv("WORKFLOW_STREAM_READ_TIMEOUT_SECONDS", "30"))))
                 async with httpx.AsyncClient(timeout=httpx.Timeout(30, read=stream_timeout)) as client:
                     url = os.getenv("M3_URL", "http://m3-orchestrator:8002").rstrip("/") + "/execute"
-                    async with client.stream("POST", url, json={"run_id": run_id, "kind": run.workflow_type,
-                                                              "request": request.model_dump(mode="json")}) as response:
+                    body = {"run_id": run_id, "kind": run.workflow_type, "request": request.model_dump(mode="json"),
+                            "step_offset": self._last_step(run_id)}
+                    async with client.stream("POST", url, json=body) as response:
                         response.raise_for_status()
                         async for line in response.aiter_lines():
                             if not line:
@@ -119,10 +140,16 @@ class BackendService:
                             elif event.get("event") == "failed":
                                 run.status = "failed"
                                 run.error = event["message"]
+                            elif event.get("event") in ("awaiting_approval", "awaiting_input"):
+                                self.paused_requests[run_id] = request
+                                run.pending = {key: event[key] for key in ("operation", "forecast", "questions")
+                                               if key in event}
+                                run.pending["kind"] = "approval" if event["event"] == "awaiting_approval" else "input"
+                                run.status = event["event"]
                             self.repository.event(run_id, event)
-                            if run.status in ("completed", "failed"):
+                            if run.status in ("completed", "failed", "awaiting_approval", "awaiting_input"):
                                 break
-                        if run.status not in ("completed", "failed"):
+                        if run.status not in ("completed", "failed", "awaiting_approval", "awaiting_input"):
                             raise ValueError("orchestrator stream ended without a result")
         except Exception:
             logging.getLogger(__name__).exception("Workflow failed: %s", run_id)
