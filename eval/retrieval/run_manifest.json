@@ -1,5 +1,5 @@
 {
-  "commit_sha": "ccb3f2e554a7776e157e56c9471547fc998afee0",
+  "commit_sha": "7025becf9789990448f08525d456b447e9e9391e",
   "kb_file": "data/kb/cards.jsonl",
   "kb_sha256": "35c9f41d4d345a456e8bf590dc81c19a2325b78c32298b5d7beb746d27fb4a45",
   "modes": [
@@ -15,5 +15,5 @@
   "top_k": 10,
   "timestamp": "2026-12-06T15:22:01.231731Z",
   "query_count": 25,
-  "result_count": 78
+  "result_count": 56
 }
