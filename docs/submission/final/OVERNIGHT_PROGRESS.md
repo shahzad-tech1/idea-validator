@@ -21,4 +21,5 @@
 - Final full Python run after semantic/model changes: 573 passed, 1 skipped, 1 warning; Ruff and Mypy passed. Frontend: 34 tests plus lint/typecheck/build passed.
 - Actual localhost GPU M10 request returned HTTP 200, six abstentions, 96.11 seconds. The first failed attempt is retained separately. A website Validate run using the optional M10 host route completed with INSUFFICIENT EVIDENCE.
 - Temporary GPU server stopped after verification. Normal local demo configuration restored; secured Jenkins and Minikube remain stopped.
+- PR35 was opened with peer review requested. Its first clean CI run found NumPy missing from root test dependencies; the tested local NumPy version was added so bounded-retrieval regressions execute on CI rather than being skipped.
 - Latest six-domain result counts are 4, 8, 4, 8, 10, 1 after the bounded-passage update. All new results remain unlabelled.

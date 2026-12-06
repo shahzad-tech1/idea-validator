@@ -10,3 +10,5 @@ SQLAlchemy>=2.0.30
 alembic>=1.13.2
 redis>=5.0.4
 psycopg[binary]>=3.1.19
+# Passage-vector arithmetic and bounded semantic retrieval regression checks.
+numpy==1.26.4
