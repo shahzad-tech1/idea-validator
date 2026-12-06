@@ -23,6 +23,7 @@ from fastapi import (
 )
 from fastapi.responses import StreamingResponse
 
+from services.agentic.guardrails import inspect_untrusted_text
 from services.m2_backend.repositories.sql import SqlRepository, VersionConflict
 from services.m2_backend.services.backend import BackendService, token_secret
 from services.shared.schemas import (
@@ -139,7 +140,8 @@ def _canonical_workflow_request(request: WorkflowRequest, user_id: str) -> Workf
         raise _error("profile_not_owned", "workflow profile does not belong to this user", status.HTTP_403_FORBIDDEN)
     if request.profile.profile_version != stored.profile_version:
         raise _error("profile_stale", "workflow profile version is stale", status.HTTP_409_CONFLICT)
-    return request.model_copy(update={"profile": stored})
+    # Approvals are granted only through /runs/{id}/approve, never by the start request.
+    return request.model_copy(update={"profile": stored, "approved_operations": []})
 
 
 def _owned_run(run_id: str, user_id: str) -> RunResponse:
@@ -176,23 +178,53 @@ async def run_events(run_id: str, user_id: str = Depends(current_user)) -> Strea
     return StreamingResponse(stream(), media_type="text/event-stream")
 
 
+def _gateway_event(run: RunResponse, name: str, message: str) -> None:
+    service.repository.event(run.run_id, {"event": name, "run_id": run.run_id, "step_id": service._last_step(run.run_id) + 1,
+                                          "agent": "gateway", "status": run.status, "cost_usd": 0.0, "message": message})
+
+
 @router.post("/runs/{run_id}/answer", response_model=RunResponse)
-async def answer(run_id: str, payload: RunAnswer, user_id: str = Depends(current_user)) -> RunResponse:
+async def answer(run_id: str, payload: RunAnswer, background: BackgroundTasks,
+                 user_id: str = Depends(current_user)) -> RunResponse:
     run = _owned_run(run_id, user_id)
     if run.status in ("completed", "failed", "declined"):
         raise _error("run_terminal", "This run has already finished", 409)
-    service.repository.event(run_id, {"event": "answer", "run_id": run_id, "step_id": 1, "agent": "gateway", "status": run.status, "cost_usd": 0.0, "message": payload.answer})
-    return run
+    text = payload.answer.strip()
+    if not text or not inspect_untrusted_text(text).supported:
+        raise _error("invalid_answer", "The answer failed input validation", 422)
+    if run.status != "awaiting_input":
+        _gateway_event(run, "answer", text)
+        return run
+    try:
+        resumed = service.resume_request(run_id, answer=text)
+    except LookupError as exc:
+        raise _error("run_context_lost", str(exc), 409) from exc
+    run.status, run.pending = "running", None
+    _gateway_event(run, "answer", "Clarification received; resuming validation")
+    background.add_task(service.execute_run, run_id, resumed)
+    return run.model_copy(deep=True)
 
 
 @router.post("/runs/{run_id}/approve", response_model=RunResponse)
-async def approve(run_id: str, payload: RunDecision, user_id: str = Depends(current_user)) -> RunResponse:
+async def approve(run_id: str, payload: RunDecision, background: BackgroundTasks,
+                  user_id: str = Depends(current_user)) -> RunResponse:
     run = _owned_run(run_id, user_id)
     if run.status != "awaiting_approval":
         raise _error("approval_not_pending", "This run is not awaiting approval", 409)
-    run.status = "running" if payload.decision == "approve" else "declined"
-    service.repository.event(run_id, {"event": "approval", "run_id": run_id, "step_id": 1, "agent": "gateway", "status": run.status, "cost_usd": 0.0, "message": payload.decision})
-    return run
+    operation = (run.pending or {}).get("operation", "scouting")
+    if payload.decision == "decline":
+        service.paused_requests.pop(run_id, None)
+        run.status, run.pending = "declined", None
+        _gateway_event(run, "approval", f"User declined {operation}")
+        return run.model_copy(deep=True)
+    try:
+        resumed = service.resume_request(run_id, approve=operation)
+    except LookupError as exc:
+        raise _error("run_context_lost", str(exc), 409) from exc
+    run.status, run.pending = "running", None
+    _gateway_event(run, "approval", f"User approved {operation}; resuming")
+    background.add_task(service.execute_run, run_id, resumed)
+    return run.model_copy(deep=True)
 
 
 @router.get("/ideas")

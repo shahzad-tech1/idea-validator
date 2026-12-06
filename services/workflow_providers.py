@@ -317,6 +317,7 @@ def search_cards(request: SearchRequest) -> SearchResponse:
                 source=hit.card.source,
                 url=hit.card.url,
                 retrieved_at=hit.card.retrieved_at,
+                published_at=hit.card.published_at,
             )
         )
     validate_evidence(results)

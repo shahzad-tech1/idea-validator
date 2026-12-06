@@ -33,7 +33,7 @@ def run_workflow(monkeypatch, orchestrator, handler, *, fail=False):
              "agent": "M3", "status": "completed", "result": {"idea": SECRET}}
         )
 
-    async def workflow(run_id, kind, request, client):
+    async def workflow(run_id, kind, request, client, **_):
         assert request.idea == SECRET
         for event in events:
             yield event
@@ -137,7 +137,7 @@ def test_m13_outage_is_bounded_logged_and_preserves_workflow(
 
 def test_stage_interval_records_real_elapsed_time(monkeypatch, orchestrator):
     traces = []
-    async def workflow(run_id, kind, request, client):
+    async def workflow(run_id, kind, request, client, **_):
         yield {"event": "retrieving", "run_id": run_id, "step_id": 1, "agent": "M6", "status": "running"}
         await asyncio.sleep(0.04)
         yield {"event": "completed", "run_id": run_id, "step_id": 2, "agent": "M3", "status": "completed"}
