@@ -40,6 +40,13 @@ approximate hours and sign the table themselves. No signatures were generated.
 The matrix records planned roles and estimated splits. The cited commits and PRs
 are references for the team to reconcile with the final release history before signing.
 
+## Local acceptance follow-up — 6 December 2026
+
+Codex prepared the declined-run UI fix and local browser acceptance suite on
+`test/live-application-acceptance` at the user's request. Eight desktop/mobile
+browser tests and 40 frontend unit tests passed. Student attribution and review
+remain pending; see `docs/reports/LIVE_ACCEPTANCE_20261206.md`.
+
 ## Signatures
 - **Muhammad Ali (24i-3158):** ________________________ Date: ____________ *(signature pending)*
 - **Shahzad Ahmad (24i-3090):** ________________________ Date: ____________ *(signature pending)*
