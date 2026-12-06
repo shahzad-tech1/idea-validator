@@ -1,0 +1,30 @@
+{
+  "packs": 12,
+  "evidence_items_per_pack": [
+    7,
+    12,
+    9,
+    6,
+    8,
+    6,
+    6,
+    9,
+    2,
+    7,
+    6,
+    9
+  ],
+  "items_by_kind": {
+    "original": 12,
+    "hncomment": 20,
+    "kbalt": 20,
+    "readme": 4,
+    "ghmeta": 4,
+    "issue": 9,
+    "hnmention": 17,
+    "hnpost": 1
+  },
+  "source_dir": "fine_tuning\\data\\t06-scorer-300-evidence",
+  "blocked_hosts": [],
+  "created_at": "2026-12-06T17:41:52+00:00"
+}
