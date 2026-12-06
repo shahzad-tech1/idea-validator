@@ -12,8 +12,11 @@ m10 = importlib.import_module("services.m10-scorer.main")
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda request: response())
-    monkeypatch.setattr(m10.app.state, "hosted_provider", None)
+    # pytest 9.x setattr checks target.__dict__ (not __getattr__) for the original value.
+    # Starlette State stores attrs in self._state (not __dict__), so setattr saves NOTSET
+    # and teardown calls delattr, wiping the state. setitem on _state works correctly.
+    monkeypatch.setitem(m10.app.state._state, "local_provider", lambda request: response())
+    monkeypatch.setitem(m10.app.state._state, "hosted_provider", None)
     return TestClient(m10.app)
 
 
@@ -44,8 +47,8 @@ def test_invalid_local_output_retries_then_uses_fallback(client, monkeypatch):
     def local(payload):
         calls.append(payload.idea)
         return "not json"
-    monkeypatch.setattr(m10.app.state, "local_provider", local)
-    monkeypatch.setattr(m10.app.state, "hosted_provider", lambda payload: json.dumps(response()))
+    monkeypatch.setitem(m10.app.state._state, "local_provider", local)
+    monkeypatch.setitem(m10.app.state._state, "hosted_provider", lambda payload: json.dumps(response()))
     result = client.post("/score", json=request())
     assert result.status_code == 200
     assert result.json()["fallback_used"] is True
@@ -54,7 +57,7 @@ def test_invalid_local_output_retries_then_uses_fallback(client, monkeypatch):
 
 def test_local_retry_recovers(client, monkeypatch):
     calls = iter(["invalid", json.dumps(response())])
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: next(calls))
+    monkeypatch.setitem(m10.app.state._state, "local_provider", lambda payload: next(calls))
     result = client.post("/score", json=request())
     assert result.status_code == 200
     assert result.json()["fallback_used"] is False
@@ -78,13 +81,13 @@ def test_rejects_invalid_fallback(client, monkeypatch, change):
         bad["scores"][-1]["dimension"] = bad["scores"][0]["dimension"]
     else:
         bad["scores"][0]["rubric_version"] = "wrong"
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: bad)
-    monkeypatch.setattr(m10.app.state, "hosted_provider", lambda payload: bad)
+    monkeypatch.setitem(m10.app.state._state, "local_provider", lambda payload: bad)
+    monkeypatch.setitem(m10.app.state._state, "hosted_provider", lambda payload: bad)
     assert client.post("/score", json=request()).status_code == 503
 
 
 def test_unconfigured_providers_and_invalid_request(client, monkeypatch):
-    monkeypatch.setattr(m10.app.state, "local_provider", m10.LocalModel(None))
+    monkeypatch.setitem(m10.app.state._state, "local_provider", m10.LocalModel(None))
     assert client.post("/score", json=request()).status_code == 503
     assert client.post("/score", json={}).status_code == 422
     assert client.get("/ready").status_code == 503
@@ -94,15 +97,15 @@ def test_readiness_requires_local_model_artifacts_or_hosted_fallback(client, tmp
     model_dir = tmp_path / "model"
     model_dir.mkdir()
     (model_dir / "config.json").write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(m10.app.state, "local_provider", m10.LocalModel(str(model_dir)))
-    monkeypatch.setattr(m10.app.state, "hosted_provider", None)
+    monkeypatch.setitem(m10.app.state._state, "local_provider", m10.LocalModel(str(model_dir)))
+    monkeypatch.setitem(m10.app.state._state, "hosted_provider", None)
     assert client.get("/ready").status_code == 503
 
     (model_dir / "model.safetensors").write_bytes(b"fixture")
     assert client.get("/ready").status_code == 200
 
-    monkeypatch.setattr(m10.app.state, "local_provider", m10.LocalModel(None))
-    monkeypatch.setattr(m10.app.state, "hosted_provider", lambda payload: response())
+    monkeypatch.setitem(m10.app.state._state, "local_provider", m10.LocalModel(None))
+    monkeypatch.setitem(m10.app.state._state, "hosted_provider", lambda payload: response())
     assert client.get("/ready").status_code == 200
 
 
@@ -184,8 +187,8 @@ def test_configured_hosted_http_fallback(client, monkeypatch):
             return mocked.post(url, **kwargs)
 
     monkeypatch.setattr(m10.httpx, "post", post)
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: "invalid")
-    monkeypatch.setattr(m10.app.state, "hosted_provider", m10.configured_hosted_provider())
+    monkeypatch.setitem(m10.app.state._state, "local_provider", lambda payload: "invalid")
+    monkeypatch.setitem(m10.app.state._state, "hosted_provider", m10.configured_hosted_provider())
     result = client.post("/score", json=request())
     assert result.status_code == 200
     assert result.json()["fallback_used"] is True
@@ -210,8 +213,8 @@ def test_hosted_http_failure_returns_503(client, monkeypatch, failure):
             return mocked.post(url, **kwargs)
 
     monkeypatch.setattr(m10.httpx, "post", post)
-    monkeypatch.setattr(m10.app.state, "local_provider", lambda payload: "invalid")
-    monkeypatch.setattr(m10.app.state, "hosted_provider", m10.HostedModel("https://provider.example", "model", "key"))
+    monkeypatch.setitem(m10.app.state._state, "local_provider", lambda payload: "invalid")
+    monkeypatch.setitem(m10.app.state._state, "hosted_provider", m10.HostedModel("https://provider.example", "model", "key"))
     assert client.post("/score", json=request()).status_code == 503
 
 
