@@ -108,10 +108,12 @@ def test_m10_failure_uses_original_m9_rubric_without_duplicate_inference(monkeyp
     assert not any("M10 was used" in text for text in events[-1]["result"]["limitations"])
 
 
-def test_unexpected_m10_rubric_is_rejected(monkeypatch):
+def test_unexpected_m10_rubric_uses_fallback(monkeypatch):
     monkeypatch.setenv("M10_RUBRIC_VERSION", "rubric-v1")
-    with pytest.raises(ValueError, match="unexpected rubric version"):
-        run_workflow(returned_rubric=M9_RUBRIC)
+    events, calls = run_workflow(returned_rubric=M9_RUBRIC)
+    assert [host for host, _, _ in calls] == ["m6", "m10", "m9", "m11"]
+    assert any(event["event"] == "scoring_fallback" for event in events)
+    assert calls[-1][1]["rubric_version"] == M9_RUBRIC
 
 
 def test_no_evidence_preserves_abstention_without_calling_m10(monkeypatch):
