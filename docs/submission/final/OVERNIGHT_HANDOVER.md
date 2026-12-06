@@ -4,8 +4,8 @@ This checkpoint is resumable. Statuses reflect evidence available at the time of
 
 | Requirement | Status | Evidence / remaining work |
 |---|---|---|
-| Existing retrieval providers and website | VERIFIED / partial coverage | Real website returned HN and Stack Exchange citations. Six-domain newer results are unlabelled; 20 distinct human-labelled queries remain outstanding. |
-| Genuine relevance measurement | PARTIAL | Frozen sample: 19/20 label agreement; Shahzad confirmed an assisted draft. One disagreement remains; no blinded independence claim. |
+| Existing retrieval providers and website | VERIFIED / partial coverage | Bounded M5 provider check returned Hacker News and Stack Exchange citations. The evaluation queue covers 25 approved queries across lexical and semantic retrieval. |
+| Genuine relevance measurement | COMPLETE / scoped | 237 returned rows were labelled by Ali through the AI-free manual review queue: 32 label 0, 64 label 1, 141 label 2. Metrics are pooled over returned/labelled results and do not claim corpus-wide recall or independent double-review agreement. |
 | M10 scoring contract | PARTIAL | Previous real M10 endpoint returned six abstentions. New invalid-output fallback fix tested; no numeric quality claim. |
 | Discover debate / parallel agents | PARTIAL | Existing live workflow does not establish the full assignment diagram; additional implementation is in progress. |
 | AgenticOps | PARTIAL | Real event traces reach M13; measured latency/cost/drift coverage remains incomplete. |
@@ -59,5 +59,6 @@ Next: complete isolated restore and test rotation procedure; prepare approval ar
 - Offline CA test was not run because bash/openssl were unavailable; the output records this honestly. Full Minikube restore, version-matched etcd verification, device/FIFO handling, and live Jenkins/registry behavior remain UNVERIFIED.
 ## Retrieval evaluation queue — 6 December 2026
 
-- Part A branch `feat/retrieval-eval-queue` adds 25 Codex-drafted candidate queries, a deterministic in-process retrieval labelling queue, human-only scorer, and bounded M5 provider citation check. All candidate queries remain `authored_by_human=no`; no human labels exist yet.
+- Part A branch `feat/retrieval-eval-queue` was merged as PR45. The final queue contains 25 Ali-approved queries, 237 labelled results, lexical and semantic modes, and human-only metrics in `eval/retrieval/metrics.json`. Query notes preserve that the initial drafts were AI-assisted; the review interface excluded AI recommendations and the final labels were supplied through the manual queue.
+- Final macro metrics: lexical P@5 `0.4182`, P@10 `0.3182`, Recall@10 `0.8182`, nDCG@10 `0.8639`, MRR `0.6303`; semantic P@5 `0.4818`, P@10 `0.3227`, Recall@10 `0.7727`, nDCG@10 `0.9038`, MRR `0.6553`. Recall is limited to human-labelled pooled results.
 - Security status: the exposed certificate is **STILL VALID** and CA rotation awaits explicit approval. Part B is credential-free documentation only; no Minikube, kubectl, Docker, Jenkins, registry, live cluster, credential, or certificate was accessed.
