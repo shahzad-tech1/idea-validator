@@ -38,7 +38,43 @@ followed by a new rotation.
 - version-matched etcd snapshot verification with `etcdutl`;
 - exact kubelet, webhook, aggregated-API, and ServiceAccount CA consumers;
 - Jenkins credential renewal and live least-privilege authorization;
-- registry authentication/TLS and `host.docker.internal:5000` pull/push path;
+- registry authentication/TLS and `host.docker.internal:5000` pull/push path
+  (configuration prepared in `ops/registry/`, not started);
 - exact downtime and maintenance-window capacity.
 
 Do not execute until the project owner replies APPROVED.
+
+## Approval record
+
+Each student fills in their own line and commits it under their own GitHub
+account, as with the contributions table. Do not fill in a line for the other
+student. The status at the top changes to APPROVED only when both lines and
+every check below are filled in.
+
+### Checks before signing (procedure section 2)
+
+Write the evidence next to each item (a file path on D:, a hash, or a command
+result summary). Leave secrets, keys and kubeconfig contents out of this file.
+
+- [ ] Both students have read `CA_ROTATION_PROCEDURE.md` in full.
+- [ ] Backup archives found and their SHA-256 values match the recorded ones: ____
+- [ ] At least 30 GiB free on D: after the backups and snapshot: ____ GiB free
+- [ ] Version-matched etcd snapshot taken and checked with `etcdutl snapshot status`: ____
+- [ ] Every CA consumer in procedure step 2.7 is mapped, or the change is NO-GO: ____
+- [ ] Jenkins, the registry and deployment jobs are stopped: ____
+
+Any unchecked item means **NO-GO**.
+
+### Maintenance window
+
+- Date and start time: ____________
+- Planned length: ____________ (at least one hour; the cluster is down throughout)
+- Operator at the keyboard: ____________
+
+### Decision
+
+- **Muhammad Ali (24i-3158):** APPROVED / REJECTED: ________ Date: ____________
+- **Shahzad Ahmad (24i-3090):** APPROVED / REJECTED: ________ Date: ____________
+
+Approving accepts the risks above, including that a rollback re-enables the
+exposed certificate until a second rotation is done.
