@@ -46,7 +46,7 @@ you created, set in your own shell, never written to a file.
 
 The Groq free tier for `qwen/qwen3.8-27b` allows 8,000 tokens per minute and
 200,000 per day (checked 2026-12-06). One request is about 2,700-4,400 input
-tokens plus up to 3,000 output tokens, so send **one request per run and wait
+tokens plus up to 800 output tokens (the labeler's own cap), so send **one request per run and wait
 70 seconds**. A 429 response is recorded as an *uncertain* request and the
 labeler refuses to continue until a person reconciles the journal; it never
 resends. Keep every argument identical on every run: the journal is bound to it.
@@ -54,7 +54,7 @@ resends. Keep every argument identical on every run: the journal is bound to it.
 Dry run first (sends nothing, needs no key):
 
 ```powershell
-python -m fine_tuning.hosted_labeler --provider groq --data-dir fine_tuning/data/m10-enriched-pilot --output-dir fine_tuning/m10-enriched-pilot-labeled --run-dir fine_tuning/m10-enriched-pilot-journal --rubric rubrics/rubric-v1-proposed.md --model qwen/qwen3.8-27b --model-version qwen/qwen3.8-27b --split train --pilot --pilot-size 10 --batch-size 1 --token-budget 1000000 --max-output-tokens 3000
+python -m fine_tuning.hosted_labeler --provider groq --data-dir fine_tuning/data/m10-enriched-pilot --output-dir fine_tuning/m10-enriched-pilot-labeled --run-dir fine_tuning/m10-enriched-pilot-journal --rubric rubrics/rubric-v1-proposed.md --model qwen/qwen3.8-27b --model-version qwen/qwen3.8-27b --split train --pilot --pilot-size 10 --batch-size 1 --token-budget 1000000 --max-output-tokens 800
 ```
 
 Live, 10 runs of one request each, stopping at the first error:
@@ -64,7 +64,7 @@ $k = Read-Host 'Groq API key' -AsSecureString
 $env:GROQ_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($k))
 for ($i = 1; $i -le 10; $i++) {
   Write-Host "request $i of 10"
-  python -m fine_tuning.hosted_labeler --provider groq --data-dir fine_tuning/data/m10-enriched-pilot --output-dir fine_tuning/m10-enriched-pilot-labeled --run-dir fine_tuning/m10-enriched-pilot-journal --rubric rubrics/rubric-v1-proposed.md --model qwen/qwen3.8-27b --model-version qwen/qwen3.8-27b --split train --pilot --pilot-size 10 --batch-size 1 --token-budget 1000000 --max-output-tokens 3000 --rubric-approval fine_tuning/rubric-approval.json --confirm-free-tier --live
+  python -m fine_tuning.hosted_labeler --provider groq --data-dir fine_tuning/data/m10-enriched-pilot --output-dir fine_tuning/m10-enriched-pilot-labeled --run-dir fine_tuning/m10-enriched-pilot-journal --rubric rubrics/rubric-v1-proposed.md --model qwen/qwen3.8-27b --model-version qwen/qwen3.8-27b --split train --pilot --pilot-size 10 --batch-size 1 --token-budget 1000000 --max-output-tokens 800 --rubric-approval fine_tuning/rubric-approval.json --confirm-free-tier --live --continue-after-invalid
   if ($LASTEXITCODE -ne 0) { Write-Host "stopped: exit code $LASTEXITCODE"; break }
   if ($i -lt 10) { Start-Sleep -Seconds 70 }
 }
@@ -89,6 +89,6 @@ About 200 GitHub API requests at 60 an hour: roughly 3.5 hours. Then label
 all 300 with the command above (without `--pilot`), review 60 with
 `fine_tuning/HUMAN_REVIEW.md`, and train.
 
-At about 7,000 tokens per request, the free tier's 200,000 tokens per day
-allow roughly 28 requests a day, so labelling 300 takes about 11 days unless
+At about 5,000 tokens per request, the free tier's 200,000 tokens per day
+allow roughly 40 requests a day, so labelling 300 takes about 8 days unless
 the prompt is shortened. Decide this after the pilot.
