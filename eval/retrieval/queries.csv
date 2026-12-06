@@ -1,0 +1,26 @@
+query_id,query_text,intended_niche,author,authored_by_human,notes
+q01,student study planning and learning productivity tools,Education,codex-draft,no,Candidate only; student must approve or replace.
+q02,collaborative classroom learning platform,Education,codex-draft,no,Candidate only; student must approve or replace.
+q03,teacher tools for online course engagement,Education,codex-draft,no,Candidate only; student must approve or replace.
+q04,language learning practice application,Education,codex-draft,no,Candidate only; student must approve or replace.
+q05,calendar scheduling for teams,Calendar,codex-draft,no,Candidate only; student must approve or replace.
+q06,personal calendar and time management,Calendar,codex-draft,no,Candidate only; student must approve or replace.
+q07,meeting scheduling and availability coordination,Calendar,codex-draft,no,Candidate only; student must approve or replace.
+q08,music discovery and recommendation service,Music,codex-draft,no,Candidate only; student must approve or replace.
+q09,music practice and audio collaboration tools,Music,codex-draft,no,Candidate only; student must approve or replace.
+q10,independent music streaming product,Music,codex-draft,no,Candidate only; student must approve or replace.
+q11,AI assistant for business workflows,AI,codex-draft,no,Candidate only; student must approve or replace.
+q12,machine learning tools for developers,AI,codex-draft,no,Candidate only; student must approve or replace.
+q13,visual analytics for business data,Analytics,codex-draft,no,Candidate only; student must approve or replace.
+q14,interactive data visualization dashboard,visualization,codex-draft,no,Candidate only; student must approve or replace.
+q15,analytics for customer behavior,Analytics,codex-draft,no,Candidate only; student must approve or replace.
+q16,fintech payments and personal finance,Fintech,codex-draft,no,Candidate only; student must approve or replace.
+q17,financial data analysis for small businesses,Fintech,codex-draft,no,Candidate only; student must approve or replace.
+q18,secure online payment infrastructure,Fintech,codex-draft,no,Candidate only; student must approve or replace.
+q19,developer productivity and coding tools,Developer Tools,codex-draft,no,Candidate only; student must approve or replace.
+q20,open source tools for software developers,Developer Tools,codex-draft,no,Candidate only; student must approve or replace.
+q21,marketplace connecting buyers and sellers,Marketplace,codex-draft,no,Candidate only; student must approve or replace.
+q22,online marketplace for local services,Marketplace,codex-draft,no,Candidate only; student must approve or replace.
+q23,saas platform for small business operations,SaaS,codex-draft,no,Candidate only; student must approve or replace.
+q24,ecommerce tools for independent merchants,E-Commerce,codex-draft,no,Candidate only; student must approve or replace.
+q25,productivity application for remote teams,Productivity,codex-draft,no,Candidate only; student must approve or replace.
