@@ -83,6 +83,30 @@ Resource values are initial estimates and must be recalibrated using
 - **GitHub Actions:** Runs on every PR to `dev` or `main` (lint, unit/contract tests, secret scan, Docker build validation).
 - **Jenkins:** Delivery pipeline (build images, run integration/eval checks, deploy to K8s, nightly AgenticOps evaluation).
 
+### Automatic delivery after merging into main
+
+Configure a Jenkins **Multibranch Pipeline** for this repository with
+`Jenkinsfile` as its script path. Discover the protected `main` branch and
+enable periodic multibranch indexing so Jenkins can discover the first
+release even if no branch build has registered its triggers yet. Once
+Jenkins loads this Jenkinsfile, the branch job also polls Git about every
+five minutes. The controller can stay on localhost because polling uses an
+outbound Git connection.
+
+Merge the CD change through `dev` into `main`. A new commit on protected
+`main` can trigger the build, scan, push, rollout and smoke-test stages
+after validation. Push, rollout and smoke tests are restricted to `main`.
+The nightly timer runs evaluation without deploying. Branch discovery or
+a manual build of `main` can also deploy, so configure the delivery job
+only when the target is ready.
+
+Before enabling delivery, configure a trusted build agent, `IMAGE_REGISTRY`,
+the `idea-validator-registry` login and the `idea-validator-kubeconfig` file
+credential with the restricted rollout identity. Ensure the namespace and
+all required Deployments already exist with rollout history. The pipeline
+does not provision the cluster, registry, Jenkins job or credentials.
+Verify the first release in Jenkins by matching its build description to
+the merge commit and checking the rollout and smoke-test stages.
 
 ### Jenkins image rollout boundary
 
