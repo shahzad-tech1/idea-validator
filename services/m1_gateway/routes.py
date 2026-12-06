@@ -12,7 +12,6 @@ from pathlib import Path
 from uuid import UUID
 
 import httpx
-
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -24,8 +23,8 @@ from fastapi import (
 )
 from fastapi.responses import StreamingResponse
 
-from services.m2_backend.services.backend import BackendService, token_secret
 from services.m2_backend.repositories.sql import SqlRepository, VersionConflict
+from services.m2_backend.services.backend import BackendService, token_secret
 from services.shared.schemas import (
     AuthCredentials,
     AuthResponse,

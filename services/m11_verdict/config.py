@@ -50,7 +50,7 @@ class VerdictConfig(BaseModel):
     }
 
     @model_validator(mode="after")
-    def validate_rules(self) -> "VerdictConfig":
+    def validate_rules(self) -> VerdictConfig:
         if not 0 <= self.t_no <= self.t_go <= 100:
             raise ValueError("thresholds must satisfy 0 <= t_no <= t_go <= 100")
         if self.floor < 0 or self.floor > 5 or self.min_evidence_sources < 1:

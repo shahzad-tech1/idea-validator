@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from collections.abc import Iterable
+from copy import deepcopy
+
+from services.shared.schemas import DimensionScore
 
 from .config import VerdictConfig, get_config
-from services.shared.schemas import DimensionScore
 
 
 def apply_challenge(

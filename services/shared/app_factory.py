@@ -1,7 +1,9 @@
 """Create a FastAPI app with standard middleware and health probes."""
 import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from .health import router as health_router
 
 

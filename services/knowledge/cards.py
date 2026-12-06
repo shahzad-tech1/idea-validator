@@ -57,7 +57,8 @@ class CardStore:
 
     def upsert(self, record: RawRecord) -> bool:
         card = to_card(record)
-        if card.card_id in self.cards: return False
+        if card.card_id in self.cards:
+            return False
         self.cards[card.card_id] = card
         return True
 

@@ -5,11 +5,19 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 
-from services.m11_verdict.engine import compute_verdict
 from services.m2_backend.repositories.sql import SqlRepository
 from services.m2_backend.services.backend import BackendService
-from services.shared.schemas import (DIMENSION_NAMES, ChallengeRequest, DimensionScore, EvidenceItem,
-                                     VerdictInput, WhatIfRequest, WorkflowIdea, WorkflowResult)
+from services.m11_verdict.engine import compute_verdict
+from services.shared.schemas import (
+    DIMENSION_NAMES,
+    ChallengeRequest,
+    DimensionScore,
+    EvidenceItem,
+    VerdictInput,
+    WhatIfRequest,
+    WorkflowIdea,
+    WorkflowResult,
+)
 
 
 def test_saved_ideas_survive_repository_restart_and_are_private(tmp_path, monkeypatch):
@@ -39,6 +47,7 @@ def test_saved_ideas_survive_repository_restart_and_are_private(tmp_path, monkey
     # Exercise the real gateway against the reopened database, including a
     # second account attempting to read or revise the owner's saved idea.
     from fastapi.testclient import TestClient
+
     from services.m1_gateway import routes
     from services.m1_gateway.main import app
 
@@ -55,9 +64,9 @@ def test_saved_ideas_survive_repository_restart_and_are_private(tmp_path, monkey
 
 
 def test_revision_journey_preserves_history_and_checks_evidence(tmp_path, monkeypatch):
+    from services.m2_backend.repositories.sql import VersionConflict
     from services.m11_verdict.main import app
     from services.shared.schemas import WorkflowRequest
-    from services.m2_backend.repositories.sql import VersionConflict
 
     service = BackendService(SqlRepository(f"sqlite:///{(tmp_path / 'revisions.sqlite').as_posix()}"))
     user = service.register("revision@example.test", "password123")

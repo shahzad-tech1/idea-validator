@@ -1,12 +1,13 @@
 """M5 — Tool Layer (sole internet exit, allow-list, rate-limit, sanitizer)."""
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 
 from fastapi import HTTPException
 from shared.app_factory import create_app
 from shared.schemas import FetchRequest, FetchResponse
-from datetime import datetime
 
 app = create_app("M5 Tool Layer", version="0.1.0")
 

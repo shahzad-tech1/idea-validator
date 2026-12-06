@@ -157,6 +157,7 @@ def test_scorer_packet_and_batch_decisions_validate_hashes(tmp_path):
                            "evidence_ids": ["evidence"]} for i in range(6)], "extra": "preserved"}
     items[0]["messages"][-1]["content"] = json.dumps(answer)
     from hashlib import sha256
+
     from fine_tuning.dataset import canonical
     items[0]["content_sha256"] = sha256(canonical(items[0]["messages"]).encode()).hexdigest()
     for split, rows in {"train": items,

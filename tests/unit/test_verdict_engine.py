@@ -12,20 +12,19 @@ Covers all requirements from testing-rules.md:
 """
 from __future__ import annotations
 
-import sys
 import os
-import pytest
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from uuid import uuid4
+
+from services.m11_verdict.config import VerdictConfig, get_config  # noqa: F401
 from services.m11_verdict.engine import (
-    _confidence,
     _perturb_weights,
     _weighted_score,
     compute_verdict,
 )
-from services.m11_verdict.config import VerdictConfig, get_config  # noqa: F401
 from services.shared.schemas import (
     DimensionScore,
     GoalPreset,
@@ -33,7 +32,6 @@ from services.shared.schemas import (
     VerdictInput,
     VerdictLabel,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

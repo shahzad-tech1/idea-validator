@@ -1,4 +1,34 @@
-# Final status — 2026-12-05
+# Current submission status — 2026-12-06
+
+## Verified in this continuation
+
+- Word report and Word-exported PDF generated as `FINAL_PROJECT_REPORT.docx` and `.pdf`.
+- Ten-page main report plus authentic screenshot appendix; final page inspection recorded in `render-inspection/page-audit.json` locally.
+- 573 Python tests passed, 1 optional embedding test skipped, 1 dependency deprecation warning. JUnit XML is included.
+- 34 frontend tests passed; frontend lint, typecheck and build passed. Ruff and Mypy passed (41 importable service files).
+- Real website Discover returned Stack Overflow and Hacker News citations. Fresh six-domain observations are saved and explicitly unlabelled.
+- Real M3 events reached M13; sample trace/dashboard saved. Unmeasured timing and missing evaluations are labelled accordingly in the UI.
+- Preserved QLoRA adapter served a genuine HTTP 200 over localhost with six abstentions in 96.11 seconds. A website Validate run through M10 completed with INSUFFICIENT EVIDENCE; no numeric-quality claim follows.
+- Full Minikube, focused recovery and Jenkins backups passed gzip verification; recovery extraction succeeded. Backups are outside this package.
+- Original project/model/training data and volumes preserved. No paid model requests or retraining performed.
+
+## Explicit remaining requirements
+
+- Kubernetes CA replacement, exposed-certificate invalidation, new namespace-scoped Jenkins credential and secure deployment acceptance remain unexecuted. Jenkins and Minikube are stopped.
+- Mandatory 300 hosted-labelled training examples, 60 genuine training reviews and human-grounded numeric base/tuned/hosted comparison are incomplete.
+- Retrieval review agreement is 95%, kappa 0.896907; one disagreement unresolved. Shahzad confirmed an assisted draft, so it is not blinded independent review. Correct fixed-denominator P@5/P@10 and conditional precision are reported separately.
+- The six-query real evaluation does not satisfy the mandatory twenty-query human-labelled evaluation. Unsupported-query false positives remain.
+- Final protected integration requires one other-student review. No approval or signature has been generated. No main release is claimed.
+- Branch protections require one review but currently report no required-status-check contexts; administrators must reconcile that assignment gate.
+- Native terminal capture was unavailable. No artificial replacement images were made. Historical GitHub screenshots are labelled with their original commit/run.
+- Default Docker M10 lacks mounted weights; verified GPU serving was a separate local host process, stopped after verification. The optional overlay documents this route.
+
+See `ASSIGNMENT_COMPLIANCE.md`, screenshot indexes, actual observation JSON,
+test-results.xml and reproduction instructions for the evidence and limits.
+Final continuation commit/PR/CI metadata is recorded separately after push;
+historical PR34 success is not substituted for new-branch CI.
+
+## Preserved T06 handoff — historical 2026-12-05
 
 ## Outcome
 

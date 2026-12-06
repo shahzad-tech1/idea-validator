@@ -1,4 +1,4 @@
-import json
+﻿import json
 import shutil
 from io import BytesIO
 from pathlib import Path
@@ -248,11 +248,16 @@ def test_check_evidence_rejects_invalid_check(args, change):
                                DIMENSION_NAMES[0], args['model'], 800, check_evidence_v1=True)
     envelope = json.loads(check_provider(payload, ''))
     item = json.loads(envelope['choices'][0]['message']['content'])
-    if change == 'missing_id': item['checks']['check_1']['evidence_ids'] = []
-    if change == 'unknown_id': item['checks']['check_1']['evidence_ids'] = ['not-supplied']
-    if change == 'missing_reason': item['checks']['check_1']['reason'] = '  '
-    if change == 'unknown_citation': item['checks']['check_4']['evidence_ids'] = [request.evidence[0].evidence_id]
-    if change == 'missing_check': del item['checks']['check_5']
+    if change == 'missing_id':
+        item['checks']['check_1']['evidence_ids'] = []
+    if change == 'unknown_id':
+        item['checks']['check_1']['evidence_ids'] = ['not-supplied']
+    if change == 'missing_reason':
+        item['checks']['check_1']['reason'] = '  '
+    if change == 'unknown_citation':
+        item['checks']['check_4']['evidence_ids'] = [request.evidence[0].evidence_id]
+    if change == 'missing_check':
+        del item['checks']['check_5']
     envelope['choices'][0]['message']['content'] = json.dumps(item)
     with pytest.raises(ValueError, match='check-level'):
         labeler._parse(json.dumps(envelope).encode(), request, args['model'], DIMENSION_NAMES[0], True)

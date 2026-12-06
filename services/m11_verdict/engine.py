@@ -20,7 +20,6 @@ from services.shared.schemas import (
 
 from .config import VerdictConfig, WeightPreset, get_config
 
-
 DIMENSIONS = list(DIMENSION_NAMES)
 
 

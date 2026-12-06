@@ -1,7 +1,7 @@
 """Training preparation must fail before any model is downloaded or loaded."""
 
-import json
 import hashlib
+import json
 from pathlib import Path
 
 import pytest

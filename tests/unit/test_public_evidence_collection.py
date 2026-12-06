@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from fine_tuning.evidence_public_scale.collect import canonical, endpoint, extract
 from fine_tuning.evidence_public_scale import archive_readmes as archive
 from fine_tuning.evidence_public_scale.archive_readmes import matches_excerpt
+from fine_tuning.evidence_public_scale.collect import canonical, endpoint, extract
 
 
 def test_source_identity_collapses_github_subpages():

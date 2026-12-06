@@ -25,7 +25,8 @@ def test_three_scouts_route_through_injected_m5_fetcher() -> None:
 
 def test_one_scout_failure_does_not_discard_other_sources() -> None:
     def fetch(url: str) -> str:
-        if "github" in url: raise RuntimeError("source unavailable")
+        if "github" in url:
+            raise RuntimeError("source unavailable")
         return "https://source.test/card|health technology"
 
     results = collect_sources([HackerNewsScout(fetch), GitHubScout(fetch), YCScout(fetch)])

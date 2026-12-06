@@ -11,7 +11,12 @@ from sqlalchemy.pool import StaticPool
 from services.m2_backend import models as db
 from services.m2_backend.database import session_scope
 from services.shared.schemas import (
-    IdeaHistory, IdeaRevision, IdeaSummary, ProfileUpdate, RunResponse, StudentProfile,
+    IdeaHistory,
+    IdeaRevision,
+    IdeaSummary,
+    ProfileUpdate,
+    RunResponse,
+    StudentProfile,
     WorkflowResult,
 )
 

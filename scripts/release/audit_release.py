@@ -1,7 +1,6 @@
 """Check that a fresh checkout contains the required release artifacts."""
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 

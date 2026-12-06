@@ -43,23 +43,32 @@ class ToolLayer:
         return domain
 
     def _allow_rate(self, domain: str) -> bool:
-        now = monotonic(); requests = self._requests[domain]
-        while requests and now - requests[0] >= self.window_seconds: requests.popleft()
-        if len(requests) >= self.max_requests: return False
-        requests.append(now); return True
+        now = monotonic()
+        requests = self._requests[domain]
+        while requests and now - requests[0] >= self.window_seconds:
+            requests.popleft()
+        if len(requests) >= self.max_requests:
+            return False
+        requests.append(now)
+        return True
 
     @staticmethod
     def sanitize(text: str) -> str:
         patterns = (r"ignore\s+(?:all\s+)?previous instructions", r"system\s+prompt", r"developer\s+message")
-        for pattern in patterns: text = re.sub(pattern, "[removed-untrusted-instruction]", text, flags=re.IGNORECASE)
+        for pattern in patterns:
+            text = re.sub(pattern, "[removed-untrusted-instruction]", text, flags=re.IGNORECASE)
         return text
 
     def fetch(self, url: str, transport: Callable[[str], tuple[int, str]]) -> ToolResponse:
         domain = self._domain(url)
-        if domain not in self.allowed_domains: raise PermissionError(f"domain not in allow-list: {domain}")
-        if url in self._cache: return ToolResponse(url, self._cache[url].status_code, self._cache[url].body, True)
-        if not self.robots_allowed(url): raise PermissionError("robots.txt disallows this URL")
-        if not self._allow_rate(domain): raise RuntimeError(f"rate limit exceeded for {domain}")
+        if domain not in self.allowed_domains:
+            raise PermissionError(f"domain not in allow-list: {domain}")
+        if url in self._cache:
+            return ToolResponse(url, self._cache[url].status_code, self._cache[url].body, True)
+        if not self.robots_allowed(url):
+            raise PermissionError("robots.txt disallows this URL")
+        if not self._allow_rate(domain):
+            raise RuntimeError(f"rate limit exceeded for {domain}")
         status_code, body = transport(url)
         response = ToolResponse(url, status_code, self.sanitize(body))
         self._cache[url] = response

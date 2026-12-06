@@ -1,5 +1,15 @@
 [tool.ruff]
 target-version = "py311"
+exclude = [
+    ".tmp-*",
+    ".venv*",
+    ".hf-*",
+    ".venv-*",
+    "fine_tuning/evidence_pilot_public",
+    "fine_tuning/evidence_public_scale",
+    "fine_tuning/scorer_hn_title_correction",
+    "fine_tuning/scorer_source_audit_20261205",
+]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "N999", "UP017", "UP037"]
@@ -11,6 +21,9 @@ select = ["E4", "E7", "E9", "F", "I", "N999", "UP017", "UP037"]
 "services/*-*/main.py" = ["E402"]
 "services/m11_verdict/main.py" = ["E402"]
 "tests/unit/test_verdict_engine.py" = ["E402"]
+# Fine-tuning and experiment scripts do conditional path setup before imports.
+"fine_tuning/**/*.py" = ["E402"]
+"experiments/**/*.py" = ["E402"]
 
 [tool.mypy]
 python_version = "3.11"
