@@ -50,8 +50,12 @@ def collect(idea: str, client: httpx.Client, m5_url: str) -> tuple[list[IdeaCard
 
     query = focused_query(idea)
     words = query.split()
+    # Keep the leading topic in shorter searches; unrelated trailing pairs can
+    # otherwise pull in results that have lost the subject of the brief.
     queries = list(dict.fromkeys(focused for focused in (
-        query, " ".join(words[len(words)//2:len(words)//2 + 2]), " ".join(words[-2:])
+        query,
+        " ".join(dict.fromkeys([words[0], words[len(words)//2]])),
+        " ".join(dict.fromkeys([words[0], *words[-2:]])),
     ) if focused.strip()))[:3]
     hits: dict[str, tuple[str, dict]] = {}
     unavailable: set[str] = set()
