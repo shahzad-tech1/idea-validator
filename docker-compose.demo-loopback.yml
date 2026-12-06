@@ -1,0 +1,11 @@
+# Local-only ports. Supply API_TOKEN_SECRET in an untracked environment.
+services:
+  m1-gateway:
+    ports: !override ["127.0.0.1:18000:8000"]
+    environment:
+      API_TOKEN_SECRET: ${API_TOKEN_SECRET:?Set a local development signing secret}
+      CORS_ALLOW_ORIGINS: http://localhost:3001,http://127.0.0.1:3001
+  frontend:
+    ports: !override ["127.0.0.1:3001:80"]
+    environment:
+      M1_API_BASE_URL: http://127.0.0.1:18000

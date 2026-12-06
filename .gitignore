@@ -23,6 +23,8 @@ eval/results/
 .ruff_cache/
 htmlcov/
 .coverage
+docs/submission/final/render-inspection/
+**/*.tsbuildinfo
 
 # Node / Frontend
 node_modules/

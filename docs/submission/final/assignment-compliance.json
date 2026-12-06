@@ -1,0 +1,702 @@
+[
+  {
+    "id": "R001",
+    "group": "Infrastructure and setup",
+    "requirement": "Create or reconcile the project harness (`CLAUDE.md`, agents, skills, rules, tasks, and docs).",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R002",
+    "group": "Infrastructure and setup",
+    "requirement": "Resolve every documented TBD against the PDFs and record decisions.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R003",
+    "group": "Infrastructure and setup",
+    "requirement": "Create the development branch from `main` and push it only when implementation begins.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R004",
+    "group": "Infrastructure and setup",
+    "requirement": "Open the T02 implementation pull request for shared schemas, M1\u2013M13 service skeletons, and the M11 engine when those changes are ready; link it to the T02 issue and obtain the second-student review. The PR number is assigned by GitHub and is not fixed.",
+    "status": "Blocked / human evidence required",
+    "evidence": "No signatures or model-training human reviews generated. Retrieval review is a separate assisted-review task."
+  },
+  {
+    "id": "R005",
+    "group": "Infrastructure and setup",
+    "requirement": "Obtain the required second-student review before merging PR #3.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R006",
+    "group": "T01 \u2014 Project analysis",
+    "requirement": "PDFs ingested and all TBDs resolved.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R007",
+    "group": "T01 \u2014 Project analysis",
+    "requirement": "Requirements traceability matrix complete (`docs/REQUIREMENTS_TRACEABILITY.md`).",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R008",
+    "group": "T01 \u2014 Project analysis",
+    "requirement": "GitHub Issues created for T01\u2013T15, exactly one issue per task, with owner, dependencies, acceptance criteria, evidence, and linked pull request.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R009",
+    "group": "T01 \u2014 Project analysis",
+    "requirement": "Branch protection configured on `main` and `dev`.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R010",
+    "group": "T02 \u2014 Architecture and shared schemas",
+    "requirement": "Six Pydantic inter-module contract groups are defined and validated.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R011",
+    "group": "T02 \u2014 Architecture and shared schemas",
+    "requirement": "Reusable service factory and `/health` plus `/ready` probes are implemented.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R012",
+    "group": "T02 \u2014 Architecture and shared schemas",
+    "requirement": "M1\u2013M13 service skeletons expose the required probes.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R013",
+    "group": "T02 \u2014 Architecture and shared schemas",
+    "requirement": "`services/m11_verdict/engine.py` contains the deterministic, zero-LLM verdict engine.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R014",
+    "group": "T02 \u2014 Architecture and shared schemas",
+    "requirement": "Verdict configuration is externalized through YAML/ConfigMap-compatible configuration.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R015",
+    "group": "T02 \u2014 Architecture and shared schemas",
+    "requirement": "M11 unit tests pass, including gates, thresholds, confidence, sensitivity, and what-if behavior.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R016",
+    "group": "T02 \u2014 Architecture and shared schemas",
+    "requirement": "At least three ADRs follow Guide Section 11.1.",
+    "status": "Verified / repository artifacts",
+    "evidence": "docs/decisions/ contains ADR-001..003; content remains reviewable separately."
+  },
+  {
+    "id": "R017",
+    "group": "T02 \u2014 Architecture and shared schemas",
+    "requirement": "Architecture diagram is current.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R018",
+    "group": "T03 \u2014 Database and migrations",
+    "requirement": "PostgreSQL migrations cover all 14 entities listed in Guide Figure 1.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R019",
+    "group": "T03 \u2014 Database and migrations",
+    "requirement": "`pgvector` and the vector column are configured for knowledge-base retrieval.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R020",
+    "group": "T03 \u2014 Database and migrations",
+    "requirement": "Redis cache keys include the idea, profile version, and rubric/engine versions; for example `verdict:{idea_hash}:profile_v{pv}:rubric_v{rv}`.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R021",
+    "group": "T03 \u2014 Database and migrations",
+    "requirement": "SQLAlchemy repository layers are separated from routes and services.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R022",
+    "group": "T03 \u2014 Database and migrations",
+    "requirement": "Migration smoke test proves `alembic upgrade head` creates the complete schema.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R023",
+    "group": "T04 \u2014 Backend API (M1 gateway and M2 backend)",
+    "requirement": "Authentication, profile, discover, validate, approval, answer, idea, challenge, what-if, history, comparison, and metrics routes are implemented.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R024",
+    "group": "T04 \u2014 Backend API (M1 gateway and M2 backend)",
+    "requirement": "Discover progress uses SSE or WebSocket as documented.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R025",
+    "group": "T04 \u2014 Backend API (M1 gateway and M2 backend)",
+    "requirement": "Routes use the layered `routes \u2192 services \u2192 repositories` design.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R026",
+    "group": "T04 \u2014 Backend API (M1 gateway and M2 backend)",
+    "requirement": "All request and response bodies are schema-validated.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R027",
+    "group": "T04 \u2014 Backend API (M1 gateway and M2 backend)",
+    "requirement": "Authentication, profile, and discover-flow integration tests pass.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R028",
+    "group": "T05 \u2014 Frontend (M1 UI)",
+    "requirement": "Sign-up and login pages.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R029",
+    "group": "T05 \u2014 Frontend (M1 UI)",
+    "requirement": "Profile form for skills, hours, weeks, team size, compute, and goal.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R030",
+    "group": "T05 \u2014 Frontend (M1 UI)",
+    "requirement": "Discover UI with live agent progress.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R031",
+    "group": "T05 \u2014 Frontend (M1 UI)",
+    "requirement": "Validate flow with clarifying questions and verdict card.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R032",
+    "group": "T05 \u2014 Frontend (M1 UI)",
+    "requirement": "Verdict card shows verdict, gates, six dimensions, evidence, confidence, and stability.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R033",
+    "group": "T05 \u2014 Frontend (M1 UI)",
+    "requirement": "Challenge, what-if version 2, budget approval, history, and comparison views.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R034",
+    "group": "T05 \u2014 Frontend (M1 UI)",
+    "requirement": "Runtime API URL comes from configuration; no hardcoded `localhost`.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R035",
+    "group": "T05 \u2014 Frontend (M1 UI)",
+    "requirement": "Component tests pass.",
+    "status": "Verified / automated test run",
+    "evidence": "34 frontend tests passed; frontend lint/typecheck/build passed in this continuation."
+  },
+  {
+    "id": "R036",
+    "group": "T06 \u2014 Agents and AI (M3, M8, M9, M10, M10t, M12)",
+    "requirement": "M3 implements Discover and Validate state machines with timeouts, retries, budgets, approvals, selective reruns, and tracing.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R037",
+    "group": "T06 \u2014 Agents and AI (M3, M8, M9, M10, M10t, M12)",
+    "requirement": "M8 implements Ideator \u2192 Gap Analyst \u2192 Skeptic debate, limited to three rounds, with evidence citations.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R038",
+    "group": "T06 \u2014 Agents and AI (M3, M8, M9, M10, M10t, M12)",
+    "requirement": "M9 implements the four documented scorer lanes and emits all six required dimension scores through explicit, documented ownership.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R039",
+    "group": "T06 \u2014 Agents and AI (M3, M8, M9, M10, M10t, M12)",
+    "requirement": "Scorers use versioned rubrics, computed features, evidence IDs, and abstain when required evidence is missing.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R040",
+    "group": "T06 \u2014 Agents and AI (M3, M8, M9, M10, M10t, M12)",
+    "requirement": "M12 validates claims, strips prompt injection from fetched data, applies input rails, and gates expensive work.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R041",
+    "group": "T06 \u2014 Agents and AI (M3, M8, M9, M10, M10t, M12)",
+    "requirement": "M10t contains at least 300 training examples, at least 60 human-checked examples, idea-level splitting, LoRA/QLoRA training, and base/fine-tuned/hosted comparison.",
+    "status": "Blocked / human evidence required",
+    "evidence": "No signatures or model-training human reviews generated. Retrieval review is a separate assisted-review task."
+  },
+  {
+    "id": "R042",
+    "group": "T06 \u2014 Agents and AI (M3, M8, M9, M10, M10t, M12)",
+    "requirement": "M10 serves the model in its own container with schema validation and hosted-model fallback.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R043",
+    "group": "T06 \u2014 Agents and AI (M3, M8, M9, M10, M10t, M12)",
+    "requirement": "Tests cover timeouts, retries, budget pause/resume, selective reruns, missing evidence, injection defense, unsupported claims, and model fallback.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R044",
+    "group": "T07 \u2014 Tool layer, scouts, knowledge base, ingestion, and analyst",
+    "requirement": "M5 enforces domain allow-listing, per-domain limits, robots.txt, caching, sanitization, and `POST /fetch`.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R045",
+    "group": "T07 \u2014 Tool layer, scouts, knowledge base, ingestion, and analyst",
+    "requirement": "M4 collects from at least three permitted sources exclusively through M5.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R046",
+    "group": "T07 \u2014 Tool layer, scouts, knowledge base, ingestion, and analyst",
+    "requirement": "M6i is idempotent, deduplicates by content hash, chunks, embeds, and indexes.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R047",
+    "group": "T07 \u2014 Tool layer, scouts, knowledge base, ingestion, and analyst",
+    "requirement": "The knowledge base contains at least 1,500 cards from at least three sources.",
+    "status": "Partial / snapshot count verified",
+    "evidence": "1,500 cards, 500 each HN/YC/GitHub; historical response bodies unavailable."
+  },
+  {
+    "id": "R048",
+    "group": "T07 \u2014 Tool layer, scouts, knowledge base, ingestion, and analyst",
+    "requirement": "M6 provides hybrid BM25/vector retrieval, reranking, filters, freshness, coverage, and source-linked evidence IDs.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R049",
+    "group": "T07 \u2014 Tool layer, scouts, knowledge base, ingestion, and analyst",
+    "requirement": "M7 produces named niches, monthly trend series, rising/flat/saturated classifications, and gap features for M8/M9.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R050",
+    "group": "T07 \u2014 Tool layer, scouts, knowledge base, ingestion, and analyst",
+    "requirement": "Tool-layer security, ingestion, clustering, and retrieval tests pass.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R051",
+    "group": "T07 \u2014 Tool layer, scouts, knowledge base, ingestion, and analyst",
+    "requirement": "Retrieval quality is measured on at least 20 hand-written queries.",
+    "status": "Partial / evaluation coverage gap",
+    "evidence": "Synthetic 20-query gate plus real six-query artifact; 20 retrieved items reviewed, not 20 real queries."
+  },
+  {
+    "id": "R052",
+    "group": "T08 \u2014 Verdict completion and tuning",
+    "requirement": "M11 reads its rules from the Kubernetes-compatible configuration.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R053",
+    "group": "T08 \u2014 Verdict completion and tuning",
+    "requirement": "Threshold and weight tuning includes before/after confusion matrices.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R054",
+    "group": "T08 \u2014 Verdict completion and tuning",
+    "requirement": "Guide Section 5.4 reproduces 70.5 GO, the borderline sensitivity result, and the 73.5 stable GO what-if result.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R055",
+    "group": "T08 \u2014 Verdict completion and tuning",
+    "requirement": "M11 is wired into M3.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R056",
+    "group": "T08 \u2014 Verdict completion and tuning",
+    "requirement": "Challenge handling applies only critic-accepted objections and follows the documented score/confidence reductions.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R057",
+    "group": "T09 \u2014 Testing suite",
+    "requirement": "Contract round-trip tests cover all inter-module payloads.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R058",
+    "group": "T09 \u2014 Testing suite",
+    "requirement": "M5 security tests cover allow-list rejection, robots.txt, rate limiting, and injection stripping.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R059",
+    "group": "T09 \u2014 Testing suite",
+    "requirement": "M6 retrieval evaluation records precision/recall for at least 20 queries.",
+    "status": "Partial / evaluation coverage gap",
+    "evidence": "Synthetic 20-query gate plus real six-query artifact; 20 retrieved items reviewed, not 20 real queries."
+  },
+  {
+    "id": "R060",
+    "group": "T09 \u2014 Testing suite",
+    "requirement": "M11 unit tests run in CI.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R061",
+    "group": "T09 \u2014 Testing suite",
+    "requirement": "M3 replayable evaluations cover deterministic replay, timeout, and budget pause.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R062",
+    "group": "T09 \u2014 Testing suite",
+    "requirement": "Frontend component tests pass.",
+    "status": "Verified / automated test run",
+    "evidence": "34 frontend tests passed; frontend lint/typecheck/build passed in this continuation."
+  },
+  {
+    "id": "R063",
+    "group": "T09 \u2014 Testing suite",
+    "requirement": "E2E test covers register \u2192 profile \u2192 discover \u2192 validate \u2192 verdict card using real persisted data.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R064",
+    "group": "T10 \u2014 Docker and Compose",
+    "requirement": "Each deployable application module has a multi-stage Dockerfile; at least six distinct images are built.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R065",
+    "group": "T10 \u2014 Docker and Compose",
+    "requirement": "Images use non-root users, pinned versions, slim bases, and no secrets or model weights baked in.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R066",
+    "group": "T10 \u2014 Docker and Compose",
+    "requirement": "HTTP services expose health checks for `/health`.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R067",
+    "group": "T10 \u2014 Docker and Compose",
+    "requirement": "Compose includes Postgres, Redis, and the application services.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R068",
+    "group": "T10 \u2014 Docker and Compose",
+    "requirement": "Frontend API URL is configured at runtime.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R069",
+    "group": "T10 \u2014 Docker and Compose",
+    "requirement": "Compose builds cleanly and all services become healthy.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R070",
+    "group": "T10 \u2014 Docker and Compose",
+    "requirement": "Core U1\u2013U6 flow works against Compose.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R071",
+    "group": "T11 \u2014 Kubernetes",
+    "requirement": "Namespace, ConfigMaps, example Secrets, Postgres/Redis storage, services, deployments, and scheduled jobs are defined.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R072",
+    "group": "T11 \u2014 Kubernetes",
+    "requirement": "Every workload has `/health` liveness, `/ready` readiness, measured requests/limits, and pinned non-root images.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R073",
+    "group": "T11 \u2014 Kubernetes",
+    "requirement": "Default egress is denied; only M5 can reach the public internet, with required service-to-service and DNS exceptions.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R074",
+    "group": "T11 \u2014 Kubernetes",
+    "requirement": "Client-side manifest validation passes.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R075",
+    "group": "T11 \u2014 Kubernetes",
+    "requirement": "All pods reach Running and Ready.",
+    "status": "Blocked / secure infrastructure acceptance",
+    "evidence": "Jenkins and Minikube stopped; backups verified; certificate revocation and secure delivery not completed."
+  },
+  {
+    "id": "R076",
+    "group": "T11 \u2014 Kubernetes",
+    "requirement": "NetworkPolicy behavior is demonstrated for M5 and a non-M5 workload.",
+    "status": "Blocked / secure infrastructure acceptance",
+    "evidence": "Jenkins and Minikube stopped; backups verified; certificate revocation and secure delivery not completed."
+  },
+  {
+    "id": "R077",
+    "group": "T11 \u2014 Kubernetes",
+    "requirement": "Rolling update and `kubectl rollout undo` are demonstrated.",
+    "status": "Blocked / secure infrastructure acceptance",
+    "evidence": "Jenkins and Minikube stopped; backups verified; certificate revocation and secure delivery not completed."
+  },
+  {
+    "id": "R078",
+    "group": "T11 \u2014 Kubernetes",
+    "requirement": "Resource measurements are documented.",
+    "status": "Blocked / secure infrastructure acceptance",
+    "evidence": "Jenkins and Minikube stopped; backups verified; certificate revocation and secure delivery not completed."
+  },
+  {
+    "id": "R079",
+    "group": "T12 \u2014 AgenticOps (M13)",
+    "requirement": "Trace events are persisted and retrievable by run ID.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R080",
+    "group": "T12 \u2014 AgenticOps (M13)",
+    "requirement": "Per-run cost, latency, cache, fallback, approval, and verdict metrics are available.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R081",
+    "group": "T12 \u2014 AgenticOps (M13)",
+    "requirement": "Token, page, step, and cost budgets are enforced.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R082",
+    "group": "T12 \u2014 AgenticOps (M13)",
+    "requirement": "Replayable nightly evaluation uses deterministic seeds or recorded responses.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R083",
+    "group": "T12 \u2014 AgenticOps (M13)",
+    "requirement": "Drift reporting covers freshness, niche coverage, and verdict distribution.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R084",
+    "group": "T12 \u2014 AgenticOps (M13)",
+    "requirement": "Timeout, retry, and budget-pause tests pass.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R085",
+    "group": "T13 \u2014 CI/CD",
+    "requirement": "GitHub Actions runs lint, type checks, tests, retrieval quality checks, Docker builds/scans, and manifest validation on every PR.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R086",
+    "group": "T13 \u2014 CI/CD",
+    "requirement": "Required checks protect `main` and `dev` as applicable.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R087",
+    "group": "T13 \u2014 CI/CD",
+    "requirement": "Jenkins builds and tags by commit SHA, tests, pushes, deploys, smoke-tests, and runs nightly evaluation.",
+    "status": "Blocked / secure infrastructure acceptance",
+    "evidence": "Jenkins and Minikube stopped; backups verified; certificate revocation and secure delivery not completed."
+  },
+  {
+    "id": "R088",
+    "group": "T13 \u2014 CI/CD",
+    "requirement": "Failed pipelines stop without promotion.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R089",
+    "group": "T13 \u2014 CI/CD",
+    "requirement": "The intentional merge-conflict exercise is completed and retained as evidence.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R090",
+    "group": "T14 \u2014 Documentation and submission evidence",
+    "requirement": "AI-usage log is complete using Guide Section 11.2.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R091",
+    "group": "T14 \u2014 Documentation and submission evidence",
+    "requirement": "Contributions document matches Git history and is signed by both students.",
+    "status": "Blocked / human evidence required",
+    "evidence": "No signatures or model-training human reviews generated. Retrieval review is a separate assisted-review task."
+  },
+  {
+    "id": "R092",
+    "group": "T14 \u2014 Documentation and submission evidence",
+    "requirement": "Three or more ADRs use Guide Section 11.1.",
+    "status": "Verified / repository artifacts",
+    "evidence": "docs/decisions/ contains ADR-001..003; content remains reviewable separately."
+  },
+  {
+    "id": "R093",
+    "group": "T14 \u2014 Documentation and submission evidence",
+    "requirement": "API, database, deployment, and report documentation match the implementation.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R094",
+    "group": "T14 \u2014 Documentation and submission evidence",
+    "requirement": "Final report is at most 10 pages excluding screenshots and covers all required topics.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R095",
+    "group": "T14 \u2014 Documentation and submission evidence",
+    "requirement": "Required screenshots are captured with one-line captions.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R096",
+    "group": "T15 \u2014 Final integration and release",
+    "requirement": "Full E2E flow passes: register \u2192 profile \u2192 Discover \u2192 Validate \u2192 verdict \u2192 Challenge \u2192 What-if \u2192 Compare.",
+    "status": "Partial / acceptance not fully established",
+    "evidence": "Implementation and tests exist; see module audit and final status. Historical check marks do not establish current live acceptance."
+  },
+  {
+    "id": "R097",
+    "group": "T15 \u2014 Final integration and release",
+    "requirement": "All CI checks are green on `dev`.",
+    "status": "Pending / protected review and final SHA",
+    "evidence": "PR34 is merged; continuation PR needs own checks and required peer review. No direct dev/main push."
+  },
+  {
+    "id": "R098",
+    "group": "T15 \u2014 Final integration and release",
+    "requirement": "Release PR from `dev` to `main` is reviewed and approved by both students.",
+    "status": "Pending / protected review and final SHA",
+    "evidence": "PR34 is merged; continuation PR needs own checks and required peer review. No direct dev/main push."
+  },
+  {
+    "id": "R099",
+    "group": "T15 \u2014 Final integration and release",
+    "requirement": "Release is merged and tagged `v1.0.0`.",
+    "status": "Pending / protected review and final SHA",
+    "evidence": "PR34 is merged; continuation PR needs own checks and required peer review. No direct dev/main push."
+  },
+  {
+    "id": "R100",
+    "group": "T15 \u2014 Final integration and release",
+    "requirement": "The repository, report, screenshots, AI-usage log, ADRs, and signed contribution table are ready for submission.",
+    "status": "Blocked / human evidence required",
+    "evidence": "No signatures or model-training human reviews generated. Retrieval review is a separate assisted-review task."
+  }
+]

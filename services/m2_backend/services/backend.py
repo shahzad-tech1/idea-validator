@@ -99,7 +99,8 @@ class BackendService:
         run.status = "running"
         try:
             async with asyncio.timeout(160):
-                async with httpx.AsyncClient(timeout=30) as client:
+                stream_timeout = min(140, max(30, float(os.getenv("WORKFLOW_STREAM_READ_TIMEOUT_SECONDS", "30"))))
+                async with httpx.AsyncClient(timeout=httpx.Timeout(30, read=stream_timeout)) as client:
                     url = os.getenv("M3_URL", "http://m3-orchestrator:8002").rstrip("/") + "/execute"
                     async with client.stream("POST", url, json={"run_id": run_id, "kind": run.workflow_type,
                                                               "request": request.model_dump(mode="json")}) as response:

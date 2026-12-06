@@ -91,5 +91,6 @@ class ToolLayer:
             raise RuntimeError(f"rate limit exceeded for {domain}")
         status_code, body = transport(url)
         response = ToolResponse(url, status_code, self.sanitize(body))
-        self._cache[url] = response
+        if status_code == 200:
+            self._cache[url] = response
         return response

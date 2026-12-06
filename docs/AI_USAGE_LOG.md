@@ -1,5 +1,18 @@
 # AI Usage Log
 
+## 2026-12-06 overnight submission continuation
+
+Codex read both original PDFs, audited implementation and artifacts, corrected
+retrieval metric naming/provenance, added provider failure isolation and bounded
+embedding work, connected workflow state telemetry, and verified a real local GPU
+adapter HTTP request and website Validate run. It generated regression tests,
+authentic browser captures, a Word/PDF report and requirement reconciliation.
+All screenshot pixels came from actual browser/native capture attempts; the
+architecture illustration is explicitly a diagram. Native terminal capture was
+unavailable and was not replaced with simulated terminal output. Student
+signatures, model-training human labels and required peer approval remain pending.
+
+
 ## 2026-12-04 workflow execution update
 
 Codex and delegated coding agents implemented M3 HTTP execution, M6/M8/M9 evidence

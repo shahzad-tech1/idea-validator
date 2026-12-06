@@ -1,0 +1,82 @@
+[
+  {
+    "file": "01-authentication.png",
+    "caption": "Actual local website authentication screen.",
+    "requirement": "U1",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:35:59.873Z",
+    "sha256": "01c025bbb4763832d3eab59c33e8dfb1cb007e3b9a0701633f344d0bd74e0bc8"
+  },
+  {
+    "file": "02-saved-profile.png",
+    "caption": "Profile persisted through the live API for a disposable demonstration account.",
+    "requirement": "U1",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:36:00.338Z",
+    "sha256": "8fca4e17ce4944b3eaed5c8d5575dd9e976386a9cba3ff791b8d05567c646fa3"
+  },
+  {
+    "file": "03-discover-intake.png",
+    "caption": "Discover intake on the actual website.",
+    "requirement": "U2",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:36:00.445Z",
+    "sha256": "bdda03a44d45391828f8a64ba121657eb6a02a049d0c08245739cc2aa1240e3c"
+  },
+  {
+    "file": "04-discover-result.png",
+    "caption": "Live Discover completed; evidence and abstention are shown as returned.",
+    "requirement": "U2,U3,U6,U10",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:36:01.847Z",
+    "sha256": "5e101b28866500b5dcae09a1edfd37dd9f9852f4173ed6d63729aab5ea79f2e4"
+  },
+  {
+    "file": "04b-discover-verdict.png",
+    "caption": "Actual Discover verdict and dimensional output; no values were changed.",
+    "requirement": "U6,U10",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:36:01.932Z",
+    "sha256": "ee672bc9b9e2c5fdef3db3ffbe9dec54a0518a130e3895815cba87babe794824"
+  },
+  {
+    "file": "04c-discover-citations.png",
+    "caption": "Actual retrieved source citations shown by the website.",
+    "requirement": "M6,U6",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:36:02.006Z",
+    "sha256": "ee672bc9b9e2c5fdef3db3ffbe9dec54a0518a130e3895815cba87babe794824"
+  },
+  {
+    "file": "05-validate-observed-state.png",
+    "caption": "Actual Validate response/state; interpretation is recorded separately.",
+    "requirement": "U5,U6,U10",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:36:02.934Z",
+    "sha256": "ff40af79cce8f739899f9c124946ca0e98c6904e9717d3c04ef8aabc2614f3b1"
+  },
+  {
+    "file": "06-history.png",
+    "caption": "Saved idea history for the live demonstration account.",
+    "requirement": "U9",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:36:03.023Z",
+    "sha256": "70e9aac5e392db4979555c9ee0dc5b4a0df688113b4337d821078b58dd39882a"
+  },
+  {
+    "file": "07-agenticops.png",
+    "caption": "Actual AgenticOps screen; any error or empty state is retained.",
+    "requirement": "M13",
+    "url": "http://127.0.0.1:3001/",
+    "captured_at": "2026-12-06T01:36:04.599Z",
+    "sha256": "769e5e74d623a7b7ff65f73fb094b68c24941e52a65413a14102c4ba599bad3a"
+  },
+  {
+    "file": "08-api-documentation.png",
+    "caption": "Swagger documentation served by the running gateway.",
+    "requirement": "M1,G2",
+    "url": "http://127.0.0.1:18000/docs",
+    "captured_at": "2026-12-06T01:36:05.919Z",
+    "sha256": "8e86a2f1af937d6ddda796d6e7ff799d9164e82d8913cda3cd99a8da851531fd"
+  }
+]

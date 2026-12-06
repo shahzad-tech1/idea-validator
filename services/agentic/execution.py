@@ -41,14 +41,14 @@ async def execute_workflow(
         return {"event": name, "run_id": run_id, "step_id": step, "agent": agent,
                 "status": "running", "cost_usd": 0.0, "message": message, **extra}
 
-    async def post(url: str, body: dict) -> dict:
-        for attempt in range(2):
+    async def post(url: str, body: dict, *, timeout: float = 20, retries: int = 1) -> dict:
+        for attempt in range(retries + 1):
             try:
-                response = await client.post(url, json=body, timeout=20)
+                response = await client.post(url, json=body, timeout=timeout)
                 response.raise_for_status()
                 return response.json()
             except (httpx.TimeoutException, httpx.ConnectError):
-                if attempt:
+                if attempt == retries:
                     raise
                 await asyncio.sleep(0.1)
         raise RuntimeError("unreachable")
@@ -61,8 +61,12 @@ async def execute_workflow(
     evidence = [item for item in search.results if inspect_untrusted_text(item.quote).supported]
     # Repeated quote IDs never increase evidence coverage.
     evidence = list({item.evidence_id: item for item in evidence}.values())
-    limitations = ["Scores use a conservative evidence rubric; no fine-tuned model was invoked."]
     m10_url = os.getenv("M10_URL", "").strip()
+    m10_rubric = os.getenv("M10_RUBRIC_VERSION", "evidence-rubric-v1")
+    limitations = [
+        "M10 is configured; endpoint routing alone does not establish model provenance."
+        if m10_url else "Scores use a conservative evidence rubric; M10 is not configured."
+    ]
     if not evidence:
         limitations.append("No relevant KB evidence was retrieved. Add source-linked cards before treating this as a validation.")
     candidates = [{"title": query[:120], "summary": query}]
@@ -81,6 +85,8 @@ async def execute_workflow(
         if not isinstance(title, str) or not isinstance(summary, str) or not inspect_untrusted_text(summary).supported:
             raise ValueError("Invalid generated idea")
         yield event("scoring", "M10" if m10_url else "M9", f"Scoring {title[:120]}")
+        expected_rubric = "evidence-rubric-v1"
+        m10_used = False
         if evidence:
             scoring_body = {
                 "rubric": "evidence-rubric-v1",
@@ -90,8 +96,12 @@ async def execute_workflow(
             if m10_url:
                 try:
                     scores = ScoreResponse.model_validate(
-                        await post(m10_url.rstrip("/") + "/score", scoring_body)
+                        await post(m10_url.rstrip("/") + "/score",
+                                   {**scoring_body, "rubric": m10_rubric},
+                                   timeout=min(120, max(1, float(os.getenv("M10_TIMEOUT_SECONDS", "60")))), retries=0)
                     ).scores
+                    expected_rubric = m10_rubric
+                    m10_used = True
                 except (httpx.HTTPError, ValueError) as exc:
                     limitations.append(f"M10 unavailable for {title[:80]!r}; used the M9 fallback ({type(exc).__name__}).")
                     yield event("scoring_fallback", "M9", "M10 unavailable; using the deterministic scorer fallback")
@@ -110,8 +120,10 @@ async def execute_workflow(
             raise ValueError("Scorer returned unknown evidence IDs")
         if any(score.confidence > 0 and not score.evidence_ids for score in scores):
             raise ValueError("Non-abstaining scores must cite retrieved evidence")
-        if any(score.rubric_version != "evidence-rubric-v1" for score in scores):
+        if any(score.rubric_version != expected_rubric for score in scores):
             raise ValueError("Scorer returned an unexpected rubric version")
+        if m10_used:
+            limitations.append(f"M10 was used for {title[:80]!r}; returned abstentions are preserved.")
         # The lexical fallback measures coverage, not six independently validated
         # business judgements. Keep its provisional scores visible but abstain
         # from attaching evidence-backed decision authority to them.
@@ -119,7 +131,7 @@ async def execute_workflow(
             scores = [score.model_copy(update={"evidence_ids": [], "confidence": 0.0,
                       "reason": score.reason + " Decision abstained pending validated scoring."}) for score in scores]
         payload = VerdictInput(idea_id=str(uuid4()), run_id=run_id, profile=request.profile,
-                               profile_version=request.profile.profile_version, rubric_version="evidence-rubric-v1", scores=scores)
+                               profile_version=request.profile.profile_version, rubric_version=expected_rubric, scores=scores)
         yield event("verdict", "M11", "Applying deterministic gates and verdict thresholds")
         verdict = VerdictOutput.model_validate(await post(
             service_url("M11_URL", "http://m11-verdict:8011") + "/verdict", payload.model_dump(mode="json")))

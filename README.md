@@ -1,5 +1,13 @@
 # idea-validator
 
+## Current submission continuation
+
+The evidence-backed Word/PDF report, authentic screenshots, test results and
+mandatory-requirement reconciliation are in `docs/submission/final/`.
+See `FINAL_STATUS.md` there for current verified results and unresolved security,
+model-label and protected-review gates; older task checkboxes are historical.
+Local reproduction is documented in `INSTALLATION_AND_DEMO.md`.
+
 **CS4032 – Software Construction and Development (FAST-NUCES)**
 **Project:** Idea Generator with Go / No-Go — An interactive multi-agent system, built and deployed end to end.
 

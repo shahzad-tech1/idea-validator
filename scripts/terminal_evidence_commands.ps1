@@ -1,0 +1,5 @@
+$Host.UI.RawUI.WindowTitle = 'SCD Submission Verification'
+Write-Output 'Actual Docker service status captured for submission'
+docker ps --filter name=scd-local-demo --format 'table {{.Names}}\t{{.Status}}'
+Write-Output 'Jenkins and Minikube security maintenance state:'
+docker inspect minikube idea-validator-jenkins --format '{{.Name}} running={{.State.Running}}'

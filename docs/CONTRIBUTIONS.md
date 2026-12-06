@@ -1,5 +1,16 @@
 # Student Contribution Table
 
+## 2026-12-06 continuation evidence
+
+The `feat/final-submission-verification` branch contains AI-assisted retrieval,
+model-routing, telemetry, tests and submission-report work. Git identity and
+commit counts do not establish student hours or independent authorship.
+Current dev history lists Ali (78 commits), Muhammad Ali (6), Shahzad Ahmad
+(66 plus 2 under a second email); this is an observed history snapshot, not a
+percentage contribution claim. Both students must reconcile their work, enter
+approximate hours and sign the table themselves. No signatures were generated.
+
+
 > **Course:** CS4032 – Software Construction and Development
 > **Requirement (Description Sec. 6):** Contribution table signed by both members; **must match `git log` history**.
 > **Note:** The contribution table follows the Guide Section 11.2 template and must match git history.

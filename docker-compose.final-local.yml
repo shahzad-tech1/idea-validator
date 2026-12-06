@@ -1,0 +1,26 @@
+# Overlay for the existing local demo. Only explicitly selected services restart.
+services:
+  frontend:
+    image: idea-validator-final-ui:local
+  m1-gateway:
+    image: idea-validator-final:local
+    working_dir: /app
+    command: [uvicorn, 'services.m1_gateway.main:app', --host, 0.0.0.0, --port, '8000']
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+  m3-orchestrator:
+    image: idea-validator-final:local
+    working_dir: /app/services/m3-orchestrator
+    command: [uvicorn, 'main:app', --host, 0.0.0.0, --port, '8002']
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')"]
+    environment:
+      M13_URL: http://m13-agenticops:8013
+  m5-tool-layer:
+    image: idea-validator-final:local
+    environment:
+      M5_ALLOWED_DOMAINS: hn.algolia.com,api.stackexchange.com,api.github.com,api.crossref.org
+  m6i-ingestion:
+    image: idea-validator-final:local
+  m6-knowledge-base:
+    image: idea-validator-final:local

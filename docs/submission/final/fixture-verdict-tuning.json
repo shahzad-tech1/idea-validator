@@ -1,0 +1,75 @@
+{
+  "cases": 4,
+  "before": {
+    "labels": [
+      "GO",
+      "PIVOT",
+      "NO-GO",
+      "INSUFFICIENT EVIDENCE"
+    ],
+    "matrix": {
+      "GO": {
+        "GO": 1,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 1,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 1,
+        "INSUFFICIENT EVIDENCE": 0
+      },
+      "INSUFFICIENT EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT EVIDENCE": 1
+      }
+    },
+    "accuracy": 0.75,
+    "samples": 4
+  },
+  "after": {
+    "labels": [
+      "GO",
+      "PIVOT",
+      "NO-GO",
+      "INSUFFICIENT EVIDENCE"
+    ],
+    "matrix": {
+      "GO": {
+        "GO": 1,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 0,
+        "PIVOT": 1,
+        "NO-GO": 0,
+        "INSUFFICIENT EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 1,
+        "INSUFFICIENT EVIDENCE": 0
+      },
+      "INSUFFICIENT EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT EVIDENCE": 1
+      }
+    },
+    "accuracy": 1.0,
+    "samples": 4
+  }
+}
