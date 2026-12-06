@@ -78,6 +78,18 @@ Success means most of the 10 answers score some dimensions with cited
 evidence instead of abstaining. If they still abstain, the evidence is not
 enough and the full run should not go ahead.
 
+## Screenshots
+
+Captured by the student from their own PowerShell window on 2026-12-06. The
+key appears only as asterisks.
+
+- `docs/reports/evidence/S05-groq-pilot-dry-run.png`: the dry run prints an
+  estimate for 10 requests (117,335 reserved tokens by the byte-count proxy, not
+  provider billing) and the 10 selected example IDs; nothing was sent.
+- `docs/reports/evidence/S06-groq-pilot-live-start.png`: the key is entered
+  hidden and the paced live loop starts at "request 1 of 10". It shows the
+  start only, not the outcome.
+
 ## Full run (only after a good pilot)
 
 ```bash
