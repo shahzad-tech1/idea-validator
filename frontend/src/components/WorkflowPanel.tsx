@@ -208,6 +208,10 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
       <button disabled={active} aria-pressed={kind === "discover"} className={kind === "discover" ? "tab-active" : ""} onClick={() => switchKind("discover")}>Discover</button>
       <button disabled={active} aria-pressed={kind === "validate"} className={kind === "validate" ? "tab-active" : ""} onClick={() => switchKind("validate")}>Validate</button>
     </div>
+    <div className="workflow-intro">
+      <h2>{kind === "discover" ? "Find your next opportunity." : "Put your idea to the test."}</h2>
+      <p>{kind === "discover" ? "Choose a niche. Explore source-linked research and the opportunities it supports." : "Describe your idea and who it helps. Inspect the evidence behind every assessment."}</p>
+    </div>
     <form onSubmit={start} aria-busy={active}>
       <label>{kind === "discover" ? "What niche should we explore?" : "What idea should we validate?"}
         <textarea required disabled={active} value={idea} onChange={(event) => setInputs(previous => ({ ...previous, [kind]: event.target.value }))} placeholder="Describe the question in one sentence" />
@@ -239,12 +243,14 @@ export function WorkflowPanel({ token, profile, openHistory }: { token: string; 
           Eliminated: {result.debate?.candidates?.find((c) => c.candidate_id === item.candidate_id)?.title ?? item.candidate_id} — {item.reason}
         </li>)}</ul>}
       </section>}
-      {result.evidence.length > 0 && <section aria-label="Evidence"><h3>Evidence</h3><ul>
-        {result.evidence.map((item) => <li key={item.evidence_id}>
-          {evidence[item.evidence_id] ? <a href={item.url}>{item.source || item.evidence_id}</a> : <span>{item.source || item.evidence_id}</span>}
-          <blockquote>{item.quote}</blockquote>
-        </li>)}
-      </ul></section>}
+      {result.evidence.length > 0 && <section aria-label="Evidence"><h3>Evidence · {result.evidence.length} sources</h3>
+        {result.evidence.map((item, index) => <details className="evidence-panel" key={item.evidence_id} open={index === 0}>
+          <summary><span>{String(index + 1).padStart(2, "0")} · {item.source || item.evidence_id}</span></summary>
+          <div><blockquote>{item.quote}</blockquote>
+            {evidence[item.evidence_id] && <a className="evidence-link" aria-label={item.source || item.evidence_id} href={item.url} target="_blank" rel="noreferrer">Open original source ↗</a>}
+          </div>
+        </details>)}
+      </section>}
       {result.limitations.length > 0 && <section aria-label="Limitations"><h3>Limitations</h3><ul>
         {result.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}
       </ul></section>}
