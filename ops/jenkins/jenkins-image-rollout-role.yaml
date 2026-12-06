@@ -1,0 +1,29 @@
+﻿apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: jenkins-image-rollout
+  namespace: idea-validator
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames:
+      - frontend
+      - m1-gateway
+      - m2-backend
+      - m3-orchestrator
+      - m4-scouts
+      - m5-tool-layer
+      - m6-knowledge-base
+      - m6i-ingestion
+      - m7-analyst
+      - m8-idea-gen
+      - m9-scorers
+      - m10-scorer
+      - m11-verdict
+      - m12-guardrails
+      - m13-agenticops
+    verbs: [get, list, watch, patch]
+  # rollout undo discovers revision history via ReplicaSet listing.
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [list]

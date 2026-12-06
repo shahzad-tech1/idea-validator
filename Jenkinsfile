@@ -94,18 +94,9 @@ pipeline {
                 }
             }
             steps {
-                script {
-                    try {
-                        withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
-                            sh './scripts/ci/deploy.sh "${IMAGE_TAG}"'
-                        }
-                    } catch (err) {
-                        echo 'Deployment failed. Attempting Kubernetes rollback.'
-                        withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
-                            sh './scripts/ci/rollback.sh'
-                        }
-                        throw err
-                    }
+                // deploy.sh invokes rollback.sh with revisions captured by this run.
+                withCredentials([file(credentialsId: KUBECONFIG_CREDENTIALS, variable: 'KUBECONFIG')]) {
+                    sh './scripts/ci/deploy.sh "${IMAGE_TAG}"'
                 }
             }
         }
