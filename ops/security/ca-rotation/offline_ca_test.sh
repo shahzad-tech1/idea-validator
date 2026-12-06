@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Git Bash on Windows rewrites arguments that start with "/" into Windows paths,
+# which turns -subj '/CN=...' into a file path and makes openssl fail silently.
+# The variable is ignored on Linux and macOS.
+export MSYS_NO_PATHCONV=1
+
 # Offline-only test. It never invokes kubectl, minikube, docker, or a network.
 tmp_root="${ROTATION_TMP_ROOT:-D:/SCD_Work/tmp}"
 work="$(mktemp -d "${tmp_root%/}/ca-rotation.XXXXXX")"
