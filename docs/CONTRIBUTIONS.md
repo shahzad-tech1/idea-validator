@@ -48,5 +48,5 @@ browser tests and 40 frontend unit tests passed. Student attribution and review
 remain pending; see `docs/reports/LIVE_ACCEPTANCE_20261206.md`.
 
 ## Signatures
-- **Muhammad Ali (24i-3158):** ________________________ Date: ____________ *(signature pending)*
-- **Shahzad Ahmad (24i-3090):** ________________________ Date: ____________ *(signature pending)*
+- **Muhammad Ali (24i-3158):** Muhammad Ali Date: 2026-12-06 
+- **Shahzad Ahmad (24i-3090):** Shahzad Ahmad Date: 2026-12-06
