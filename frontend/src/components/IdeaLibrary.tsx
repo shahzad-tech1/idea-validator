@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { ApiClient } from "../client";
 import { DIMENSIONS } from "../verdict";
+import { LoadingState } from "./Icon";
 import { ComparisonView } from "./ComparisonView";
 import { VerdictCard } from "./VerdictCard";
 import type { EvidenceItem, VerdictOutput } from "./WorkflowPanel";
@@ -38,7 +39,7 @@ export function IdeaLibrary({ token }: { token: string }) {
     <section className="card"><h2>Saved ideas</h2>
       <button onClick={reload}>Refresh history</button>
       {list.error && <p role="alert">{list.error}</p>}
-      {!list.error && !list.data && <p role="status">Loading ideas…</p>}
+      {!list.error && !list.data && <LoadingState label="Loading ideas…" />}
       {list.data?.items.length === 0 && <p>No saved ideas yet.</p>}
       {!!list.data?.items.length && <p>Select two or more ideas to compare their latest versions.</p>}
       <ul className="idea-list">{list.data?.items.map(idea => <li key={idea.idea_id}>
