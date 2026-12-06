@@ -59,12 +59,14 @@ until those exist, use secret rotation when a token may have been compromised.
 - **Resource Requests & Limits:** Initial estimates are configured; measured values remain pending a representative cluster load test.
 - **Rollout & Rollback:** Commands are provided; live verification and screenshots remain pending an accessible cluster.
 
-T11 provides flat manifests that can be validated and applied with:
+T11 provides flat manifests. The commands below are for a separately authorized
+platform administrator, after replacing the Secret template through an approved
+secret-management process. Never apply the Secret template over live Secrets.
+Jenkins does not run these commands:
 
 ```bash
 kubeconform -strict -summary k8s/*.yaml
-kubectl apply --dry-run=client --validate=strict -f k8s/
-kubectl apply -f k8s/
+ # Validate and provision selected, reviewed non-Secret manifests separately.
 kubectl rollout status deployment/m1-gateway -n idea-validator
 kubectl rollout undo deployment/m1-gateway -n idea-validator
 ```
@@ -80,3 +82,40 @@ Resource values are initial estimates and must be recalibrated using
 ## 3. CI/CD
 - **GitHub Actions:** Runs on every PR to `dev` or `main` (lint, unit/contract tests, secret scan, Docker build validation).
 - **Jenkins:** Delivery pipeline (build images, run integration/eval checks, deploy to K8s, nightly AgenticOps evaluation).
+
+
+### Jenkins image rollout boundary
+
+A platform administrator must separately provision the namespace, workloads,
+policies and Secrets before Jenkins runs. The example Role and RoleBinding in
+`ops/jenkins/` are based on the recovery plan; the binding is valid only if the
+verified Jenkins identity is that service account. Provision authorization
+separately and use a supported short-lived identity. Jenkins does not apply
+manifests, manage Secrets, create resources, or update CronJob images.
+Manifest changes and database migrations need a separate controlled process.
+
+Deployment is limited to `idea-validator`. For each existing Deployment, the
+script records its image and revision, skips changes to an already matching
+image, and refuses an update if no prior revision is available. On failure it
+attempts to undo successfully changed Deployments in reverse order to their
+recorded revisions and checks rollout status, preserving the original failure.
+A missing or pruned ReplicaSet can prevent rollback. A failed or interrupted
+API request can have an ambiguous outcome, and agent termination can prevent
+the failure handler from running; inspect rollout state manually in those cases.
+Only one deployer should modify these workloads during a run; Jenkins's
+concurrency setting does not exclude other jobs or operators. Smoke tests run
+later and do not trigger automatic rollback. Rollback does not undo database,
+configuration, Secret, CronJob, or registry changes.
+
+Deployment patch permission allows changes to the entire pod template and can
+indirectly expose namespace Secrets or privileged identities. Use a dedicated
+namespace, trusted deploy agents and protected jobs, and enforce image-only
+changes, trusted immutable images and pod security with fail-closed admission
+controls. ReplicaSet listing reveals pod-template metadata; keep secrets out of
+pod templates. The supplied role is preparation, not proof of isolation.
+
+Before use, validate the exact kubectl version and its named list/watch field
+selectors, role permissions, admission behavior and real rollout/rollback in an
+isolated test cluster with the intended identity. Offline tests cannot prove
+Kubernetes authorization or controller behavior. No cluster was used to
+prepare this change.
