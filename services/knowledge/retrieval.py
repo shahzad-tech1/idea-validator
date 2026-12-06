@@ -40,6 +40,10 @@ class HybridRetriever:
         self.store = store
 
     def search(self, query: str, *, top_k: int = 10, source: str | None = None, niche: str | None = None, published_after: date | None = None) -> list[RetrievalHit]:
+        if top_k < 0:
+            raise ValueError("top_k must be non-negative")
+        if top_k == 0:
+            return []
         candidates = [card for card in self.store.cards.values() if (source is None or card.source == source) and (niche is None or card.niche == niche) and (published_after is None or (card.published_at and card.published_at >= published_after))]
         query_terms = _tokens(query)
         # A rare niche term carries more signal than a word repeated in most
